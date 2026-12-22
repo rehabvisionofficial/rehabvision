@@ -602,6 +602,14 @@
   }
 
   /* One day in the week timeline: shape and sign differ, not only the colour */
+  /* a small menu: <details class="menu"> <summary/> <div class="menu-pop"> buttons */
+  .menu > summary { @apply cursor-pointer list-none; }
+  .menu > summary::-webkit-details-marker { display: none; }
+  .menu > summary::before { content: none; }
+  .menu-pop { @apply absolute end-0 z-30 mt-2 flex w-max max-w-[calc(100vw-2rem)] flex-col rounded-3xl bg-white p-2 shadow-xl ring-1 ring-rule; }
+  .menu-pop > button { @apply flex min-h-[2.75rem] items-center gap-3 rounded-2xl px-4 text-start text-sm font-semibold hover:bg-paper; }
+  .menu-pop > button[aria-current] { @apply bg-accent-tint text-accent-hover; }
+  .menu-pop svg { @apply h-4 w-4 shrink-0; }
   .day-dot { @apply grid h-10 w-10 place-items-center rounded-full text-sm font-bold; }
   .day-dot svg { @apply h-5 w-5; }
   .day-completed { @apply bg-success text-white; }

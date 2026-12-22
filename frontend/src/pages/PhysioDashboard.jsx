@@ -1,33 +1,38 @@
 // =============================================================================
-// PhysioDashboard.jsx — the physio's home: tabs for Patients (PhysioHome), My exercises,
-// Public profile (Physiotherapists page, notes, featuring), Verification, Plan and billing, Financial aid. (The review team has its own
-// page: /admin.) The chosen tab is in the URL (?tab=...), so links and Back work.
+// PhysioDashboard.jsx — the physio's pages. Three for daily work (Patients,
+// Review, My exercises and templates) always in sight; profile, verification,
+// billing, aid, reminders and feedback under "More". The chosen page is in the
+// URL (?tab=...), so links and Back work. (The review team has its own page: /admin.)
 // =============================================================================
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { BadgeCheck, CreditCard, Dumbbell, HandHeart, IdCard, MessagesSquare, ShieldAlert, UsersRound } from 'lucide-react'
+import { BadgeCheck, Bell, ChevronDown, CreditCard, Dumbbell, HandHeart, IdCard, ListChecks, MessagesSquare, ShieldAlert, UsersRound } from 'lucide-react'
 import FeedbackPanel from '../components/FeedbackPanel'
 import Tabs from '../components/Tabs'
-import InvitePanel from './physio/InvitePanel'
 import PhysioHome from './PhysioHome'
 import VerificationPanel from './physio/VerificationPanel'
 import BillingPanel from './physio/BillingPanel'
 import AidPanel from './physio/AidPanel'
 import CustomExercisesPanel from './physio/CustomExercisesPanel'
 import PublicProfilePanel from './physio/PublicProfilePanel'
+import Review from '../clinic/Review'
+import Templates from '../clinic/Templates'
+import Reminders from '../reminders/Reminders'
 import DemoCta from '../demo/DemoCta'
 import { useAuth } from '../auth/authContext'
 import { api } from '../api'
 import { useLang } from '../i18n/AppLanguage'
 
 export default function PhysioDashboard() {
-  const { user, logout } = useAuth()
+  const { logout } = useAuth()
   const { t, tr, locale } = useLang()
   const fmtDate = (d) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(d))
   const [params, setParams] = useSearchParams()
   const [account, setAccount] = useState(null)
   const [error, setError] = useState('')
+  const [prefs, setPrefs] = useState(null) // reminders, loaded when that page opens
+  const menuRef = useRef(null)
 
   const reload = useCallback(async () => {
     try {
@@ -40,25 +45,41 @@ export default function PhysioDashboard() {
   }, [logout])
   useEffect(() => { reload() }, [reload])
 
-  const tabs = [
+  const wantsPrefs = params.get('tab') === 'reminders' && !prefs
+  useEffect(() => { if (wantsPrefs) api('/me/preferences').then(setPrefs).catch((e) => setError(e.message)) }, [wantsPrefs])
+
+  const main = [
     ['patients', t.tabPatients, UsersRound],
+    ['review', t.clinic.tabReview, ListChecks],
     ['custom', t.tabCustom, Dumbbell],
+  ]
+  const others = [
     ['profile', t.tabProfile, IdCard], // what patients see on the Physiotherapists page
     ['verification', t.tabVerification, BadgeCheck],
     ['billing', t.tabBilling, CreditCard],
     ['aid', t.tabAid, HandHeart],
+    ['reminders', t.care.rem.title, Bell],
     ['feedback', t.fbTitle, MessagesSquare],
   ]
-  const tab = tabs.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'patients'
-  const go = (key) => setParams(key === 'patients' ? {} : { tab: key })
+  const tab = [...main, ...others].some(([k]) => k === params.get('tab')) ? params.get('tab') : 'patients'
+  const go = (key) => { setParams(key === 'patients' ? {} : { tab: key }); if (menuRef.current) menuRef.current.open = false }
+  const other = others.find(([k]) => k === tab)
 
   const notVerified = account && !account.verification.verified
 
   return (
     <div className="flex flex-col gap-8">
-      <div data-tour="tabs">
-      <Tabs label={t.dashboardNav} value={tab} onChange={go} prevLabel={t.tabsPrev} nextLabel={t.tabsNext}
-        tabs={tabs.map(([key, label, Icon]) => [key, label, Icon, key === 'verification' && notVerified ? '!' : 0])} />
+      <div data-tour="tabs" className="flex items-center gap-2">
+        <div className="min-w-0 flex-1"><Tabs label={t.dashboardNav} value={tab} onChange={go} prevLabel={t.tabsPrev} nextLabel={t.tabsNext} tabs={main} /></div>
+        <details ref={menuRef} className="menu relative shrink-0" onKeyDown={(e) => { if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary').focus() } }}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false }}>
+          <summary className={other ? 'btn-dark' : 'btn-secondary'} data-tour="more">
+            <span className="max-w-[9rem] truncate">{other?.[1] ?? t.clinic.more}</span>{notVerified && <span className="tab-badge">!</span>}<ChevronDown aria-hidden />
+          </summary>
+          <div className="menu-pop">
+            {others.map(([key, label, Icon]) => <button key={key} id={`tab-${key}`} aria-current={tab === key ? 'page' : undefined} onClick={() => go(key)}><Icon aria-hidden />{label}{key === 'verification' && notVerified && <span className="tab-badge ms-auto">!</span>}</button>)}
+          </div>
+        </details>
       </div>
 
       {error && <p role="alert" className="alert-error">{tr(error)}</p>}
@@ -81,13 +102,14 @@ export default function PhysioDashboard() {
               </div>
             )}
             <div className="flex flex-col gap-8">
-              {account?.verification.verified && <InvitePanel />}
-              <PhysioHome />
-              <DemoCta />
+              <PhysioHome canInvite={Boolean(account?.verification.verified)} onPayment={() => go('billing')} />
+              {!params.get('patient') && <DemoCta />}
             </div>
           </>
         )}
-        {tab === 'custom' && <CustomExercisesPanel />}
+        {tab === 'review' && <Review />}
+        {tab === 'custom' && <div className="flex flex-col gap-12"><CustomExercisesPanel /><Templates /></div>}
+        {tab === 'reminders' && (prefs ? <Reminders forPhysio settings={prefs} onSettings={setPrefs} /> : <div className="skeleton h-64" aria-label={t.loading} />)}
         {tab === 'profile' && <PublicProfilePanel reload={reload} />}
         {tab === 'feedback' && <FeedbackPanel />}
         {['verification', 'billing', 'aid'].includes(tab) && (account

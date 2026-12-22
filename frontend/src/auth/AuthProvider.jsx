@@ -57,7 +57,7 @@ export default function AuthProvider({ children }) {
   const logout = useCallback(() => {
     detachOnLogout(); // reads the login token now, before it is forgotten
     // unsent message drafts belong to this person, not to the next one on this browser
-    try { Object.keys(sessionStorage).filter((k) => k.startsWith("msgDraft:")).forEach((k) => sessionStorage.removeItem(k)); } catch { /* storage off */ }
+    try { Object.keys(sessionStorage).filter((k) => /^(msgDraft|planDraft):/.test(k)).forEach((k) => sessionStorage.removeItem(k)); } catch { /* storage off */ }
     setToken(null);
     setUser(null);
   }, []);

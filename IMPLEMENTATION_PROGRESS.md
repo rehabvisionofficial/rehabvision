@@ -62,3 +62,20 @@ Two indexes are added on `sessions`; they build in the background at first start
 - [x] Server side of phases 1 to 4 (schedule, versions, review, messages, notes, templates, reminders)
 - [ ] Website: patient, physio, public pages, languages, QA
 
+
+## Stopped here on 2026-12-22 at the owner's request
+
+This branch is unfinished and is NOT meant to be deployed. A colleague built the same prompt
+separately: branch `rehabvision-2.0`, pull request 2 on GitHub. Do not merge the two: they
+change the same files and use different data models.
+
+- Done: server side; patient pages (Today, routine, progress, care team, settings, reminders).
+- Written, only looked at on screen: physio workspace in `frontend/src/clinic/` (review list,
+  patient page, results, notes, timeline, printing, plan editor, templates). Publishing, replying
+  and reviewing were not clicked through in the browser.
+- Known problems: on a phone the physio tabs and the menu of a patient are cramped, and the
+  patient's name overlaps the tabs while scrolling.
+- Not done: demo pages for the new server calls, guided tour, privacy and cookie texts, home page
+  fixes, staged custom exercise creator, other languages and right-to-left checks, scenarios 1-10.
+- Last checks: website 151/151, server 189/189, website build OK. The API acceptance test
+  (10/10) was last run before the latest schedule change.

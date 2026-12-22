@@ -24,8 +24,9 @@ export function RepTable({ session, t }) {
 
 const Row = ({ label, children }) => <div className="flex flex-wrap justify-between gap-x-4 border-b border-rule py-1.5 last:border-0"><dt className="text-muted">{label}</dt><dd className="font-semibold text-ink">{children}</dd></div>
 
-// forPhysio: says "the patient" instead of "you"; print: table always, no buttons
-export default function SessionDetail({ session, forPhysio = false, print = false }) {
+// forPhysio: says "the patient" instead of "you"; print: table always, no buttons;
+// hideReport: leaves out what the patient said (a choice on the printed report)
+export default function SessionDetail({ session, forPhysio = false, print = false, hideReport = false }) {
   const { t, locale } = useLang()
   const c = t.care
   const [table, setTable] = useState(false)
@@ -51,6 +52,7 @@ export default function SessionDetail({ session, forPhysio = false, print = fals
           <button type="button" className="btn-secondary self-start" onClick={() => setTable(!table)}>{table ? c.showChart : c.showTable}</button>
         </>
       ))}
+      {!hideReport && (
       <div className="rounded-2xl bg-paper px-4 py-3">
         <h4 className="font-semibold text-ink">{forPhysio ? c.patientSaid : c.youSaid}</h4>
         {session.painScore == null && !session.incident && !session.difficulty ? <p className="text-muted">{c.nothingSaid}</p> : (
@@ -61,6 +63,7 @@ export default function SessionDetail({ session, forPhysio = false, print = fals
           </ul>
         )}
       </div>
+      )}
       {session.reviewed && <p className="flex items-center gap-2 text-success"><BadgeCheck aria-hidden className="h-4 w-4 shrink-0" />{c.reviewedBy(session.reviewed.by, fmtWhen(session.reviewed.at, locale))}</p>}
       {(session.replies ?? []).map((r) => (
         <blockquote key={r.createdAt} className="rounded-2xl border-s-4 border-accent bg-accent-tint px-4 py-3">
