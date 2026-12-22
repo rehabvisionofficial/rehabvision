@@ -8,13 +8,14 @@
 
 /* =============================================================================
    Design layer: visual styling only, no behaviour.
-   Theme: "range of motion". Petrol ink on cool mist, cedar teal for action,
-   amber when a target is reached. Soft layered corners (panels 28px,
-   controls 16px, round buttons), petrol-tinted shadows, motion that answers
-   what the person did.
+   Navy text on white, teal for the one main action, blue for information,
+   amber for "look here". Moderate corners, navy-tinted shadows, motion that
+   answers what the person did. Colours: tailwind.config.cjs.
    ============================================================================= */
 
 @layer base {
+  /* "hidden" always wins over a class that sets a display */
+  [hidden] { display: none !important; }
   :root {
     color-scheme: light;
   }
@@ -28,7 +29,7 @@
   }
 
   body {
-    @apply min-h-screen bg-mist font-sans leading-relaxed text-ink antialiased;
+    @apply min-h-screen bg-mist font-sans leading-relaxed text-body antialiased;
     font-feature-settings: "tnum" 1; /* aligned figures for angles and reps */
     font-optical-sizing: auto;
   }
@@ -69,7 +70,7 @@
 
   /* Disclosure ("How to do it"): a chevron that turns as it opens */
   details > summary {
-    @apply cursor-pointer select-none list-none font-semibold text-accent transition-colors hover:text-accent-hover;
+    @apply min-h-[2.75rem] cursor-pointer select-none list-none content-center font-semibold text-accent transition-colors hover:text-accent-hover;
   }
   details > summary::-webkit-details-marker {
     display: none;
@@ -104,13 +105,13 @@
 
   /* ---------- Surfaces ---------- */
   .card {
-    @apply relative rounded-3xl bg-white shadow-soft ring-1 ring-ink/5;
+    @apply relative rounded-3xl bg-white shadow-soft ring-1 ring-rule;
   }
   .card-hover {
     @apply transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lift;
   }
   .panel {
-    @apply rounded-3xl bg-white p-5 shadow-soft ring-1 ring-ink/5 sm:p-7;
+    @apply rounded-3xl bg-white p-5 shadow-soft ring-1 ring-rule sm:p-7;
   }
   .well {
     @apply rounded-2xl bg-paper p-4;
@@ -118,7 +119,7 @@
 
   /* Skeleton placeholder while data loads */
   .skeleton {
-    @apply animate-shimmer rounded-3xl bg-paper;
+    @apply animate-shimmer rounded-3xl bg-rule/60;
     background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.7) 50%, transparent 100%);
     background-size: 200% 100%;
   }
@@ -150,7 +151,7 @@
 
   /* ---------- Buttons ---------- */
   .btn {
-    @apply relative inline-flex min-h-[2.75rem] items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2 text-sm font-semibold
+    @apply relative inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center gap-2 rounded-xl px-5 py-2 text-center text-sm font-semibold sm:whitespace-nowrap
       transition duration-200 ease-out active:scale-[0.96] disabled:opacity-45 disabled:active:scale-100;
   }
   .btn svg {
@@ -191,7 +192,7 @@
     @apply cursor-pointer pe-11 disabled:cursor-not-allowed disabled:opacity-55;
     appearance: none;
     -webkit-appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234D6870' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-size: 1.15rem;
     background-position: right 0.85rem center;
@@ -208,11 +209,11 @@
     background-position: left 0.6rem center;
   }
   select:is(.field, .field-sm):is(:hover, :focus):not(:disabled) {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230F7B6C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23087F73' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   }
   /* Separate rule: browsers without :open ignore only this one */
   select:is(.field, .field-sm):open {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230F7B6C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4-4 4 4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23087F73' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12l4-4 4 4'/%3E%3C/svg%3E");
   }
   select:is(.field, .field-sm) option {
     @apply bg-white text-ink;
@@ -258,7 +259,7 @@
     /* The open list: a floating card that springs down from the field */
     select:is(.field, .field-sm)::picker(select) {
       @apply rounded-2xl border-0 bg-white p-1.5 text-ink shadow-lift;
-      box-shadow: 0 0 0 1px rgb(20 50 58 / 0.08), theme('boxShadow.lift');
+      box-shadow: 0 0 0 1px rgb(16 42 67 / 0.08), theme('boxShadow.lift');
       margin-block: 0.45rem;
       max-block-size: min(22rem, 60vh);
       max-inline-size: min(30rem, calc(100vw - 2rem));
@@ -369,7 +370,7 @@
   /* (not on dropdowns: they keep their chevron) */
   .field:not(select):user-valid:not(:placeholder-shown) {
     @apply pe-10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230F7B6C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23087F73' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-size: 1.05rem;
     background-position: right 0.95rem center;
@@ -570,7 +571,7 @@
     @apply animate-dialog-in;
   }
   .dialog::backdrop {
-    background: rgb(20 50 58 / 0.45);
+    background: rgb(16 42 67 / 0.45);
     backdrop-filter: blur(4px);
     animation: backdrop-in 0.25s ease-out;
   }
@@ -612,6 +613,13 @@
   .data-table td {
     @apply border-b border-rule px-3 py-2.5 text-ink;
   }
+  @media (max-width: 639px) { /* long words must not push the table off a phone */
+    .data-table :is(th, td) {
+      @apply px-2;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+  }
   .data-table tbody tr:last-child td {
     @apply border-b-0;
   }
@@ -624,7 +632,7 @@
 
   /* ---------- App header: frosted, slides away on scroll down ---------- */
   .app-header {
-    @apply sticky top-0 z-20 border-b border-white/60 bg-mist/80 backdrop-blur-xl transition-transform duration-500 ease-out;
+    @apply sticky top-0 z-20 border-b border-rule bg-white/90 backdrop-blur-xl transition-transform duration-500 ease-out;
   }
   .app-header[data-hidden="true"]:not(:focus-within) {
     transform: translateY(-100%);
@@ -721,7 +729,7 @@
     @apply flex items-baseline py-4 text-ink hover:text-accent-hover;
   }
   .site-foot-link {
-    @apply inline-block py-1.5 text-sm text-white/80 underline-offset-4 hover:text-white hover:underline;
+    @apply inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center text-sm text-white/80 underline-offset-4 hover:text-white hover:underline;
   }
   .site :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-dark) {
     @apply rounded-xl hover:translate-y-0;
@@ -798,6 +806,25 @@
     @apply pointer-events-none absolute inset-3 z-10 rounded-2xl;
     box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.55);
   }
+  /* The coach: picture on top, or beside the numbers when the screen is wide or low */
+  .coach { @apply max-w-2xl lg:max-w-5xl; }
+  .coach-body { @apply grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6; }
+  @media (orientation: landscape) and (max-height: 540px) {
+    .coach { @apply max-w-5xl; }
+    .coach-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  }
+  /* Everything shares one cell, so a long message makes the frame taller instead of being cut off */
+  .coach-frame { @apply relative grid overflow-hidden rounded-3xl bg-ink text-white shadow-lift; }
+  .coach-frame > * { grid-area: 1 / 1; }
+  .coach-frame > :first-child { @apply self-center; }
+  .coach-frame .hud-pill { @apply m-3 self-start justify-self-start; position: static; z-index: 2; }
+  .coach-frame .hud-pill svg { @apply h-4 w-4 shrink-0; }
+  .coach-frame .hud-alert { @apply mb-20 self-end; position: static; z-index: 2; margin-inline: 0.75rem; }
+  .coach-bar { @apply z-[2] flex flex-wrap items-center gap-3 self-end bg-ink/85 p-3 sm:p-4; }
+  .coach-bar > p { @apply min-w-[12rem] flex-1; }
+  .coach-cover { @apply z-[3] flex flex-col items-start justify-center gap-2 bg-ink/95 p-5 sm:p-8; }
+  .coach-cover > p:first-child { @apply text-white; }
+  .btn-hud { @apply btn min-h-[3.25rem] bg-white px-6 text-base text-ink hover:bg-accent-tint; }
 
   /* ---------- Coach readout: big numerals in three soft cells ---------- */
   .readout {
@@ -1042,10 +1069,10 @@
   .card-featured {
     @apply overflow-hidden;
     background: linear-gradient(180deg, #FFF4DA 0%, #FFFBF1 38%, #FFFFFF 75%);
-    box-shadow: 0 0 0 3px #F2B33D, 0 1px 2px rgb(20 50 58 / 0.06), 0 20px 44px -18px rgb(214 146 20 / 0.7);
+    box-shadow: 0 0 0 3px #F2B33D, 0 1px 2px rgb(16 42 67 / 0.06), 0 20px 44px -18px rgb(214 146 20 / 0.7);
   }
   .card-featured.card-hover:hover {
-    box-shadow: 0 0 0 3px #E9A520, 0 2px 4px rgb(20 50 58 / 0.06), 0 28px 56px -18px rgb(214 146 20 / 0.8);
+    box-shadow: 0 0 0 3px #E9A520, 0 2px 4px rgb(16 42 67 / 0.06), 0 28px 56px -18px rgb(214 146 20 / 0.8);
   }
   .card-featured .chip { @apply bg-white/80 ring-1 ring-amber/30; }
   .avatar-featured {
@@ -1083,7 +1110,7 @@
   }
   .ex-picker-pop {
     @apply absolute start-0 top-full z-30 mt-1.5 rounded-2xl bg-white p-2 text-ink shadow-lift;
-    box-shadow: 0 0 0 1px rgb(20 50 58 / 0.08), theme('boxShadow.lift');
+    box-shadow: 0 0 0 1px rgb(16 42 67 / 0.08), theme('boxShadow.lift');
     inline-size: 100%; /* phones: as wide as the field, never past the screen edge */
     transform-origin: top center;
     @media (min-width: 640px) {
@@ -1160,3 +1187,88 @@
   .rep-bar { animation: rep-bar-grow .5s cubic-bezier(0.22, 1, 0.36, 1) backwards; transform-origin: bottom; }
   @keyframes rep-bar-grow { from { transform: scaleY(0); } }
 }
+
+@layer components {
+  /* ---------- Patient home: the one thing to do now ---------- */
+  .hero-card { @apply flex flex-col gap-3 rounded-3xl bg-accent-tint/70 p-5 ring-1 ring-accent/20 sm:p-8; }
+
+  /* ---------- One answer out of a few ---------- */
+  .choice {
+    @apply flex min-h-[2.75rem] min-w-[2.75rem] cursor-pointer items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-ink ring-1 ring-muted/50 transition
+      hover:bg-accent-tint has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent;
+  }
+  .choice-on { @apply bg-accent text-white ring-accent hover:bg-accent; }
+
+  /* ---------- App navigation: a bar at the bottom on phones, a row on top or a side list otherwise ---------- */
+  .app-nav { @apply fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-white; padding-bottom: env(safe-area-inset-bottom); }
+  .app-nav ul { @apply mx-auto flex max-w-xl justify-around; }
+  .app-nav li { @apply min-w-0 flex-1; }
+  .app-nav-link {
+    @apply relative flex min-h-[3.5rem] w-full flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-[0.7rem] font-semibold leading-tight text-muted transition-colors hover:text-ink
+      focus-visible:outline-offset-[-3px] aria-[current=page]:text-accent-hover;
+  }
+  @media (max-width: 767px) { :lang(hyw) .app-nav-link { @apply px-0 text-[0.62rem]; } } /* long words */
+  .app-nav-link > span { @apply max-w-full; overflow-wrap: anywhere; }
+  .app-nav-link svg { @apply h-5 w-5 shrink-0; }
+  .app-nav-link[aria-current="page"]::before { content: ""; @apply absolute inset-x-4 top-0 h-[3px] rounded-b bg-accent; }
+  .nav-badge { @apply grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-danger px-1 text-[0.7rem] font-bold leading-none text-white; }
+  .app-nav .nav-badge { @apply absolute start-1/2 top-1 ms-2; }
+  .has-app-nav { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  body:has(.app-nav) .storage-notice { bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) {
+    .app-nav.app-nav-top { @apply static mb-8 border-b border-t-0 bg-transparent p-0; }
+    .app-nav-top ul { @apply max-w-none justify-start gap-1; }
+    .app-nav-top li { @apply flex-none; }
+    .app-nav-top .app-nav-link { @apply min-h-[3rem] flex-row gap-2 px-4 text-sm; }
+    .app-nav-top .app-nav-link[aria-current="page"]::before { @apply inset-x-2 bottom-[-1px] top-auto h-[3px] rounded-t; }
+    .app-nav-top .nav-badge { @apply static ms-0; }
+    .has-app-nav { padding-bottom: 2rem; }
+    body:has(.app-nav-top) .storage-notice { bottom: 0; }
+  }
+}
+
+@layer components {
+  /* ---------- On/off switch: the words On and Off, not only a colour ---------- */
+  .switch { @apply flex h-11 w-[5.25rem] shrink-0 items-center justify-end gap-2 rounded-xl px-2 font-semibold text-muted ring-1 ring-muted/50 transition; }
+  .switch > i { @apply order-first h-6 w-6 rounded-lg bg-muted/60 transition; }
+  .switch > span { @apply flex-1 text-center; }
+  .switch-on { @apply bg-accent text-white ring-accent; }
+  .switch-on > i { @apply order-last bg-white; }
+}
+
+@layer components {
+  /* ---------- Physio: side bar, "More" menu, patient rows, sub navigation ---------- */
+  .side-nav { @apply sticky top-24 hidden lg:block; }
+  .side-nav > p { @apply mb-1 mt-6 px-3 text-xs font-semibold text-muted first:mt-0; }
+  .side-link { @apply relative flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-xl px-3 text-start text-sm font-semibold text-body transition-colors hover:bg-paper hover:text-ink aria-[current=page]:bg-accent-tint aria-[current=page]:text-accent-hover; }
+  .side-link svg { @apply h-[1.15rem] w-[1.15rem] shrink-0; }
+  .side-link .nav-badge { @apply static ms-auto; }
+  .app-nav button { @apply w-full; }
+  .more-menu > summary { @apply list-none; }
+  .more-menu > summary::before { content: none; }
+  .more-menu > summary[aria-current="page"]::before { content: ""; }
+  .more-menu > ul { @apply absolute bottom-full end-2 mb-2 block w-64 max-w-[calc(100vw-1rem)] rounded-2xl bg-white p-2 shadow-lift ring-1 ring-rule; }
+  .patient-row { @apply grid min-w-0 flex-1 gap-x-4 gap-y-1 rounded-2xl px-4 py-3 text-start transition-colors hover:bg-paper; }
+  @media (min-width: 768px) { .patient-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+  .row-menu { @apply relative; }
+  .row-menu > summary { @apply grid h-11 w-11 cursor-pointer list-none place-items-center rounded-xl text-muted hover:bg-paper hover:text-ink; }
+  .row-menu > summary::before { content: none; }
+  .row-menu > ul { @apply absolute end-0 top-full z-20 w-56 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-rule; }
+  .sub-nav ul { @apply flex gap-1 overflow-x-auto border-b border-rule; }
+  .sub-nav button { @apply relative flex min-h-[2.75rem] items-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold text-muted hover:text-ink aria-[current=page]:text-accent-hover; }
+  .sub-nav button[aria-current="page"]::after { content: ""; @apply absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-accent; }
+  .print-sheet { @apply rounded-2xl bg-white p-5 ring-1 ring-rule sm:p-10; }
+}
+
+/* ---------- Paper: only the sheet itself ---------- */
+@media print {
+  .no-print, body > #root > header, #root header:not(.print-sheet header), footer, .side-nav, .app-nav, .skip-link, .storage-notice, [data-rht-toaster] { display: none !important; }
+  body, main { background: #fff !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .print-sheet { box-shadow: none; padding: 0; --tw-ring-shadow: 0 0 #0000; }
+  .print-sheet .overflow-x-auto { overflow: visible; }
+  .print-sheet .keep, .print-sheet tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  @page { margin: 16mm; }
+}
+.has-app-nav-lg { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .has-app-nav-lg { padding-bottom: 2rem; } body:has(.side-nav) .storage-notice { bottom: 0; } }

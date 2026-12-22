@@ -7,7 +7,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, getToken, setToken } from "../api";
 import { AuthContext } from "./authContext";
+import { turnOff } from "../care/push";
 import { useLang } from "../i18n/AppLanguage";
+
+// Unsent messages and unpublished programs must not greet the next person on this tab
+function forgetDrafts() {
+  try {
+    for (const k of Object.keys(sessionStorage)) if (/^(programDraft:|draft:)/.test(k)) sessionStorage.removeItem(k);
+  } catch { /* no storage */ }
+}
 
 export default function AuthProvider({ children }) {
   // The app language goes with login/registration, so emails use it (e.g. rating emails)
@@ -53,9 +61,10 @@ export default function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  // This browser stops getting the account's reminders first (that needs the token)
   const logout = useCallback(() => {
-    setToken(null);
-    setUser(null);
+    const leave = () => { forgetDrafts(); setToken(null); setUser(null); };
+    Promise.race([turnOff().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]).then(leave);
   }, []);
 
   // Reload the user from the server (e.g. after the physio changed their plan)

@@ -57,7 +57,7 @@ export default function LandingPage() {
             <h2 className="text-3xl font-semibold">{final.title}</h2>
             <div className="flex flex-wrap gap-3">
               <Link to="/try" className="btn-primary btn-lg whitespace-normal">{hero.cta}</Link>
-              <Link to="/for-physiotherapists" className="btn-secondary btn-lg whitespace-normal">{hero.ctaPhysio}</Link>
+              <Link to="/for-physiotherapists" className="btn-secondary btn-lg whitespace-normal">{hero.ctaInfo}</Link>
             </div>
           </div>
         </section>

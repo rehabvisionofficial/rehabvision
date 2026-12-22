@@ -37,16 +37,27 @@ export default {
         </ul>
         <p>Los planes y resultados de ejercicio son <b>datos de salud</b>. Solo los usamos para prestarte el servicio a ti y a tu fisioterapeuta.</p>
 
+        <h2>Programas, mensajes y recordatorios</h2>
+        <ul>
+          <li><b>Programas.</b> Cada versión de tu programa que publica tu fisioterapeuta: ejercicios, series, descanso, indicaciones, días previstos, fechas y pausas, y si la has abierto. Guardamos las versiones antiguas para que los resultados pasados sigan unidos al programa con el que se hicieron.</li>
+          <li><b>Después de un ejercicio.</b> Cómo terminó, cuántas veces y cuánto tiempo la cámara te perdió de vista, si lo midió la cámara o se anotó a mano y, solo si respondes, lo difícil que fue y qué te lo impidió. Si te saltas un día, guardamos la fecha y el motivo que elijas.</li>
+          <li><b>Mensajes.</b> Lo que tú y tu fisioterapeuta os escribís, y cuándo se envió y se vio. Si te desvinculas, conservas tus mensajes y ya no podrá abrirlos.</li>
+          <li><b>Revisión.</b> Cuándo tu fisioterapeuta marcó uno de tus avisos como visto o resuelto.</li>
+          <li><b>Notas privadas y plantillas de los fisioterapeutas.</b> En la aplicación, solo el fisioterapeuta que escribió una nota sobre un paciente puede leerla. Los pacientes pueden preguntarnos por ellas en la dirección de arriba. Las plantillas de programa no contienen datos de pacientes.</li>
+          <li><b>Tu objetivo personal y tus opciones de visualización.</b> Solo los ves tú.</li>
+          <li><b>Recordatorios.</b> Las notificaciones están desactivadas hasta que las actives. Entonces guardamos las horas y la zona horaria que elijas, una dirección que crea tu navegador para cada dispositivo y qué recordatorios se enviaron, para no enviar ninguno dos veces. Las notificaciones pasan por el servicio del fabricante de tu navegador (como Google, Apple, Mozilla o Microsoft). Solo dicen que hay algo nuevo: ningún nombre, ejercicio ni dato de salud. Desactivarlas o cerrar sesión elimina ese dispositivo.</li>
+        </ul>
+
         <h2>Qué no recogemos</h2>
         <ul>
-          <li><b>Ningún vídeo ni foto de tus ejercicios.</b> La imagen de la cámara se analiza en tu propio dispositivo para medir el ángulo de tu articulación. Nunca se sube ni se guarda. Solo se envían los números indicados arriba.</li>
+          <li><b>Ningún vídeo ni foto de tus ejercicios.</b> La imagen de la cámara se analiza en tu propio dispositivo para medir el ángulo de tu articulación. Nunca se sube ni se guarda. Solo se envían los resultados y avisos indicados arriba.</li>
           <li><b>Ningún rastreo.</b> {B.name} no tiene herramientas de analítica, publicidad ni redes sociales, y no instala cookies. Consulta <Link to="/cookies">Cookies y almacenamiento</Link>.</li>
           <li>No vendemos tus datos ni los usamos para publicidad.</li>
         </ul>
 
         <h2>Quién puede ver tus datos</h2>
         <ul>
-          <li><b>Tu fisioterapeuta</b>, cuando te vinculas a él: tu nombre, tu correo, los ejercicios asignados, tus 50 resultados más recientes (incluidos los anteriores a la vinculación) y un resumen semanal de «necesitan atención» basado en ellos. Si quitas a tu fisioterapeuta, ya no podrá ver ninguno de tus datos en {B.name} y se borrarán los ejercicios que te asignó.</li>
+          <li><b>Tu fisioterapeuta</b>, cuando te vinculas a él: tu nombre, tu correo, los ejercicios asignados, tus resultados, los mensajes entre vosotros, los problemas, el dolor, las preguntas y los días saltados que comuniques, y una lista de lo que tiene que revisar. Ve todos los resultados del tiempo en que estáis vinculados; de los anteriores, solo los que estén entre tus 50 más recientes. Si quitas a tu fisioterapeuta, ya no podrá ver ninguno de tus datos en {B.name} y se borrarán los ejercicios que te asignó.</li>
           <li><b>Los pacientes</b> que abren la invitación de un fisioterapeuta ven su nombre y su ID.</li>
           <li><b>Los proveedores de servicios</b> que hacen funcionar el servicio para nosotros: Vercel (aloja el sitio web), Render (ejecuta nuestro servidor), nuestra base de datos privada MongoDB, OpenRouter (hace funcionar el asistente de IA, ver más abajo), Cloudflare R2 (almacenamiento privado de los documentos, fotos y vídeos subidos) y nuestro proveedor de correo (envía los correos de la aplicación, como el restablecimiento de contraseña, y reenvía los mensajes de comentarios a nuestro equipo). Solo pueden usar los datos para prestarnos su servicio.</li>
           <li>Las autoridades, solo cuando la ley nos obligue a compartirlos.</li>
@@ -272,7 +283,10 @@ export default {
             <tr><td><code>authToken</code></td><td>Mantiene tu sesión iniciada</td><td>Cuando cierras sesión o cuando caduca el inicio de sesión</td></tr>
             <tr><td><code>pendingSessions</code></td><td>Resultados de ejercicios guardados sin conexión, para enviarlos más tarde</td><td>En cuanto se envían</td></tr>
             <tr><td><code>appLanguage</code></td><td>El idioma que elegiste para la aplicación</td><td>Cuando borras los datos del navegador</td></tr>
-            <tr><td><code>sessionHistoryHidden</code></td><td>Si elegiste mostrar u ocultar tu historial de sesiones</td><td>Cuando borras los datos del navegador</td></tr>
+            <tr><td><code>routineDraft</code></td><td>Las repeticiones contadas hasta ahora, para no perderlas si se cierra la página</td><td>Cuando se guarda el ejercicio</td></tr>
+            <tr><td><code>draft</code> <code>programDraft</code></td><td>Un mensaje o programa que aún no has enviado</td><td>Cuando lo envías, cierras sesión o cierras la pestaña</td></tr>
+            <tr><td><code>supportChat</code> <code>welcomedBack</code> <code>pendingInvite</code></td><td>Tu conversación con el asistente, un saludo que cerraste y la invitación que abriste</td><td>Cuando cierras la pestaña</td></tr>
+            <tr><td><code>demoState</code> <code>demoTipsSeen</code> <code>demoTipsOff</code></td><td>Los datos de ejemplo y los consejos de la demo para fisioterapeutas</td><td>Cuando borras los datos del navegador</td></tr>
             <tr><td><code>coachLanguage</code></td><td>El idioma del entrenador que elegiste</td><td>Cuando borras los datos del navegador</td></tr>
             <tr><td><code>storageNoticeSeen</code></td><td>Recuerda que cerraste el aviso de almacenamiento</td><td>Cuando borras los datos del navegador</td></tr>
             <tr><td><code>physiosRegion</code></td><td>La región que elegiste en la página de Fisioterapeutas</td><td>Cuando borras los datos del navegador</td></tr>

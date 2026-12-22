@@ -42,11 +42,11 @@ const start = () => createRoot(root).render(
               fontSize: '16px',
               fontWeight: 500,
               color: '#ffffff',
-              background: '#14323A',
-              boxShadow: '0 22px 48px -20px rgb(20 50 58 / 0.55)',
+              background: '#102A43',
+              boxShadow: '0 22px 48px -20px rgb(16 42 67 / 0.55)',
             },
-            success: { iconTheme: { primary: '#A8DCCF', secondary: '#14323A' } },
-            error: { iconTheme: { primary: '#F28B8F', secondary: '#14323A' } },
+            success: { iconTheme: { primary: '#A8DCCF', secondary: '#102A43' } },
+            error: { iconTheme: { primary: '#F28B8F', secondary: '#102A43' } },
           }}
         />
       </AuthProvider>

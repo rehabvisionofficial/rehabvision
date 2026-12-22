@@ -1,6 +1,6 @@
 // =============================================================================
 // ExercisePicker.jsx — the physio's "Exercise" field when building a patient's
-// plan (PhysioHome.jsx). A searchable list instead of a long dropdown: type a
+// plan (pages/physio/ProgramEditor.jsx). A searchable list instead of a long dropdown: type a
 // name or a joint in any app language, or narrow by joint with the chips.
 // Built-in exercises first, then the physio's own (My exercises tab).
 //

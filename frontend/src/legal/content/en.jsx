@@ -30,7 +30,7 @@ export default {
           <li><b>Password reset:</b> if you use &ldquo;Forgot password&rdquo;, we email you a one-time link. We store only a scrambled (hashed) version of its code, and the link expires after 30 minutes.</li>
           <li><b>Physiotherapists:</b> a public ID (like PT-ABC234) that we create to identify you; you also write it in the note of your Whish payments. Patients join you with an invite, not with this ID.</li>
           <li><b>Patients:</b> which physiotherapist you have linked to, and the exercises they assign you: exercise, side, angles, safe range, number of repetitions, when to stop, and their confirmation that you are cleared for the exercise.</li>
-          <li><b>Exercise results:</b> for each session, the exercise and side, the plan at that time, the highest angle reached in each repetition and whether it reached the target, the number of repetitions, an optional pain score, and the date and time.</li>
+          <li><b>Exercise results:</b> for each session, the exercise and side, the plan at that time, the furthest angle reached in each repetition and whether it reached the target, the number of repetitions, an optional pain score, and the date and time.</li>
           <li><b>Technical data:</b> your IP address is held briefly in the server&rsquo;s memory to limit how many requests one connection can make. It is not saved in our database. Our hosting providers may keep their own server logs.</li>
           <li><b>Billing (physiotherapists and institutions only):</b> the details needed to invoice you and record your payments. Payments are made directly to us, outside the app; we never see or store card numbers in the app.</li>
           <li><b>Physiotherapist verification:</b> photos or scans you upload of your ID or passport (front and back), a live selfie holding your ID, your OPTL card (front and back) and current dues receipt, your degree or equivalence, and proof of your workplace; optionally insurance and training certificates. We also store your phone number, pricing region, clinic name, the languages you treat in, and the review decision.</li>
@@ -41,16 +41,27 @@ export default {
         </ul>
         <p>Exercise plans and results are <b>health data</b>. We only use them to run the service for you and your physiotherapist.</p>
 
+        <h2>Programs, messages and reminders</h2>
+        <ul>
+          <li><b>Programs.</b> Every version of your program your physiotherapist publishes: the exercises, sets, rest, instructions, planned days, dates and breaks, and whether you have opened it. Old versions are kept so that past results stay with the program they were done with.</li>
+          <li><b>After an exercise.</b> How it ended, how often and how long the camera lost sight of you, whether it was measured by camera or logged by hand and, only if you answer, how hard it was and what got in the way. If you skip a day, we keep the date and the reason you choose.</li>
+          <li><b>Messages.</b> What you and your physiotherapist write to each other, and when it was sent and seen. If you disconnect, you keep your messages and they can no longer open them.</li>
+          <li><b>Reviews.</b> When your physiotherapist marked one of your reports as seen or handled.</li>
+          <li><b>Physiotherapists’ private notes and templates.</b> Notes about a patient can be read in the app only by the physiotherapist who wrote them. Patients can ask us about them at the address above. Program templates hold no patient details.</li>
+          <li><b>Your personal goal and display choices.</b> Only you see them.</li>
+          <li><b>Reminders.</b> Notifications are off until you turn them on. We then keep the times and time zone you choose, an address your browser creates for each device, and which reminders were sent, so that none is sent twice. Notifications travel through your browser maker’s service (such as Google, Apple, Mozilla or Microsoft). They only say that there is something new: no name, exercise or health detail. Turning them off or logging out removes that device.</li>
+        </ul>
+
         <h2>What we do not collect</h2>
         <ul>
-          <li><b>No video or photos of your exercises.</b> The camera image is analysed on your own device to measure the angle of your joint. It is never uploaded or saved. Only the numbers listed above are sent.</li>
+          <li><b>No video or photos of your exercises.</b> The camera image is analysed on your own device to measure the angle of your joint. It is never uploaded or saved. Only the results and reports listed above are sent.</li>
           <li><b>No tracking.</b> {B.name} has no analytics, advertising or social-media trackers, and sets no cookies. See <Link to="/cookies">Cookies and storage</Link>.</li>
           <li>We do not sell your data or use it for advertising.</li>
         </ul>
 
         <h2>Who can see your data</h2>
         <ul>
-          <li><b>Your physiotherapist</b>, once you link to them: your name, email address, assigned exercises, your 50 most recent exercise results (including results from before you linked to them), and a weekly &ldquo;needs attention&rdquo; summary based on them. If you remove your physiotherapist, they can no longer see any of your data in {B.name}, and your assigned exercises are cleared.</li>
+          <li><b>Your physiotherapist</b>, once you link to them: your name, email address, assigned exercises, your exercise results, your messages to each other, the problems, pain, questions and skipped days you report, and a list of what needs their review. They see every result from the time you are linked to them; of the results from before that, only those among your 50 most recent. If you remove your physiotherapist, they can no longer see any of your data in {B.name}, and your assigned exercises are cleared.</li>
           <li><b>Patients</b> who open a physiotherapist&rsquo;s invite see that physiotherapist&rsquo;s name and ID.</li>
           <li><b>Service providers</b> that run the service for us: Vercel (hosts the website), Render (runs our server), our private MongoDB database, OpenRouter (runs the AI assistant, see below), Cloudflare R2 (private storage for uploaded documents, photos and videos), and our email provider (sends the app’s emails, such as password resets, and forwards feedback messages to our team). They may only use the data to provide their service to us.</li>
           <li>Authorities, only where the law requires us to share it.</li>
@@ -269,14 +280,17 @@ export default {
     title: 'Cookies and storage',
     Body: () => (
       <>
-        <p>{B.name} sets <b>no cookies</b> and uses no analytics, advertising or third-party trackers. It saves a few items in your browser&rsquo;s local storage, only so the features you use work:</p>
+        <p>{B.name} sets <b>no cookies</b> and uses no analytics, advertising or third-party trackers. It saves a few items in your browser&rsquo;s storage, only so the features you use work:</p>
         <table className="data-table">
           <thead><tr><th>Item</th><th>What it is for</th><th>When it is removed</th></tr></thead>
           <tbody>
             <tr><td><code>authToken</code></td><td>Keeps you logged in</td><td>When you log out, or when the login expires</td></tr>
             <tr><td><code>pendingSessions</code></td><td>Exercise results saved while you were offline, so they can be sent later</td><td>As soon as they are sent</td></tr>
             <tr><td><code>appLanguage</code></td><td>The language you chose for the app</td><td>When you clear your browser data</td></tr>
-            <tr><td><code>sessionHistoryHidden</code></td><td>Whether you chose to show or hide your session history</td><td>When you clear your browser data</td></tr>
+            <tr><td><code>routineDraft</code></td><td>Repetitions counted so far, so that closing the page by accident does not lose them</td><td>When the exercise is saved</td></tr>
+            <tr><td><code>draft</code> <code>programDraft</code></td><td>A message or program you have not sent yet</td><td>When you send it, log out or close the tab</td></tr>
+            <tr><td><code>supportChat</code> <code>welcomedBack</code> <code>pendingInvite</code></td><td>Your chat with the assistant, a greeting you closed, and the invite you opened</td><td>When you close the tab</td></tr>
+            <tr><td><code>demoState</code> <code>demoTipsSeen</code> <code>demoTipsOff</code></td><td>The sample data and tips of the physiotherapist demo</td><td>When you clear your browser data</td></tr>
             <tr><td><code>coachLanguage</code></td><td>The coach language you chose</td><td>When you clear your browser data</td></tr>
             <tr><td><code>storageNoticeSeen</code></td><td>Remembers that you closed the storage notice</td><td>When you clear your browser data</td></tr>
             <tr><td><code>physiosRegion</code></td><td>The region you chose on the Physiotherapists page</td><td>When you clear your browser data</td></tr>

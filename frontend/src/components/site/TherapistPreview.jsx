@@ -86,7 +86,7 @@ export default function TherapistPreview({ intro = true }) {
                   <div className="rounded-xl bg-amber-tint px-4 py-3 text-sm text-amber-ink">
                     <p className="font-semibold">{s.why}</p>
                     <ul className="mt-1 list-disc ps-5">
-                      {reasons.map(([key, n]) => <li key={key}>{t[key](n)}</li>)}
+                      {reasons.map(([key, n]) => <li key={key}>{key === 'quiet' ? t.care.reason.quiet : t[key](n)}</li>)}
                     </ul>
                   </div>
                 )}

@@ -5,10 +5,12 @@
 // =============================================================================
 
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router'
-import { BadgeCheck, CircleHelp, Dumbbell, LogOut, UsersRound } from 'lucide-react'
+import { Link, Navigate, useSearchParams } from 'react-router'
+import { BadgeCheck, CircleHelp, LogOut } from 'lucide-react'
 import { useAuth } from '../auth/authContext'
 import PatientHome from './PatientHome'
+import PatientNav from './patient/PatientNav'
+import PlanProvider from '../care/PlanProvider'
 import PhysioDashboard from './PhysioDashboard'
 import PhysiosPage from './PhysiosPage'
 import PhysioProfilePage from './PhysioProfilePage'
@@ -18,18 +20,6 @@ import Tour from '../components/Tour'
 import useHideOnScroll from '../components/useHideOnScroll'
 import { api } from '../api'
 import { LanguagePicker, useLang } from '../i18n/AppLanguage'
-
-// Patients: "My exercises" and "Physiotherapists", side by side
-function PatientNav() {
-  const { t } = useLang()
-  const cls = ({ isActive }) => `tab ${isActive ? 'bg-ink text-white hover:text-white' : ''}`
-  return (
-    <nav aria-label={t.patientNav} className="tabs mb-6 w-fit max-w-full sm:mb-8">
-      <NavLink to="/" end className={cls}><Dumbbell aria-hidden /> {t.navExercises}</NavLink>
-      <NavLink to="/physios" className={cls} data-tour="physios"><UsersRound aria-hidden /> {t.navPhysios}</NavLink>
-    </nav>
-  )
-}
 
 // Emails (e.g. rating emails to physios) are written in the language the person uses
 function useSaveLanguage(user) {
@@ -47,6 +37,7 @@ const HomePage = ({ section = 'home' }) => {
   const { user, logout } = useAuth()
   const { t } = useLang()
   const headerHidden = useHideOnScroll()
+  const [params] = useSearchParams()
   const isPhysio = user.role === 'physio'
   const initials = user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
   useSaveLanguage(user)
@@ -56,11 +47,14 @@ const HomePage = ({ section = 'home' }) => {
   // New accounts confirm their email before using the app (the server enforces it too)
   if (user.emailVerified === false) return <CheckEmailScreen />
 
+  // Reminders open /?view=reminders for everybody; a physio's pages are tabs
+  if (isPhysio && params.get('view') === 'reminders') return <Navigate to="/?tab=reminders" replace />
+
   return (
     <>
       <a href="#content" className="skip-link">{t.skip}</a>
       <header className="app-header" data-hidden={headerHidden}>
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link to="/" className="flex shrink-0 items-center gap-2.5 text-lg font-semibold tracking-tight" dir="ltr">
             <img src="/logo-mark.png" alt="" className="h-9 w-9 shrink-0" />
             <span className="sr-only sm:not-sr-only">RehabVision</span>
@@ -86,14 +80,14 @@ const HomePage = ({ section = 'home' }) => {
           </div>
         </div>
       </header>
-      <main id="content" className="mx-auto max-w-5xl animate-fade-in px-4 pb-8 pt-8 sm:px-6 sm:pt-10">
+      <main id="content" className={`mx-auto animate-fade-in px-4 pt-6 sm:px-6 ${isPhysio ? 'max-w-7xl has-app-nav-lg sm:pt-8' : 'max-w-5xl has-app-nav md:pt-4'}`}>
         {/* a profile page has its own h1 (the physio's name) */}
         {section !== 'physio' && <h1 className="sr-only">{isPhysio ? t.physioHome : section === 'physios' ? t.physiosTitle : t.patientHome}</h1>}
         {isPhysio ? <PhysioDashboard /> : (
-          <>
-            <PatientNav />
+          <PlanProvider>
+            {section !== 'home' && <PatientNav view="care" />}
             {section === 'physios' ? <PhysiosPage /> : section === 'physio' ? <PhysioProfilePage /> : <PatientHome />}
-          </>
+          </PlanProvider>
         )}
       </main>
       <SiteFooter />

@@ -126,9 +126,9 @@ export default function PhysiosPage() {
             <input type="checkbox" checked={filters.homeVisits === '1'} onChange={(e) => set('homeVisits', e.target.checked ? '1' : '')} />
             <span>{t.dirHomeVisitsOnly}</span>
           </label>
-          <label className="flex items-center gap-2 text-sm font-semibold text-muted">
+          <label className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-semibold text-muted">
             {t.dirSort}
-            <select className="field-sm w-auto" value={filters.sort} onChange={(e) => set('sort', e.target.value)}>
+            <select className="field-sm w-auto max-w-full" value={filters.sort} onChange={(e) => set('sort', e.target.value)}>
               <option value="best">{t.sortBest}</option>
               <option value="rating">{t.sortRating}</option>
               <option value="experience">{t.sortExperience}</option>

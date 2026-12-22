@@ -37,16 +37,27 @@ export default {
         </ul>
         <p>I piani e i risultati degli esercizi sono <b>dati sanitari</b>. Li usiamo solo per fornire il servizio a te e al tuo fisioterapista.</p>
 
+        <h2>Programmi, messaggi e promemoria</h2>
+        <ul>
+          <li><b>Programmi.</b> Ogni versione del tuo programma pubblicata dal fisioterapista: esercizi, serie, riposo, indicazioni, giorni previsti, date e pause, e se l’hai aperta. Le vecchie versioni restano, così i risultati passati rimangono legati al programma con cui sono stati fatti.</li>
+          <li><b>Dopo un esercizio.</b> Come è finito, quante volte e per quanto la fotocamera ti ha perso di vista, se è stato misurato dalla fotocamera o annotato a mano e, solo se rispondi, quanto è stato difficile e che cosa ti ha ostacolato. Se salti un giorno, conserviamo la data e il motivo che scegli.</li>
+          <li><b>Messaggi.</b> Ciò che tu e il tuo fisioterapista vi scrivete, e quando è stato inviato e visto. Se ti scolleghi, conservi i tuoi messaggi e il fisioterapista non può più aprirli.</li>
+          <li><b>Revisione.</b> Quando il tuo fisioterapista ha segnato una tua segnalazione come vista o gestita.</li>
+          <li><b>Note private e modelli dei fisioterapisti.</b> Nell’app, una nota su un paziente può essere letta solo dal fisioterapista che l’ha scritta. I pazienti possono chiederci informazioni all’indirizzo indicato sopra. I modelli di programma non contengono dati di pazienti.</li>
+          <li><b>Il tuo obiettivo personale e le scelte di visualizzazione.</b> Li vedi solo tu.</li>
+          <li><b>Promemoria.</b> Le notifiche sono disattivate finché non le attivi. Conserviamo allora gli orari e il fuso orario che scegli, un indirizzo creato dal browser per ogni dispositivo e quali promemoria sono stati inviati, per non inviarne nessuno due volte. Le notifiche passano dal servizio del produttore del browser (come Google, Apple, Mozilla o Microsoft). Dicono solo che c’è una novità: nessun nome, esercizio o dato di salute. Disattivarle o uscire dall’account rimuove quel dispositivo.</li>
+        </ul>
+
         <h2>Cosa non raccogliamo</h2>
         <ul>
-          <li><b>Nessun video o foto dei tuoi esercizi.</b> L’immagine della fotocamera viene analizzata sul tuo dispositivo per misurare l’angolo dell’articolazione. Non viene mai caricata né salvata. Vengono inviati solo i numeri indicati sopra.</li>
+          <li><b>Nessun video o foto dei tuoi esercizi.</b> L’immagine della fotocamera viene analizzata sul tuo dispositivo per misurare l’angolo dell’articolazione. Non viene mai caricata né salvata. Vengono inviati solo i risultati e le segnalazioni indicati sopra.</li>
           <li><b>Nessun tracciamento.</b> {B.name} non usa strumenti di analisi, pubblicità o social media e non imposta cookie. Vedi <Link to="/cookies">Cookie e archiviazione</Link>.</li>
           <li>Non vendiamo i tuoi dati né li usiamo per la pubblicità.</li>
         </ul>
 
         <h2>Chi può vedere i tuoi dati</h2>
         <ul>
-          <li><b>Il tuo fisioterapista</b>, una volta collegato: nome, email, esercizi assegnati, i tuoi 50 risultati più recenti (compresi quelli precedenti al collegamento) e un riepilogo settimanale «richiedono attenzione» basato su di essi. Se rimuovi il tuo fisioterapista, non potrà più vedere nessuno dei tuoi dati in {B.name} e gli esercizi assegnati verranno cancellati.</li>
+          <li><b>Il tuo fisioterapista</b>, una volta collegato: nome, email, esercizi assegnati, i tuoi risultati, i messaggi tra voi, i problemi, il dolore, le domande e i giorni saltati che segnali, e un elenco di ciò che deve rivedere. Vede tutti i risultati del periodo in cui siete collegati; di quelli precedenti, solo quelli tra i tuoi 50 più recenti. Se rimuovi il tuo fisioterapista, non potrà più vedere nessuno dei tuoi dati in {B.name} e gli esercizi assegnati verranno cancellati.</li>
           <li><b>I pazienti</b> che aprono l’invito di un fisioterapista vedono il suo nome e il suo ID.</li>
           <li><b>I fornitori di servizi</b> che gestiscono il servizio per noi: Vercel (ospita il sito), Render (esegue il nostro server), il nostro database privato MongoDB, OpenRouter (gestisce l’assistente IA, vedi sotto), Cloudflare R2 (archivio privato per documenti, foto e video caricati) e il nostro fornitore di email (invia le email dell’app, come la reimpostazione della password, e inoltra i messaggi di feedback al nostro team). Possono usare i dati solo per fornirci il loro servizio.</li>
           <li>Le autorità, solo quando la legge ci obbliga a condividerli.</li>
@@ -272,7 +283,10 @@ export default {
             <tr><td><code>authToken</code></td><td>Ti mantiene connesso</td><td>Quando esci o quando l’accesso scade</td></tr>
             <tr><td><code>pendingSessions</code></td><td>Risultati degli esercizi salvati offline, da inviare più tardi</td><td>Appena vengono inviati</td></tr>
             <tr><td><code>appLanguage</code></td><td>La lingua che hai scelto per l’app</td><td>Quando cancelli i dati del browser</td></tr>
-            <tr><td><code>sessionHistoryHidden</code></td><td>Se hai scelto di mostrare o nascondere lo storico delle tue sessioni</td><td>Quando cancelli i dati del browser</td></tr>
+            <tr><td><code>routineDraft</code></td><td>Le ripetizioni contate finora, per non perderle se la pagina si chiude</td><td>Quando l’esercizio è salvato</td></tr>
+            <tr><td><code>draft</code> <code>programDraft</code></td><td>Un messaggio o un programma non ancora inviato</td><td>Quando lo invii, esci o chiudi la scheda</td></tr>
+            <tr><td><code>supportChat</code> <code>welcomedBack</code> <code>pendingInvite</code></td><td>La tua chat con l’assistente, un saluto che hai chiuso e l’invito che hai aperto</td><td>Quando chiudi la scheda</td></tr>
+            <tr><td><code>demoState</code> <code>demoTipsSeen</code> <code>demoTipsOff</code></td><td>I dati di esempio e i consigli della demo per fisioterapisti</td><td>Quando cancelli i dati del browser</td></tr>
             <tr><td><code>coachLanguage</code></td><td>La lingua del coach che hai scelto</td><td>Quando cancelli i dati del browser</td></tr>
             <tr><td><code>storageNoticeSeen</code></td><td>Ricorda che hai chiuso l’avviso sull’archiviazione</td><td>Quando cancelli i dati del browser</td></tr>
             <tr><td><code>physiosRegion</code></td><td>La regione scelta nella pagina Fisioterapisti</td><td>Quando cancelli i dati del browser</td></tr>

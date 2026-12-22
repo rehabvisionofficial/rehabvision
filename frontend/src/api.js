@@ -5,6 +5,7 @@
 // =============================================================================
 
 import { tabToken } from "./auth/tabToken.js";
+import { makeSessionQueue } from "./sessionQueue.js";
 
 const TOKEN_KEY = "authToken";
 const PENDING_KEY = "pendingSessions";
@@ -62,7 +63,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "")
 // api("/auth/login", { method: "POST", body: {...} }) -> parsed JSON
 // body can also be a FormData (file uploads): it is sent as-is, and the
 // browser sets the multipart Content-Type itself.
-export async function api(path, { method = "GET", body } = {}) {
+export async function api(path, { method = "GET", body, timeout } = {}) {
   if (demoHandler) {
     try {
       return await demoHandler(path, { method, body });
@@ -70,11 +71,12 @@ export async function api(path, { method = "GET", body } = {}) {
       throw e instanceof ApiError ? e : new ApiError(e.message, e.status ?? 500);
     }
   }
-  return networkApi(path, { method, body });
+  return networkApi(path, { method, body, timeout });
 }
 
 // The real request (the demo's pretend server uses it for the few read-only calls it allows)
-export async function networkApi(path, { method = "GET", body } = {}) {
+// timeout (ms): give up on a connection that never answers; counts as "can't reach the server"
+export async function networkApi(path, { method = "GET", body, timeout } = {}) {
   const headers = {};
   const isForm = body instanceof FormData;
   if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
@@ -82,17 +84,22 @@ export async function networkApi(path, { method = "GET", body } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
+  const stop = timeout ? new AbortController() : null;
+  const timer = stop && setTimeout(() => stop.abort(), timeout);
   try {
     res = await fetch(`${API_BASE}/api${path}`, {
       method,
       headers,
+      signal: stop?.signal,
       body: body === undefined || isForm ? body : JSON.stringify(body),
     });
   } catch {
+    clearTimeout(timer);
     throw new ApiError("Can't reach the server. Check your internet connection.", 0);
   }
 
   const data = await res.json().catch(() => null);
+  clearTimeout(timer);
   if (!res.ok) {
     throw new ApiError(data?.error || `Request failed (${res.status})`, res.status);
   }
@@ -100,72 +107,23 @@ export async function networkApi(path, { method = "GET", body } = {}) {
 }
 
 // ---- Sessions, with an offline queue ----------------------------------------
-
-function readQueue() {
-  try { return JSON.parse(storageGet(PENDING_KEY) || "[]"); } catch { return []; }
-}
-function writeQueue(queue) {
-  storageSet(PENDING_KEY, queue.length ? JSON.stringify(queue) : null);
-}
-
-// Saves a finished session. If the server can't be reached (or has a
-// temporary problem), the session is kept on this device and sent later.
-// Returns the saved session's id, or null if it was queued.
-export async function saveSession(userId, summary) {
-  // never queue a demo session for the real server
-  if (demoHandler) throw new ApiError("Not available in the demo", 403);
-  try {
-    const data = await api("/sessions", { method: "POST", body: summary });
-    return data.session._id;
-  } catch (e) {
-    // 400 = the server says the data is invalid; retrying won't help
-    if (e.status === 400) throw e;
-    writeQueue([...readQueue(), { userId, summary }]);
-    return null;
-  }
-}
-
-// Adds the pain score / incident note to a session saved by saveSession:
-// on the server if it was saved, else to the copy still queued on this device.
-export async function addSessionReport(userId, sessionId, report) {
-  if (sessionId) return api(`/sessions/${sessionId}/report`, { method: "PATCH", body: report });
-  const queue = readQueue();
-  for (let i = queue.length - 1; i >= 0; i--) {
-    if (queue[i].userId === userId) {
-      queue[i].summary = { ...queue[i].summary, ...report };
-      break;
-    }
-  }
-  writeQueue(queue);
-}
-
-// Tries to send this user's queued sessions. Others' sessions on a shared
-// device are left alone. Returns how many were sent.
-// If a send is already running, callers share it, so nothing is sent twice.
-let flushing = null;
-export function flushPendingSessions(userId) {
-  if (!flushing) {
-    flushing = doFlush(userId).finally(() => { flushing = null; });
-  }
-  return flushing;
-}
-
-async function doFlush(userId) {
-  const queue = readQueue();
-  const keep = [];
-  let sent = 0;
-  for (const item of queue) {
-    if (item.userId !== userId) { keep.push(item); continue; }
-    try {
-      await api("/sessions", { method: "POST", body: item.summary });
-      sent += 1;
-    } catch (e) {
-      if (e.status !== 400) keep.push(item); // invalid ones are dropped
-    }
-  }
-  writeQueue(keep);
-  return sent;
-}
+// Every result gets an id on this device (clientId) before it is sent. The server
+// stores one record per id, so a lost reply, a double tap or two open tabs can
+// never create a second one. The rules are in sessionQueue.js.
+const queue = makeSessionQueue({
+  read: () => storageGet(PENDING_KEY),
+  write: (v) => storageSet(PENDING_KEY, v),
+  send: (path, options) => api(path, { ...options, timeout: 30000 }),
+});
+// The demo has its own queue, in memory: its sessions never wait for the real server
+let demoPending = null;
+const demoQueue = makeSessionQueue({ read: () => demoPending, write: (v) => { demoPending = v; }, send: (path, options) => api(path, options) });
+const pick = (name) => (...args) => (demoHandler ? demoQueue : queue)[name](...args);
+export const saveSession = pick("save");
+export const addSessionReport = pick("report");
+export const flushPendingSessions = pick("flush");
+export const pendingSessions = pick("list");
+export const forgetFailedSession = pick("forget");
 
 // A physio's profile photo (served without a login token: <img> can't send one;
 // the key is random and changes with every new photo)

@@ -4,33 +4,49 @@
     {
       "name": "backend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "backend", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "backend",
+        "run",
+        "dev"
+      ],
       "port": 5001
     },
     {
       "name": "frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "frontend",
+        "run",
+        "dev"
+      ],
       "port": 5173
     },
     {
       "name": "backend-node",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["src/server.js"],
+      "runtimeArgs": [
+        "src/server.js"
+      ],
       "cwd": "backend",
       "port": 5001
     },
     {
       "name": "frontend-node",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["node_modules/vite/bin/vite.js"],
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js"
+      ],
       "cwd": "frontend",
       "port": 5173
     },
     {
       "name": "backend-dirtest",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["src/server.js"],
+      "runtimeArgs": [
+        "src/server.js"
+      ],
       "cwd": "backend",
       "port": 5002,
       "env": {
@@ -44,17 +60,50 @@
     {
       "name": "frontend-dirtest",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["node_modules/vite/bin/vite.js", "--port", "5180", "--strictPort"],
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
       "cwd": "frontend",
       "port": 5180,
-      "env": { "VITE_API_URL": "http://localhost:5002" }
+      "env": {
+        "VITE_API_URL": "http://localhost:5002"
+      }
     },
     {
       "name": "rehabvision-lm",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["server.py"],
+      "runtimeArgs": [
+        "server.py"
+      ],
       "cwd": "rehabvision-lm",
       "port": 8765
+    },
+    {
+      "name": "test-api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "integration/testServer.js"
+      ],
+      "cwd": "backend",
+      "port": 5101
+    },
+    {
+      "name": "test-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--port",
+        "5180",
+        "--strictPort"
+      ],
+      "cwd": "frontend",
+      "port": 5180,
+      "env": {
+        "API_PORT": "5101"
+      }
     }
   ]
 }

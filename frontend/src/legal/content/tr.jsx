@@ -37,16 +37,27 @@ export default {
         </ul>
         <p>Egzersiz planları ve sonuçları <b>sağlık verisidir</b>. Bunları yalnızca size ve fizyoterapistinize hizmet sunmak için kullanırız.</p>
 
+        <h2>Programlar, mesajlar ve hatırlatmalar</h2>
+        <ul>
+          <li><b>Programlar.</b> Fizyoterapistinizin yayımladığı her program sürümü: egzersizler, setler, dinlenme, talimatlar, planlı günler, tarihler ve aralar ile onu açıp açmadığınız. Eski sürümler, geçmiş sonuçlar yapıldıkları programla kalsın diye saklanır.</li>
+          <li><b>Bir egzersizden sonra.</b> Nasıl bittiği, kameranın sizi kaç kez ve ne kadar süre göremediği, kamerayla mı ölçüldüğü yoksa elle mi kaydedildiği ve yalnızca yanıtlarsanız ne kadar zor olduğu ve neyin engel olduğu. Bir günü atlarsanız tarihi ve seçtiğiniz nedeni saklarız.</li>
+          <li><b>Mesajlar.</b> Siz ve fizyoterapistinizin birbirinize yazdıkları ile bunların ne zaman gönderilip görüldüğü. Bağlantıyı keserseniz mesajlarınız sizde kalır, o artık açamaz.</li>
+          <li><b>İnceleme.</b> Fizyoterapistinizin bir bildiriminizi ne zaman görüldü veya halledildi olarak işaretlediği.</li>
+          <li><b>Fizyoterapistlerin özel notları ve şablonları.</b> Bir hasta hakkındaki notları uygulamada yalnızca yazan fizyoterapist okuyabilir. Hastalar bunları yukarıdaki adresten bize sorabilir. Program şablonları hasta bilgisi içermez.</li>
+          <li><b>Kişisel hedefiniz ve görünüm tercihleriniz.</b> Bunları yalnızca siz görürsünüz.</li>
+          <li><b>Hatırlatmalar.</b> Siz açana kadar bildirimler kapalıdır. Açtığınızda seçtiğiniz saatleri ve saat dilimini, tarayıcınızın her cihaz için oluşturduğu bir adresi ve hiçbiri iki kez gönderilmesin diye hangi hatırlatmaların gönderildiğini saklarız. Bildirimler tarayıcınızı yapan şirketin hizmetinden geçer (Google, Apple, Mozilla veya Microsoft gibi). Yalnızca yeni bir şey olduğunu söylerler: ad, egzersiz veya sağlık bilgisi yoktur. Kapatmak veya çıkış yapmak o cihazı siler.</li>
+        </ul>
+
         <h2>Neleri toplamıyoruz</h2>
         <ul>
-          <li><b>Egzersizlerinizin video veya fotoğrafı yok.</b> Kamera görüntüsü, ekleminizin açısını ölçmek için kendi cihazınızda analiz edilir. Asla yüklenmez veya kaydedilmez. Yalnızca yukarıda sayılan sayılar gönderilir.</li>
+          <li><b>Egzersizlerinizin video veya fotoğrafı yok.</b> Kamera görüntüsü, ekleminizin açısını ölçmek için kendi cihazınızda analiz edilir. Asla yüklenmez veya kaydedilmez. Yalnızca yukarıda sayılan sonuçlar ve bildirimler gönderilir.</li>
           <li><b>İzleme yok.</b> {B.name}’da analiz, reklam veya sosyal medya izleyicisi yoktur ve çerez kullanılmaz. Bkz. <Link to="/cookies">Çerezler ve depolama</Link>.</li>
           <li>Verilerinizi satmayız ve reklam için kullanmayız.</li>
         </ul>
 
         <h2>Verilerinizi kimler görebilir</h2>
         <ul>
-          <li><b>Fizyoterapistiniz</b>, ona bağlandığınızda: adınız, e-posta adresiniz, atanan egzersizler, en son 50 egzersiz sonucunuz (bağlanmadan önceki sonuçlar dahil) ve bunlara dayanan haftalık “ilgi gerektirenler” özeti. Fizyoterapistinizi kaldırırsanız {B.name} içindeki hiçbir verinizi artık göremez ve atanan egzersizleriniz silinir.</li>
+          <li><b>Fizyoterapistiniz</b>, ona bağlandığınızda: adınız, e-posta adresiniz, atanan egzersizler, egzersiz sonuçlarınız, birbirinize yazdığınız mesajlar, bildirdiğiniz sorunlar, ağrı, sorular ve atladığınız günler ile incelemesi gerekenlerin listesi. Bağlı olduğunuz döneme ait tüm sonuçları görür; daha öncekilerden yalnızca en son 50 sonucunuz arasında olanları görür. Fizyoterapistinizi kaldırırsanız {B.name} içindeki hiçbir verinizi artık göremez ve atanan egzersizleriniz silinir.</li>
           <li>Bir fizyoterapistin davetini açan <b>hastalar</b> o fizyoterapistin adını ve kimliğini görür.</li>
           <li>Hizmeti bizim için işleten <b>hizmet sağlayıcılar</b>: Vercel (web sitesini barındırır), Render (sunucumuzu çalıştırır), özel MongoDB veritabanımız, OpenRouter (yapay zekâ asistanını çalıştırır, aşağıya bakın), Cloudflare R2 (yüklenen belgeler, fotoğraflar ve videolar için özel depolama) ve e-posta sağlayıcımız (şifre sıfırlama gibi uygulama e-postalarını gönderir ve geri bildirim mesajlarını ekibimize iletir). Verileri yalnızca bize hizmet sunmak için kullanabilirler.</li>
           <li>Yetkili makamlar, yalnızca yasanın paylaşmamızı gerektirdiği durumlarda.</li>
@@ -272,7 +283,10 @@ export default {
             <tr><td><code>authToken</code></td><td>Oturumunuzu açık tutar</td><td>Çıkış yaptığınızda veya oturumun süresi dolduğunda</td></tr>
             <tr><td><code>pendingSessions</code></td><td>Çevrimdışıyken kaydedilen egzersiz sonuçları, daha sonra gönderilebilmeleri için</td><td>Gönderilir gönderilmez</td></tr>
             <tr><td><code>appLanguage</code></td><td>Uygulama için seçtiğiniz dil</td><td>Tarayıcı verilerinizi temizlediğinizde</td></tr>
-            <tr><td><code>sessionHistoryHidden</code></td><td>Seans geçmişinizi göstermeyi mi gizlemeyi mi seçtiğiniz</td><td>Tarayıcı verilerinizi temizlediğinizde</td></tr>
+            <tr><td><code>routineDraft</code></td><td>Şimdiye kadar sayılan tekrarlar; sayfa yanlışlıkla kapanırsa kaybolmasın diye</td><td>Egzersiz kaydedildiğinde</td></tr>
+            <tr><td><code>draft</code> <code>programDraft</code></td><td>Henüz göndermediğiniz bir mesaj veya program</td><td>Gönderdiğinizde, çıkış yaptığınızda veya sekmeyi kapattığınızda</td></tr>
+            <tr><td><code>supportChat</code> <code>welcomedBack</code> <code>pendingInvite</code></td><td>Asistanla sohbetiniz, kapattığınız bir karşılama ve açtığınız davet</td><td>Sekmeyi kapattığınızda</td></tr>
+            <tr><td><code>demoState</code> <code>demoTipsSeen</code> <code>demoTipsOff</code></td><td>Fizyoterapist demosunun örnek verileri ve ipuçları</td><td>Tarayıcı verilerinizi temizlediğinizde</td></tr>
             <tr><td><code>coachLanguage</code></td><td>Seçtiğiniz koç dili</td><td>Tarayıcı verilerinizi temizlediğinizde</td></tr>
             <tr><td><code>storageNoticeSeen</code></td><td>Depolama bildirimini kapattığınızı hatırlar</td><td>Tarayıcı verilerinizi temizlediğinizde</td></tr>
             <tr><td><code>physiosRegion</code></td><td>Fizyoterapistler sayfasında seçtiğiniz bölge</td><td>Tarayıcı verilerinizi temizlediğinizde</td></tr>

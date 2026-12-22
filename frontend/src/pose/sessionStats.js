@@ -13,7 +13,8 @@ const growsTowardsTarget = (plan) => (plan?.targetAngle ?? 0) >= (plan?.startAng
  * session = { plan: { startAngle, targetAngle, reps }, reps: [{ peakAngle, reachedTarget, t }] }
  * Returns {
  *   total, good          — reps counted / reps that reached the target
- *   planned              — reps the physio asked for
+ *   planned              — reps the physio asked for, all sets together
+ *   grows                — the angle gets bigger towards the target
  *   bestAngle            — the furthest angle reached towards the target (null if no reps)
  *   averageAngle         — average peak angle over all reps (null if no reps)
  *   bestProgress         — best rep as a share of the planned movement, 0–1+ (1 = target)
@@ -37,9 +38,11 @@ export function sessionStats(session) {
   const durationSec = times.length >= 2 ? Math.round((Math.max(...times) - Math.min(...times)) / 1000) : null
 
   return {
-    total: reps.length,
-    good,
-    planned: plan.reps ?? null,
+    // lists without single repetitions still have the server's totals
+    total: reps.length || (session?.totalReps ?? 0),
+    good: reps.length ? good : (session?.goodReps ?? 0),
+    planned: plan.reps ? plan.reps * (plan.sets ?? 1) : null,
+    grows,
     bestAngle,
     averageAngle,
     bestProgress,

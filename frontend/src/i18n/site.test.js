@@ -37,7 +37,7 @@ test('the FAQ gives the real number of exercises', () => {
 
 test('sample patients: the same two need attention as the app would flag', () => {
   const flagged = Object.fromEntries(SAMPLE_PATIENTS.map((p) => [p.id, attentionReasons(p.sessions).map(([k]) => k)]))
-  assert.deepEqual(flagged, { maya: [], karim: ['flagLowQuality', 'flagPain'], nour: [], jad: ['flagFewSessions'] })
+  assert.deepEqual(flagged, { maya: [], karim: ['flagLowQuality', 'flagPain'], nour: [], jad: ['quiet'] })
 })
 
 test('sample plans: the target stays inside the safe range, whichever way the exercise goes', () => {

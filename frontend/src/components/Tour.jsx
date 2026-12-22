@@ -29,45 +29,49 @@ import { useAuth } from '../auth/authContext'
 import { APP_LANGS, useLang } from '../i18n/AppLanguage'
 
 const RECORD = '[data-tour="cx-record"]' // the "Create an exercise" card opens the editor
+// The editor's steps: open it first, then go to step n
+const at = (n) => [RECORD, `[data-tour="cx-stage-${n}"]`]
+// A dashboard page's button: side bar, phone bar, or "More" on phones
+const tabOf = (key) => [`#tab-${key}`, `#phone-tab-${key}`, '[data-tour="more"]']
 const positions = () => document.querySelectorAll('[data-tour="mq-frames"] li').length
 
 // One entry per step text (t.tourPhysio / t.tourPatient), same order.
 //   t: selectors, first one on screen wins · tab: dashboard tab to show
-//   section: label above the title · open: click this first if the target is missing
+//   section: label above the title · open: click these (first one there) if the target is missing
 //   hands: "your turn", the page stays usable · until: moves on once true
 const PHYSIO = [
   { t: ['[data-tour="guide"]'], tab: 'patients', section: 'overview' },
-  { t: ['[data-tour="tabs"]'], tab: 'patients', section: 'overview' },
+  { t: ['[data-tour="tabs"]', '[data-tour="tabs-phone"]'], tab: 'patients', section: 'overview' },
   { t: ['[data-tour="public-id"]'], tab: 'patients' },
-  { t: ['[data-tour="invite"]', '#tab-patients'], tab: 'patients' }, // the invite panel appears once verified
+  { t: ['[data-tour="invite"]', ...tabOf('patients')], tab: 'patients' }, // the invite panel appears once verified
   { t: ['[data-tour="flags"]'], tab: 'patients' },
   { t: ['[data-tour="patients"]'], tab: 'patients' },
   { t: ['[data-tour="edit-exercises"]', '[data-tour="patients"]'], tab: 'patients' }, // a patient card, if any
-  { t: ['#tab-custom'], tab: 'custom' },
+  { t: tabOf('custom'), tab: 'custom' },
   { t: [RECORD, '[data-tour="mq-figure"]'], tab: 'custom' },
-  { t: ['[data-tour="mq-figure"]'], tab: 'custom', open: RECORD, hands: true },
-  { t: ['[data-tour="mq-add"]'], tab: 'custom', open: RECORD, hands: true, until: () => positions() >= 1 }, // start
-  { t: ['[data-tour="mq-figure"]'], tab: 'custom', open: RECORD, hands: true },                          // pose the end
-  { t: ['[data-tour="mq-add"]'], tab: 'custom', open: RECORD, hands: true, until: () => positions() >= 2 }, // end
-  { t: ['[data-tour="mq-play"]'], tab: 'custom', open: RECORD, hands: true },
-  { t: ['[data-tour="cx-detected"]'], tab: 'custom', open: RECORD },
-  { t: ['[data-tour="cx-text"]'], tab: 'custom', open: RECORD },
-  { t: ['[data-tour="cx-try"]'], tab: 'custom', open: RECORD },
-  { t: ['[data-tour="cx-save"]'], tab: 'custom', open: RECORD },
-  { t: ['#tab-profile'], tab: 'profile' },
-  { t: ['#tab-verification'], tab: 'verification' },
+  { t: ['[data-tour="mq-figure"]'], tab: 'custom', open: at(1), hands: true },
+  { t: ['[data-tour="mq-add"]'], tab: 'custom', open: at(1), hands: true, until: () => positions() >= 1 }, // start
+  { t: ['[data-tour="mq-figure"]'], tab: 'custom', open: at(1), hands: true },                          // pose the end
+  { t: ['[data-tour="mq-add"]'], tab: 'custom', open: at(1), hands: true, until: () => positions() >= 2 }, // end
+  { t: ['[data-tour="mq-play"]'], tab: 'custom', open: at(1), hands: true },
+  { t: ['[data-tour="cx-detected"]'], tab: 'custom', open: at(2) },
+  { t: ['[data-tour="cx-text"]'], tab: 'custom', open: at(3) },
+  { t: ['[data-tour="cx-try"]'], tab: 'custom', open: at(4) },
+  { t: ['[data-tour="cx-save"]'], tab: 'custom', open: at(4) },
+  { t: tabOf('profile'), tab: 'profile' },
+  { t: tabOf('verification'), tab: 'verification' },
   { t: ['[data-tour="docs"]'], tab: 'verification' },
-  { t: ['#tab-billing'], tab: 'billing' },
-  { t: ['#tab-aid'], tab: 'aid' },
-  { t: ['#tab-feedback'], tab: 'feedback' },
+  { t: tabOf('billing'), tab: 'billing' },
+  { t: tabOf('aid'), tab: 'aid' },
+  { t: tabOf('feedback'), tab: 'feedback' },
   { t: ['[data-tour="guide"]'], section: 'none' },
 ]
 const PATIENT = [
   { t: ['[data-tour="guide"]'] },
-  { t: ['[data-tour="physio"]'] },
-  { t: ['[data-tour="exercises"]'] },
+  { t: ['[data-tour="physio"]', '[data-tour="nav-care"]'] },
+  { t: ['[data-tour="exercises"]', '[data-tour="nav-today"]'] },
   { t: [] }, // "stop if it hurts": no single place, bubble in the middle
-  { t: ['[data-tour="physios"]'] },
+  { t: ['[data-tour="physios"]', '[data-tour="nav-care"]'] },
 ]
 
 const PAD = 8      // space around the highlighted element
@@ -134,14 +138,16 @@ export default function Tour({ open, onClose }) {
   // Each step: show its dashboard tab, then (once its target is there) bring it into view
   const scrolled = useRef({ step: -1, at: 0, tries: 0 })
   const doneAtStart = useRef(false)
-  const stepAt = useRef(0)
+  const [late, setLate] = useState(false) // the target had its time to load: show the bubble without it
   useEffect(() => {
     if (!open || !cfg) return
     scrolled.current = { step: -1, at: 0, tries: 0 }
-    stepAt.current = Date.now()
+    setLate(false)
+    const timer = setTimeout(() => setLate(true), 800)
     doneAtStart.current = !!cfg.until?.() // already done (e.g. came back to it): don't skip ahead
     if (cfg.tab && currentTab() !== cfg.tab) navigate(cfg.tab === 'patients' ? '/' : `/?tab=${cfg.tab}`, { replace: true })
     if (!cfg.hands) primaryRef.current?.focus({ preventScroll: true })
+    return () => clearTimeout(timer)
   }, [open, cfg, navigate])
 
   // Find the target and keep the ring on it if the page changes (loads, resizes)
@@ -150,7 +156,7 @@ export default function Tour({ open, onClose }) {
     let advancing
     const tick = () => {
       const el = cfg ? findTarget(cfg.t) : null
-      if (cfg && !el && cfg.open) document.querySelector(cfg.open)?.click() // e.g. open the body-model editor
+      if (cfg && !el && cfg.open) findTarget(cfg.open)?.click() // e.g. open the body-model editor
       // scroll to it once; again (up to 3 times) if the page grew and pushed it off screen
       const s = scrolled.current
       const top = el?.getBoundingClientRect().top
@@ -214,7 +220,7 @@ export default function Tour({ open, onClose }) {
     }
   }
   // while a step's target is still loading, wait a moment rather than flash the bubble in the middle
-  const waiting = cfg?.t.length > 0 && !box && Date.now() - stepAt.current < 800
+  const waiting = cfg?.t.length > 0 && !box && !late
 
   const sectionName = (c) => {
     if (!isPhysio || c.section === 'none') return null

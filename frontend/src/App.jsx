@@ -51,6 +51,7 @@ function ScrollToHash() {
 
 const App = () => {
   const { user, loading } = useAuth()
+  useEffect(() => { if (user) import('./care/push').then((m) => m.checkIn()) }, [user?._id]) // eslint-disable-line react-hooks/exhaustive-deps -- once per person
   const { pathname, search, hash } = useLocation()
   // "/login?next=demo" (from a demo link): a physio lands on the demo after logging in or signing up.
   // Only this one place is allowed, so the address can't send people anywhere else.

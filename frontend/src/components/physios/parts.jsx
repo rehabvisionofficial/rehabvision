@@ -105,7 +105,7 @@ export function Confetti() {
     const dist = 60 + Math.random() * 70
     return {
       x: `${Math.cos(angle) * dist}px`, y: `${Math.sin(angle) * dist - 20}px`, r: `${Math.round(Math.random() * 540 - 270)}deg`,
-      bg: ['#0F7B6C', '#F2B33D', '#A8DCCF', '#FFF1D2'][i % 4], delay: `${Math.random() * 80}ms`,
+      bg: ['#087F73', '#F2B33D', '#A8DCCF', '#FFF7E6'][i % 4], delay: `${Math.random() * 80}ms`,
     }
   }), [])
   if (reducedMotion()) return null

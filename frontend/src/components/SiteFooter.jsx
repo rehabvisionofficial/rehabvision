@@ -10,7 +10,7 @@ const SiteFooter = () => {
   const { t } = useLang()
   return (
     <footer className="site-footer">
-      <nav aria-label={t.legalNav} className="mb-4 flex flex-wrap gap-x-6 gap-y-2">
+      <nav aria-label={t.legalNav} className="mb-2 flex flex-wrap gap-x-6 [&_a]:inline-flex [&_a]:min-h-[2.75rem] [&_a]:items-center">
         <Link to="/privacy">{t.linkPrivacy}</Link>
         <Link to="/terms">{t.linkTerms}</Link>
         <Link to="/pricing">{t.linkPricing}</Link>

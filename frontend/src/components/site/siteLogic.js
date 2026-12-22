@@ -55,15 +55,15 @@ export const SAMPLE_PATIENTS = [
   },
 ]
 
-// Same rules as the app's "Needs attention" list (PhysioHome.jsx flagReasons,
-// GET /physio/flags), on the last 7 days. Returns [string key, argument] pairs.
+// Same rules as the app's "To review" list (shared/review.js, for a program without
+// set days), on the last 7 days. Returns [string key, argument] pairs.
 export function attentionReasons(sessions) {
   const week = sessions.filter((s) => s.daysAgo < 7)
   const reps = week.flatMap((s) => s.reps)
   const quality = reps.length ? reps.filter((r) => r.reachedTarget).length / reps.length : 0
   const pain = Math.max(0, ...week.map((s) => s.painScore ?? 0))
   const out = []
-  if (week.length < 3) out.push(['flagFewSessions', week.length])
+  if (!week.length) out.push(['quiet'])
   if (reps.length && quality < 0.5) out.push(['flagLowQuality', Math.round(quality * 100)])
   if (pain >= 7) out.push(['flagPain', pain])
   return out

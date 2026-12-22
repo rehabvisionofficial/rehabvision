@@ -37,16 +37,27 @@ export default {
         </ul>
         <p>Les programmes d’exercices et les résultats sont des <b>données de santé</b>. Nous les utilisons uniquement pour faire fonctionner le service pour vous et votre physiothérapeute.</p>
 
+        <h2>Programmes, messages et rappels</h2>
+        <ul>
+          <li><b>Programmes.</b> Chaque version de votre programme publiée par votre kinésithérapeute : exercices, séries, repos, consignes, jours prévus, dates et pauses, et si vous l’avez ouverte. Les anciennes versions sont conservées pour que les résultats passés restent liés au programme suivi.</li>
+          <li><b>Après un exercice.</b> Comment il s’est terminé, combien de fois et combien de temps la caméra vous a perdu de vue, s’il a été mesuré par la caméra ou noté à la main et, seulement si vous répondez, la difficulté et ce qui vous a gêné. Si vous sautez un jour, nous gardons la date et la raison choisie.</li>
+          <li><b>Messages.</b> Ce que vous et votre kinésithérapeute vous écrivez, et quand c’est envoyé et vu. Si vous mettez fin au lien, vous gardez vos messages et il ne peut plus les ouvrir.</li>
+          <li><b>Suivi.</b> Quand votre kinésithérapeute a marqué un de vos signalements comme vu ou traité.</li>
+          <li><b>Notes privées et modèles des kinésithérapeutes.</b> Dans l’application, seul le kinésithérapeute qui a écrit une note sur un patient peut la lire. Les patients peuvent nous interroger à ce sujet à l’adresse ci-dessus. Les modèles de programme ne contiennent aucune donnée de patient.</li>
+          <li><b>Votre objectif personnel et vos choix d’affichage.</b> Vous seul les voyez.</li>
+          <li><b>Rappels.</b> Les notifications sont désactivées tant que vous ne les activez pas. Nous gardons alors les heures et le fuseau horaire choisis, une adresse créée par votre navigateur pour chaque appareil, et les rappels envoyés, pour ne jamais envoyer deux fois le même. Les notifications passent par le service de l’éditeur de votre navigateur (par exemple Google, Apple, Mozilla ou Microsoft). Elles disent seulement qu’il y a du nouveau : aucun nom, exercice ni détail de santé. Les désactiver ou vous déconnecter supprime cet appareil.</li>
+        </ul>
+
         <h2>Ce que nous ne collectons pas</h2>
         <ul>
-          <li><b>Aucune vidéo ni photo de vos exercices.</b> L’image de la caméra est analysée sur votre propre appareil pour mesurer l’angle de votre articulation. Elle n’est jamais envoyée ni enregistrée. Seuls les chiffres ci-dessus sont envoyés.</li>
+          <li><b>Aucune vidéo ni photo de vos exercices.</b> L’image de la caméra est analysée sur votre propre appareil pour mesurer l’angle de votre articulation. Elle n’est jamais envoyée ni enregistrée. Seuls les résultats et signalements ci-dessus sont envoyés.</li>
           <li><b>Aucun pistage.</b> {B.name} n’utilise aucun outil d’analyse, de publicité ou de réseaux sociaux, et ne dépose aucun cookie. Voir <Link to="/cookies">Cookies et stockage</Link>.</li>
           <li>Nous ne vendons pas vos données et ne les utilisons pas à des fins publicitaires.</li>
         </ul>
 
         <h2>Qui peut voir vos données</h2>
         <ul>
-          <li><b>Votre physiothérapeute</b>, une fois que vous êtes lié à lui : votre nom, votre adresse e-mail, les exercices attribués, vos 50 résultats les plus récents (y compris ceux antérieurs à votre lien avec lui), et un résumé hebdomadaire « à surveiller » basé sur ces résultats. Si vous retirez votre physiothérapeute, il ne peut plus voir aucune de vos données dans {B.name}, et vos exercices attribués sont supprimés.</li>
+          <li><b>Votre physiothérapeute</b>, une fois que vous êtes lié à lui : votre nom, votre adresse e-mail, les exercices attribués, vos résultats d’exercices, vos messages échangés, les problèmes, douleurs, questions et jours sautés que vous signalez, et une liste de ce qu’il doit revoir. Il voit tous les résultats de la période où vous êtes liés ; de ceux d’avant, seulement ceux qui font partie de vos 50 plus récents. Si vous retirez votre physiothérapeute, il ne peut plus voir aucune de vos données dans {B.name}, et vos exercices attribués sont supprimés.</li>
           <li><b>Les patients</b> qui ouvrent l’invitation d’un physiothérapeute voient son nom et son identifiant.</li>
           <li><b>Les prestataires</b> qui font fonctionner le service pour nous : Vercel (héberge le site), Render (fait fonctionner notre serveur), notre base de données MongoDB privée, OpenRouter (fait fonctionner l’assistant IA, voir plus bas), Cloudflare R2 (stockage privé des documents, photos et vidéos envoyés) et notre fournisseur d’e-mail (envoie les e-mails de l’application, comme la réinitialisation du mot de passe, et transmet les messages d’avis à notre équipe). Ils ne peuvent utiliser les données que pour nous fournir leur service.</li>
           <li>Les autorités, uniquement lorsque la loi nous y oblige.</li>
@@ -272,7 +283,10 @@ export default {
             <tr><td><code>authToken</code></td><td>Vous garde connecté</td><td>À la déconnexion, ou quand la connexion expire</td></tr>
             <tr><td><code>pendingSessions</code></td><td>Résultats enregistrés hors ligne, pour les envoyer plus tard</td><td>Dès qu’ils sont envoyés</td></tr>
             <tr><td><code>appLanguage</code></td><td>La langue choisie pour l’application</td><td>Quand vous effacez les données du navigateur</td></tr>
-            <tr><td><code>sessionHistoryHidden</code></td><td>Si vous avez choisi d’afficher ou de masquer l’historique de vos séances</td><td>Quand vous effacez les données du navigateur</td></tr>
+            <tr><td><code>routineDraft</code></td><td>Les répétitions déjà comptées, pour ne pas les perdre si la page se ferme</td><td>Quand l’exercice est enregistré</td></tr>
+            <tr><td><code>draft</code> <code>programDraft</code></td><td>Un message ou un programme pas encore envoyé</td><td>Quand vous l’envoyez, vous déconnectez ou fermez l’onglet</td></tr>
+            <tr><td><code>supportChat</code> <code>welcomedBack</code> <code>pendingInvite</code></td><td>Votre discussion avec l’assistant, un message d’accueil fermé et l’invitation ouverte</td><td>Quand vous fermez l’onglet</td></tr>
+            <tr><td><code>demoState</code> <code>demoTipsSeen</code> <code>demoTipsOff</code></td><td>Les données fictives et les conseils de la démo pour kinésithérapeutes</td><td>Quand vous effacez les données du navigateur</td></tr>
             <tr><td><code>coachLanguage</code></td><td>La langue du coach que vous avez choisie</td><td>Quand vous effacez les données du navigateur</td></tr>
             <tr><td><code>storageNoticeSeen</code></td><td>Retient que vous avez fermé l’avis sur le stockage</td><td>Quand vous effacez les données du navigateur</td></tr>
             <tr><td><code>physiosRegion</code></td><td>La région choisie sur la page Kinésithérapeutes</td><td>Quand vous effacez les données du navigateur</td></tr>

@@ -3,29 +3,31 @@
 //   1. Gate: a physio asks for demo access (POST /api/demo/request); the
 //      review team approves it on the admin page. No verification or
 //      documents are needed, because the demo never touches real data.
-//   2. Sandbox (once approved): the real pages (Patients, My exercises) run on
+//   2. Sandbox (once approved): the real pages (Patients, Review, My exercises, Programs) run on
 //      sample patients. api.js hands every request to demo/demoBackend.js
 //      while this page is open, so nothing reaches the server except a few
-//      read-only requests. A "Patient view" tab lets the physio try a sample
-//      patient's exercise with the camera, and tips appear at the top the
+//      read-only requests. The "Patient view" tab is a sample patient's own
+//      app, camera included; what is done there shows up on the physio's pages. Tips appear at the top the
 //      first time each button is pressed (demo/DemoTips.jsx).
 // =============================================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { toast } from 'react-hot-toast'
-import { Clock, Dumbbell, FlaskConical, LoaderCircle, LogOut, MonitorPlay, RotateCcw, UsersRound } from 'lucide-react'
+import { Clock, Dumbbell, FlaskConical, Inbox, LayoutList, LoaderCircle, LogOut, MonitorPlay, RotateCcw, UsersRound } from 'lucide-react'
 import { useAuth } from '../auth/authContext'
 import { networkApi, setDemoHandler } from '../api'
 import Tabs from '../components/Tabs'
 import useConfirm from '../components/useConfirm'
 import SiteFooter from '../components/SiteFooter'
-import PhysioHome from './PhysioHome'
-import InvitePanel from './physio/InvitePanel'
+import PatientList from './physio/PatientList'
+import PatientWorkspace from './physio/PatientWorkspace'
+import ReviewInbox from './physio/ReviewInbox'
+import Templates from './physio/Templates'
 import CustomExercisesPanel from './physio/CustomExercisesPanel'
 import DemoTips from '../demo/DemoTips'
 import DemoPatientView from '../demo/DemoPatientView'
-import { addDemoSession, clearState, freshState, handleDemoRequest, loadState, saveState } from '../demo/demoBackend'
+import { clearState, freshState, handleDemoRequest, loadState, saveState } from '../demo/demoBackend'
 import { LanguagePicker, useLang } from '../i18n/AppLanguage'
 
 function DemoHeader({ children }) {
@@ -107,13 +109,16 @@ function DemoGate({ demo, onChange }) {
 }
 
 // ---- With access: the sandbox --------------------------------------------------
-const TAB_KEYS = ['patients', 'custom', 'patientView']
+const TAB_KEYS = ['patients', 'review', 'custom', 'templates']
 
 function DemoSandbox({ user }) {
   const { t } = useLang()
   const [params, setParams] = useSearchParams()
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState('')
+  // The patient's pages use the address for their own views, so this one is kept here
+  const [asPatient, setAsPatient] = useState(params.get('tab') === 'patientView')
+  const [reviews, setReviews] = useState(0)
   const [round, setRound] = useState(0) // bumped by Reset: the pages remount on fresh data
   const ctxRef = useRef(null)
   const rootRef = useRef(null)
@@ -126,6 +131,7 @@ function DemoSandbox({ user }) {
       if (!live) return
       const ctx = {
         catalog,
+        physio: { name: user.name },
         catalogIds: new Set(catalog.exercises.map((e) => e.id)),
         state: loadState(user._id, catalog),
         save: () => saveState(user._id, ctx.state),
@@ -136,7 +142,7 @@ function DemoSandbox({ user }) {
       setReady(true)
     }).catch((e) => { if (live) setFailed(e.message) })
     return () => { live = false; setDemoHandler(null) }
-  }, [user._id])
+  }, [user._id, user.name])
 
   const reset = async () => {
     const ok = await confirm({ title: t.demoResetTitle, message: t.demoResetMsg, confirmLabel: t.demoReset })
@@ -149,17 +155,19 @@ function DemoSandbox({ user }) {
     toast.success(t.demoResetDone)
   }
 
-  const addSession = useCallback((patientId, summary) => {
-    const ctx = ctxRef.current
-    addDemoSession(ctx.state, patientId, summary)
-    ctx.save()
-  }, [])
-
-  const tab = TAB_KEYS.includes(params.get('tab')) ? params.get('tab') : 'patients'
-  const go = (key) => setParams(key === 'patients' ? {} : { tab: key })
+  const tab = asPatient ? 'patientView' : TAB_KEYS.includes(params.get('tab')) ? params.get('tab') : 'patients'
+  const go = (key, extra = {}) => {
+    setAsPatient(key === 'patientView')
+    setParams({ ...(key === 'patients' || key === 'patientView' ? {} : { tab: key }), ...extra })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  const choosePatient = useCallback((id) => { ctxRef.current.patientId = id }, [])
+  const patient = tab === 'patients' ? params.get('patient') : null
   const tabs = [
     ['patients', t.tabPatients, UsersRound],
+    ['review', t.care.navReview, Inbox, reviews],
     ['custom', t.tabCustom, Dumbbell],
+    ['templates', t.care.navTemplates, LayoutList],
     ['patientView', t.demoTabPatientView, MonitorPlay],
   ]
 
@@ -172,7 +180,7 @@ function DemoSandbox({ user }) {
           </button>
         )}
       </DemoHeader>
-      <main id="content" ref={rootRef} className="mx-auto flex max-w-5xl animate-fade-in flex-col gap-6 px-4 pb-8 pt-8 sm:px-6 sm:pt-10">
+      <main id="content" ref={rootRef} className="mx-auto flex max-w-6xl animate-fade-in flex-col gap-6 px-4 pb-8 pt-8 sm:px-6 sm:pt-10">
         <h1 className="sr-only">{t.demoIntroTitle}</h1>
         <div className="flex flex-wrap items-center gap-3">
           <p role="note" className="notice flex-1 bg-amber-tint text-amber-ink"><FlaskConical aria-hidden /> <span>{t.demoBanner}</span></p>
@@ -184,14 +192,13 @@ function DemoSandbox({ user }) {
           <div key={round} className="flex flex-col gap-8">
             <Tabs label={t.dashboardNav} value={tab} onChange={go} prevLabel={t.tabsPrev} nextLabel={t.tabsNext} tabs={tabs} />
             <div id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} key={tab} className="animate-fade-up">
-              {tab === 'patients' && (
-                <div className="flex flex-col gap-8">
-                  <InvitePanel />
-                  <PhysioHome />
-                </div>
-              )}
+              {tab === 'patients' && (patient
+                ? <PatientWorkspace key={patient} id={patient} section={params.get('section')} go={go} />
+                : <PatientList canInvite demo go={go} onCounts={setReviews} />)}
+              {tab === 'review' && <ReviewInbox go={go} onCount={setReviews} />}
+              {tab === 'templates' && <Templates />}
               {tab === 'custom' && <CustomExercisesPanel />}
-              {tab === 'patientView' && <DemoPatientView state={ctxRef.current.state} onSession={addSession} />}
+              {tab === 'patientView' && <DemoPatientView patients={ctxRef.current.state.patients} onChoose={choosePatient} />}
             </div>
           </div>
         )}

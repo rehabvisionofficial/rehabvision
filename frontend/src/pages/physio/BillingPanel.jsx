@@ -94,7 +94,7 @@ export default function BillingPanel({ account, reload }) {
           return (
             <li key={key} className={`card flex flex-col gap-2 p-6 transition duration-300 ${current ? 'ring-2 ring-accent' : ''}`}>
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">{t.plans[key]}</h3>
+                <h2 className="text-lg font-semibold">{t.plans[key]}</h2>
                 {current && <span className="pill-ok text-xs"><Check aria-hidden /> {t.currentPlan}</span>}
               </div>
               <p className="text-3xl font-semibold tabular-nums">${p.price}<span className="text-base font-medium text-muted">{t.perMonth}</span></p>

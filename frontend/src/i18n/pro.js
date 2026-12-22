@@ -256,11 +256,7 @@ const en = {
   anyLanguage: 'All languages',
   noListed: 'No listed physiotherapists match yet. Ask your physiotherapist for their ID.',
   addThisPhysio: 'Add',
-  painTitle: 'How did that feel?',
-  painQuestion: 'Pain during the exercise, from 0 (none) to 10 (worst)',
-  incidentLabel: 'Did anything go wrong? (optional)',
   incidentPlaceholder: 'e.g. sharp pain in the knee, I felt dizzy',
-  sendReport: 'Save session',
   painHigh: 'Strong pain: stop the exercise and contact your physiotherapist.',
 
   // Register
@@ -268,8 +264,6 @@ const en = {
   referralHelp: 'You both get one free month once you’re verified.',
 
   flagPain: (n) => `pain rated ${n}/10`,
-  flagIncident: (text) => `reported: ${text}`,
-  thPain: 'Pain / incident',
 
   titlesPro: {
     '/': 'Physio home exercises with camera feedback',
@@ -528,19 +522,13 @@ const fr = {
   anyLanguage: 'Toutes les langues',
   noListed: 'Aucun kinésithérapeute visible ne correspond pour l’instant. Demandez son identifiant à votre kiné.',
   addThisPhysio: 'Ajouter',
-  painTitle: 'Comment vous sentez-vous ?',
-  painQuestion: 'Douleur pendant l’exercice, de 0 (aucune) à 10 (la pire)',
-  incidentLabel: 'Un problème est-il survenu ? (facultatif)',
   incidentPlaceholder: 'ex. douleur vive au genou, vertige',
-  sendReport: 'Enregistrer la séance',
   painHigh: 'Douleur forte : arrêtez l’exercice et contactez votre kinésithérapeute.',
 
   referralId: 'Recommandé par un kiné ? Son identifiant (facultatif)',
   referralHelp: 'Vous recevez chacun un mois offert une fois votre compte vérifié.',
 
   flagPain: (n) => `douleur notée ${n}/10`,
-  flagIncident: (text) => `signalé : ${text}`,
-  thPain: 'Douleur / incident',
 
   titlesPro: { '/': 'Rééducation guidée à domicile' },
   errPro: {
@@ -797,19 +785,13 @@ const ar = {
   anyLanguage: 'كل اللغات',
   noListed: 'لا يوجد معالج ظاهر يطابق بحثك حالياً. اطلب الرمز من معالجك الفيزيائي.',
   addThisPhysio: 'إضافة',
-  painTitle: 'كيف كان شعورك؟',
-  painQuestion: 'الألم أثناء التمرين، من 0 (لا ألم) إلى 10 (الأسوأ)',
-  incidentLabel: 'هل حدثت مشكلة؟ (اختياري)',
   incidentPlaceholder: 'مثلاً: ألم حاد في الركبة، شعرت بدوار',
-  sendReport: 'حفظ الجلسة',
   painHigh: 'ألم شديد: أوقف التمرين وتواصل مع معالجك الفيزيائي.',
 
   referralId: 'أحالك معالج فيزيائي؟ رمزه (اختياري)',
   referralHelp: 'تحصلان كلاكما على شهر مجاني بعد التحقق من حسابك.',
 
   flagPain: (n) => `ألم بدرجة ${n}/10`,
-  flagIncident: (text) => `تم الإبلاغ: ${text}`,
-  thPain: 'الألم / الحادث',
 
   titlesPro: { '/': 'تدريب إعادة التأهيل في المنزل' },
   errPro: {

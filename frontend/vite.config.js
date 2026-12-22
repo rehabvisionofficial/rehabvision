@@ -54,7 +54,7 @@ export default defineConfig({
     // This forwards any request starting with /api to the backend, so the
     // frontend code can simply call fetch("/api/sessions").
     proxy: {
-      '/api': 'http://localhost:5001',
+      '/api': `http://localhost:${process.env.API_PORT || 5001}`, // API_PORT: the test server with made-up data
     },
   },
 })

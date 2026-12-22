@@ -33,8 +33,8 @@ const save = (id, list) => {
 
 // Where each place the assistant may suggest leads (the server allowlists them per role)
 const PLACE_PATH = {
-  patient: { exercises: '/', physios: '/physios' },
-  physio: { patients: '/', custom: '/?tab=custom', profile: '/?tab=profile', verification: '/?tab=verification', billing: '/?tab=billing', aid: '/?tab=aid' },
+  patient: { exercises: '/', progress: '/?view=progress', messages: '/?view=messages', care: '/?view=care', settings: '/?view=settings', physios: '/physios' },
+  physio: { patients: '/', review: '/?tab=review', templates: '/?tab=templates', reminders: '/?tab=reminders', custom: '/?tab=custom', profile: '/?tab=profile', verification: '/?tab=verification', billing: '/?tab=billing', aid: '/?tab=aid' },
   common: { pricing: '/pricing', privacy: '/privacy', terms: '/terms', cookies: '/cookies', accessibility: '/accessibility' },
 }
 
@@ -98,7 +98,8 @@ export default function SupportChat({ onHandoff }) {
   const firstName = user.name.trim().split(/\s+/)[0]
   const suggestions = user.role === 'physio' ? t.aiSuggestPhysio : t.aiSuggestPatient
   const placeLabel = (p) => ({
-    exercises: t.aiOpen(t.navExercises), physios: t.aiOpen(t.navPhysios), patients: t.aiOpen(t.tabPatients), custom: t.aiOpen(t.tabCustom),
+    exercises: t.aiOpen(t.care.navToday), progress: t.aiOpen(t.care.navProgress), messages: t.aiOpen(t.care.navMessages), care: t.aiOpen(t.care.navCare), settings: t.aiOpen(t.care.navSettings),
+    review: t.aiOpen(t.care.navReview), templates: t.aiOpen(t.care.navTemplates), reminders: t.aiOpen(t.care.reminders), physios: t.aiOpen(t.navPhysios), patients: t.aiOpen(t.tabPatients), custom: t.aiOpen(t.tabCustom),
     profile: t.aiOpen(t.tabProfile), verification: t.aiOpen(t.tabVerification), billing: t.aiOpen(t.tabBilling), aid: t.aiOpen(t.tabAid),
     pricing: t.linkPricing, privacy: t.linkPrivacy, terms: t.linkTerms, cookies: t.linkCookies, accessibility: t.linkAccessibility,
   }[p])

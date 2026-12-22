@@ -37,16 +37,27 @@ export default {
         </ul>
         <p>Übungspläne und Ergebnisse sind <b>Gesundheitsdaten</b>. Wir nutzen sie nur, um den Dienst für dich und deine Physiotherapie zu erbringen.</p>
 
+        <h2>Programme, Nachrichten und Erinnerungen</h2>
+        <ul>
+          <li><b>Programme.</b> Jede Fassung deines Programms, die deine Physiotherapie veröffentlicht: Übungen, Sätze, Pausen, Anweisungen, geplante Tage, Daten und Unterbrechungen, und ob du sie geöffnet hast. Alte Fassungen bleiben erhalten, damit frühere Ergebnisse bei dem Programm bleiben, mit dem sie gemacht wurden.</li>
+          <li><b>Nach einer Übung.</b> Wie sie endete, wie oft und wie lange die Kamera dich nicht sehen konnte, ob sie von der Kamera gemessen oder von Hand eingetragen wurde und, nur wenn du antwortest, wie schwer sie war und was dich gehindert hat. Wenn du einen Tag auslässt, speichern wir das Datum und den Grund, den du wählst.</li>
+          <li><b>Nachrichten.</b> Was du und deine Physiotherapie einander schreibt und wann es gesendet und gesehen wurde. Wenn du die Verbindung beendest, behältst du deine Nachrichten, und sie kann sie nicht mehr öffnen.</li>
+          <li><b>Prüfung.</b> Wann deine Physiotherapie eine deiner Meldungen als gesehen oder erledigt markiert hat.</li>
+          <li><b>Private Notizen und Vorlagen der Physiotherapeuten.</b> Notizen über einen Patienten kann in der App nur lesen, wer sie geschrieben hat. Patienten können uns unter der Adresse oben danach fragen. Programmvorlagen enthalten keine Patientendaten.</li>
+          <li><b>Dein persönliches Ziel und deine Anzeigeeinstellungen.</b> Nur du siehst sie.</li>
+          <li><b>Erinnerungen.</b> Benachrichtigungen sind aus, bis du sie einschaltest. Dann speichern wir die gewählten Zeiten und die Zeitzone, eine Adresse, die dein Browser für jedes Gerät erstellt, und welche Erinnerungen gesendet wurden, damit keine doppelt kommt. Benachrichtigungen laufen über den Dienst deines Browserherstellers (etwa Google, Apple, Mozilla oder Microsoft). Sie sagen nur, dass es etwas Neues gibt: kein Name, keine Übung, keine Gesundheitsangabe. Ausschalten oder Abmelden entfernt dieses Gerät.</li>
+        </ul>
+
         <h2>Was wir nicht erheben</h2>
         <ul>
-          <li><b>Keine Videos oder Fotos deiner Übungen.</b> Das Kamerabild wird auf deinem eigenen Gerät ausgewertet, um den Winkel deines Gelenks zu messen. Es wird nie hochgeladen oder gespeichert. Gesendet werden nur die oben genannten Zahlen.</li>
+          <li><b>Keine Videos oder Fotos deiner Übungen.</b> Das Kamerabild wird auf deinem eigenen Gerät ausgewertet, um den Winkel deines Gelenks zu messen. Es wird nie hochgeladen oder gespeichert. Gesendet werden nur die oben genannten Ergebnisse und Meldungen.</li>
           <li><b>Kein Tracking.</b> {B.name} nutzt keine Analyse-, Werbe- oder Social-Media-Tracker und setzt keine Cookies. Siehe <Link to="/cookies">Cookies und Speicher</Link>.</li>
           <li>Wir verkaufen deine Daten nicht und nutzen sie nicht für Werbung.</li>
         </ul>
 
         <h2>Wer deine Daten sehen kann</h2>
         <ul>
-          <li><b>Deine Physiotherapie</b>, sobald du dich mit ihr verbindest: dein Name, deine E-Mail-Adresse, die zugewiesenen Übungen, deine 50 neuesten Übungsergebnisse (auch solche von vor der Verbindung) und eine wöchentliche Übersicht „brauchen Aufmerksamkeit“, die darauf beruht. Wenn du deine Physiotherapie entfernst, kann sie keine deiner Daten in {B.name} mehr sehen, und deine zugewiesenen Übungen werden gelöscht.</li>
+          <li><b>Deine Physiotherapie</b>, sobald du dich mit ihr verbindest: dein Name, deine E-Mail-Adresse, die zugewiesenen Übungen, deine Übungsergebnisse, eure Nachrichten, die Probleme, Schmerzen, Fragen und ausgelassenen Tage, die du meldest, und eine Liste dessen, was sie prüfen muss. Sie sieht alle Ergebnisse aus der Zeit eurer Verbindung; von den früheren nur jene, die zu deinen 50 neuesten gehören. Wenn du deine Physiotherapie entfernst, kann sie keine deiner Daten in {B.name} mehr sehen, und deine zugewiesenen Übungen werden gelöscht.</li>
           <li><b>Patienten</b>, die die Einladung einer Physiotherapeutin oder eines Physiotherapeuten öffnen, sehen deren Namen und ID.</li>
           <li><b>Dienstleister</b>, die den Dienst für uns betreiben: Vercel (hostet die Website), Render (betreibt unseren Server), unsere private MongoDB-Datenbank, OpenRouter (betreibt den KI-Assistenten, siehe unten), Cloudflare R2 (privater Speicher für hochgeladene Dokumente, Fotos und Videos) und unser E-Mail-Anbieter (versendet die E-Mails der App, etwa zum Zurücksetzen des Passworts, und leitet Feedback-Nachrichten an unser Team weiter). Sie dürfen die Daten nur nutzen, um uns ihren Dienst zu erbringen.</li>
           <li>Behörden, nur soweit das Gesetz uns zur Weitergabe verpflichtet.</li>
@@ -272,7 +283,10 @@ export default {
             <tr><td><code>authToken</code></td><td>Hält dich angemeldet</td><td>Wenn du dich abmeldest oder die Anmeldung abläuft</td></tr>
             <tr><td><code>pendingSessions</code></td><td>Offline gespeicherte Übungsergebnisse, damit sie später gesendet werden können</td><td>Sobald sie gesendet sind</td></tr>
             <tr><td><code>appLanguage</code></td><td>Die Sprache, die du für die App gewählt hast</td><td>Wenn du deine Browserdaten löschst</td></tr>
-            <tr><td><code>sessionHistoryHidden</code></td><td>Ob du deinen Trainingsverlauf ein- oder ausgeblendet hast</td><td>Wenn du deine Browserdaten löschst</td></tr>
+            <tr><td><code>routineDraft</code></td><td>Die bisher gezählten Wiederholungen, damit sie beim versehentlichen Schließen nicht verloren gehen</td><td>Wenn die Übung gespeichert ist</td></tr>
+            <tr><td><code>draft</code> <code>programDraft</code></td><td>Eine Nachricht oder ein Programm, das noch nicht gesendet ist</td><td>Wenn du es sendest, dich abmeldest oder den Tab schließt</td></tr>
+            <tr><td><code>supportChat</code> <code>welcomedBack</code> <code>pendingInvite</code></td><td>Dein Chat mit dem Assistenten, eine geschlossene Begrüßung und die geöffnete Einladung</td><td>Wenn du den Tab schließt</td></tr>
+            <tr><td><code>demoState</code> <code>demoTipsSeen</code> <code>demoTipsOff</code></td><td>Die Beispieldaten und Tipps der Demo für Physiotherapeuten</td><td>Wenn du deine Browserdaten löschst</td></tr>
             <tr><td><code>coachLanguage</code></td><td>Die Sprache, die du für den Coach gewählt hast</td><td>Wenn du deine Browserdaten löschst</td></tr>
             <tr><td><code>storageNoticeSeen</code></td><td>Merkt sich, dass du den Speicherhinweis geschlossen hast</td><td>Wenn du deine Browserdaten löschst</td></tr>
             <tr><td><code>physiosRegion</code></td><td>Die Region, die du auf der Seite „Physiotherapeuten“ gewählt hast</td><td>Wenn du deine Browserdaten löschst</td></tr>

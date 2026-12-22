@@ -11,7 +11,9 @@
 // DEMO_BLOCKED, so the demo can never change the physio's real account.
 // =============================================================================
 
-import { samplePatients, sampleSessions } from './sampleData.js'
+import { MOVEMENTS } from '../pose/angles.js'
+import { handleCare } from './demoCare.js'
+import { sampleState } from './sampleData.js'
 
 export const DEMO_BLOCKED = 'Not available in the demo'
 const PASS_THROUGH = [
@@ -21,17 +23,8 @@ const PASS_THROUGH = [
   ['GET', /^\/demo$/],
 ]
 
-// Same values as the server (routes/physio.js, data/customExercises.js, data/movements.js)
+// Same values as the server (data/customExercises.js)
 const MIN_RANGE_DEG = 10
-const MAX_EXERCISES = 50
-const MOVEMENT_JOINT = { elbow_flexion: 'elbow', shoulder_elevation: 'shoulder', hip_flexion_extension: 'hip', hip_abduction: 'hip', knee_flexion: 'knee' }
-const MOVEMENT_IDS = {
-  elbow_flexion: { left: [11, 13, 15], right: [12, 14, 16] },
-  shoulder_elevation: { left: [23, 11, 13], right: [24, 12, 14] },
-  hip_flexion_extension: { left: [11, 23, 25], right: [12, 24, 26] },
-  hip_abduction: { left: [11, 23, 25, 24], right: [12, 24, 26, 23] },
-  knee_flexion: { left: [23, 25, 27], right: [24, 26, 28] },
-}
 const POSITIONS = ['standing', 'sitting', 'lying_back', 'lying_front', 'lying_side']
 const APP_LANGS = ['en', 'fr', 'ar', 'hyw', 'es', 'de', 'it', 'tr']
 
@@ -50,13 +43,13 @@ const clone = (v) => JSON.parse(JSON.stringify(v))
 const key = (userId) => `demoState:${userId}`
 
 export function freshState(catalog) {
-  return { v: 1, patients: samplePatients(catalog), sessions: sampleSessions(), invites: [], custom: [] }
+  return { v: 2, ...sampleState(catalog) }
 }
 
 export function loadState(userId, catalog) {
   try {
     const saved = JSON.parse(localStorage.getItem(key(userId)) || 'null')
-    if (saved?.v === 1 && Array.isArray(saved.patients)) return saved
+    if (saved?.v === 2 && Array.isArray(saved.patients)) return saved
   } catch { /* storage blocked or broken: start again */ }
   return freshState(catalog)
 }
@@ -72,47 +65,14 @@ export function clearState(userId) {
 // ---- The same checks as the server, so the demo behaves like the real app ----
 const isAngle = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 180
 
-export function validateAssignments(input, knownIds) {
-  if (!Array.isArray(input)) return { error: 'exercises must be a list' }
-  if (input.length > MAX_EXERCISES) return { error: `A patient can have at most ${MAX_EXERCISES} exercises` }
-  const seen = new Set()
-  const exercises = []
-  for (const [i, a] of input.entries()) {
-    const where = `Exercise ${i + 1}`
-    if (!a || typeof a !== 'object') return { error: `${where}: invalid` }
-    if (!knownIds.has(a.exerciseId)) return { error: `${where}: unknown exercise` }
-    if (!['left', 'right'].includes(a.side)) return { error: `${where}: side must be left or right` }
-    const k = `${a.exerciseId}:${a.side}`
-    if (seen.has(k)) return { error: `${where}: this exercise and side is already in the list` }
-    seen.add(k)
-    for (const field of ['startAngle', 'targetAngle', 'permittedMin', 'permittedMax']) {
-      if (!isAngle(a[field])) return { error: `${where}: ${field} must be a number from 0 to 180` }
-    }
-    if (a.permittedMin >= a.permittedMax) return { error: `${where}: the permitted minimum must be lower than the maximum` }
-    if (a.startAngle < a.permittedMin || a.startAngle > a.permittedMax) return { error: `${where}: the start angle must be inside the permitted range` }
-    if (a.targetAngle < a.permittedMin || a.targetAngle > a.permittedMax) return { error: `${where}: the target angle must be inside the permitted range` }
-    if (Math.abs(a.targetAngle - a.startAngle) < MIN_RANGE_DEG) return { error: `${where}: start and target must be at least ${MIN_RANGE_DEG}° apart` }
-    if (!Number.isInteger(a.reps) || a.reps < 1 || a.reps > 100) return { error: `${where}: repetitions must be a whole number from 1 to 100` }
-    if (typeof a.stopCriteria !== 'string' || !a.stopCriteria.trim() || a.stopCriteria.length > 500) {
-      return { error: `${where}: please write when the patient should stop (max 500 characters)` }
-    }
-    if (a.clinicalClearance !== true) return { error: `${where}: confirm clinical clearance before assigning` }
-    exercises.push({
-      _id: randomHex(24), exerciseId: a.exerciseId, side: a.side, startAngle: a.startAngle, targetAngle: a.targetAngle,
-      permittedMin: a.permittedMin, permittedMax: a.permittedMax, reps: a.reps, stopCriteria: a.stopCriteria.trim(), clinicalClearance: true,
-    })
-  }
-  return { exercises }
-}
-
 const text = (v, max, required = true) => typeof v === 'string' && v.trim().length <= max && (!required || v.trim().length > 0)
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi
 
 export function validateCustom(b) {
   if (!b || typeof b !== 'object') return { error: 'Invalid exercise details' }
   if (!text(b.name, 80)) return { error: 'Exercise name is required (max 80 characters)' }
-  if (!Object.hasOwn(MOVEMENT_JOINT, b.movement)) return { error: 'Unknown movement' }
-  if (!['template', 'mannequin'].includes(b.source) || !POSITIONS.includes(b.position) || !['left', 'right'].includes(b.side)) {
+  if (!Object.hasOwn(MOVEMENTS, b.movement)) return { error: 'Unknown movement' }
+  if (!['template', 'mannequin', 'ai'].includes(b.source) || !POSITIONS.includes(b.position) || !['left', 'right'].includes(b.side)) {
     return { error: 'Invalid exercise details' }
   }
   if (!isAngle(b.startAngle) || !isAngle(b.endAngle) || Math.abs(b.endAngle - b.startAngle) < MIN_RANGE_DEG) {
@@ -133,77 +93,26 @@ function toCatalogEntry(id, b, catalogRequest = 'none') {
     setup: b.setup.trim(), ideal_form: b.steps.map((s) => s.trim()), equipment: (b.equipment ?? '').trim() || null,
     hold_seconds: b.holdSeconds ?? 0, default_reps: b.defaultReps ?? 10,
     illustrative_motion_deg: { start: b.startAngle, end: b.endAngle, label: 'set by the physiotherapist who created this exercise' },
-    measurement: { joint: MOVEMENT_JOINT[b.movement], mediapipe_ids: MOVEMENT_IDS[b.movement], preferred_camera_view: (b.camera ?? '').trim() || null },
+    measurement: { joint: MOVEMENTS[b.movement].joint, mediapipe_ids: MOVEMENTS[b.movement].ids, preferred_camera_view: (b.camera ?? '').trim() || null },
     pose: b.pose ?? null,
     catalogRequest,
   }
 }
 
-// ---- Flags: same rules as backend/src/data/flags.js -------------------------
-export function demoFlags(state, now = Date.now()) {
-  const since = now - 7 * 24 * 3600 * 1000
-  const flagged = []
-  for (const p of state.patients) {
-    const week = state.sessions.filter((s) => s.patient === p._id && new Date(s.performedAt).getTime() >= since)
-    const sessions = week.length
-    const total = week.reduce((n, s) => n + s.totalReps, 0)
-    const good = week.reduce((n, s) => n + s.goodReps, 0)
-    const quality = total > 0 ? good / total : 0
-    const maxPain = Math.max(0, ...week.map((s) => s.painScore ?? 0))
-    const incidents = week.map((s) => s.incident).filter(Boolean)
-    const lastSeen = week.length ? week.map((s) => s.performedAt).sort().at(-1) : null
-    if (sessions < 3 || (total > 0 && quality < 0.5) || (sessions > 0 && total === 0) || maxPain >= 7 || incidents.length) {
-      flagged.push({ patientId: p._id, name: p.name, sessions, total, good, quality, lastSeen, maxPain, incidents })
-    }
-  }
-  return flagged.sort((a, b) => (b.incidents.length > 0) - (a.incidents.length > 0) || b.maxPain - a.maxPain || a.quality - b.quality)
-}
-
-// A finished try-out (Patient view) becomes a session, like POST /api/sessions
-export function addDemoSession(state, patientId, summary, report = {}) {
-  const reps = summary.reps ?? []
-  state.sessions.push({
-    _id: randomHex(24), patient: patientId, exerciseId: summary.exerciseId, side: summary.side, plan: summary.plan, reps,
-    totalReps: reps.length, goodReps: reps.filter((r) => r.reachedTarget).length,
-    painScore: report.painScore, incident: report.incident, performedAt: summary.performedAt ?? new Date().toISOString(),
-  })
-}
-
 // ---- The pretend server -----------------------------------------------------
-// ctx: { state, save(), catalogIds: Set, passThrough(path, opts) }
+// ctx: { state, save(), catalog, catalogIds: Set, passThrough(path, opts), physio, patientId }
+// patientId: the sample patient whose own pages are open (the "Patient view" tab)
 export async function handleDemoRequest(path, { method = 'GET', body } = {}, ctx) {
   const route = path.split('?')[0]
   if (PASS_THROUGH.some(([m, re]) => m === method && re.test(route))) return ctx.passThrough(path, { method, body })
   const { state } = ctx
   const done = (value) => { ctx.save(); return clone(value) }
 
-  // Patients and their exercises
-  if (method === 'GET' && route === '/physio/patients') {
-    return clone({ patients: state.patients, maxExercises: null })
-  }
-  if (method === 'GET' && route === '/physio/flags') return clone({ flagged: demoFlags(state) })
-  let m = route.match(/^\/physio\/patients\/([0-9a-f]{24})(\/exercises|\/sessions)?$/)
-  if (m) {
-    const patient = state.patients.find((p) => p._id === m[1])
-    if (!patient) fail(404, 'Patient not found')
-    if (method === 'GET' && m[2] === '/sessions') {
-      const sessions = state.sessions.filter((s) => s.patient === patient._id)
-        .sort((a, b) => new Date(b.performedAt) - new Date(a.performedAt)).slice(0, 50)
-      return clone({ sessions })
-    }
-    if (method === 'PUT' && m[2] === '/exercises') {
-      const known = new Set([...ctx.catalogIds, ...state.custom.map((c) => c.id)])
-      const { error, exercises } = validateAssignments(body?.exercises, known)
-      if (error) fail(400, error)
-      patient.exercises = exercises
-      return done({ patient })
-    }
-    if (method === 'DELETE' && !m[2]) {
-      state.patients = state.patients.filter((p) => p._id !== patient._id)
-      state.sessions = state.sessions.filter((s) => s.patient !== patient._id)
-      return done({ ok: true })
-    }
-  }
+  // Programs, reviews, messages, notes, templates and the patient's own pages
+  const care = handleCare(route, new URLSearchParams(path.split('?')[1] ?? ''), method, body, { ctx, fail, done, newId: () => randomHex(24) })
+  if (care !== undefined) return care
+  if (method === 'GET' && route === '/support/status') return { enabled: false } // the assistant would use the real account
+  let m
 
   // Invites (a sample code: nobody can join a demo)
   if (method === 'GET' && route === '/physio/invites') return clone({ invites: state.invites })
@@ -245,7 +154,7 @@ export async function handleDemoRequest(path, { method = 'GET', body } = {}, ctx
       return done({ exercise: state.custom[i] })
     }
     if (method === 'DELETE' && !m[2]) {
-      if (state.patients.some((p) => p.exercises?.some((a) => a.exerciseId === id))) {
+      if (state.patients.some((p) => p.programs.at(-1)?.exercises.some((a) => a.exerciseId === id))) {
         fail(400, 'This exercise is assigned to a patient. Remove it from their plan first.')
       }
       state.custom.splice(i, 1)

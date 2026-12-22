@@ -66,7 +66,7 @@ export default function PricingSection() {
                   </span>
                   <span className="mt-1 text-3xl font-semibold tabular-nums md:mt-3 md:text-4xl"><bdi dir="ltr">{money(price.monthly)}</bdi><span className="text-base font-medium text-muted">{t.perMonth}</span></span>
                   {/* always there, so the cards don't jump when a region is chosen */}
-                  <span className="mt-1 text-sm md:min-h-[1.5rem] text-muted">{price.discountPct > 0 && s.list(money(p.price))}</span>
+                  <span className="mt-1 text-sm md:min-h-[1.5rem] text-muted">{price.discountPct > 0 ? s.list(money(p.price)) : region ? s.noDiscount : s.base}</span>
                   <span className="mt-1 font-semibold md:mt-4 md:border-t md:border-rule md:pt-4 first-letter:uppercase">{t.upToPatients(p.maxPatients)}</span>
                   <span className="text-muted first-letter:uppercase">{t.exercisesPerPatient(p.maxExercises)}</span>
                   <span className="mt-3 text-sm text-muted max-md:hidden">{s.about[key]}</span>

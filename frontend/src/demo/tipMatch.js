@@ -9,10 +9,10 @@ const clean = (s) => (s || '').replace(/\s+/g, ' ').trim()
 export function tipTable(t) {
   return [
     [t.tabPatients, 'tabPatients'], [t.tabCustom, 'tabCustom'], [t.demoTabPatientView, 'tabPatientView'],
-    [t.editExercises, 'editExercises'], [t.showSessions, 'showSessions'], [t.removePatient, 'removePatient'],
-    [t.addExercise, 'addExercise'], [t.saveExercises, 'saveExercises'], [t.refreshList, 'refresh'],
-    [t.invCreate, 'invite'], [t.cxFromTemplate, 'fromTemplate'], [t.cxFromRecording, 'fromRecording'],
-    [t.cxTry, 'tryCamera'], [t.demoTryAsPatient, 'tryAsPatient'], [t.cxRequest, 'suggest'], [t.copyId, 'copyId'],
+    [t.care.editProgram, 'editExercises'], [t.care.tabs.results, 'showSessions'], [t.removePatient, 'removePatient'],
+    [t.care.ed.add, 'addExercise'], [t.care.ed.review, 'saveExercises'], [t.refreshList, 'refresh'],
+    [t.invCreate, 'invite'], [t.cxCreate, 'fromRecording'],
+    [t.cxTry, 'tryCamera'], [t.care.begin, 'tryAsPatient'], [t.cxRequest, 'suggest'],
   ].filter(([label]) => typeof label === 'string' && label.trim())
     .map(([label, key]) => [clean(label), key])
     .sort((a, b) => b[0].length - a[0].length)

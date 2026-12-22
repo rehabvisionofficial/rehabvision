@@ -9,7 +9,7 @@
 //                            only downloaded when such an exercise is opened)
 //   landmarkerRef.current -> the loaded model (null until ready)
 //   ready                 -> true once it can be used
-//   error                 -> set if loading failed
+//   error                 -> set if loading failed;  retry() -> load it again
 // =============================================================================
 
 import { useEffect, useRef, useState } from "react";
@@ -31,6 +31,7 @@ export function usePoseLandmarker(kind = "pose") {
   const landmarkerRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0);
 
   // Runs once when the component appears on screen ([] = no dependencies)
   useEffect(() => {
@@ -70,7 +71,8 @@ export function usePoseLandmarker(kind = "pose") {
       landmarkerRef.current?.close();
       landmarkerRef.current = null;
     };
-  }, [kind]);
+  }, [kind, attempt]);
 
-  return { landmarkerRef, ready, error };
+  const retry = () => { setError(null); setReady(false); setAttempt((n) => n + 1); };
+  return { landmarkerRef, ready, error, retry };
 }

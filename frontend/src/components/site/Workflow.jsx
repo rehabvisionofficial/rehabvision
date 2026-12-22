@@ -34,7 +34,7 @@ export default function Workflow() {
     </div>,
     <div key="coach" className="site-shot relative">
       <SquatPhoto className="h-full min-h-[13rem]" />
-      <p className="absolute bottom-3 right-3 rounded-lg bg-ink/90 px-3 py-2 text-sm font-semibold text-white">“{getStrings(lang).speech.good}”</p>
+      <p className="absolute bottom-3 right-3 rounded-lg bg-ink/90 px-3 py-2 text-sm font-semibold text-white">{site.hero.estimate}</p>
     </div>,
     <div key="results" className="site-shot flex flex-col gap-3 p-5 text-sm">
       <p className="text-base font-semibold"><bdi>Maya H.</bdi></p>
