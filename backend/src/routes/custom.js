@@ -20,6 +20,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js'
 import {
   MAX_CUSTOM_PER_PHYSIO, customId, isCustomId, objectIdOf, toCatalogEntry, validateCustom,
 } from '../data/customExercises.js'
+import { customInUse, keepOldName } from '../data/programs.js'
 import { draftMessages, draftSystemPrompt, parseDraft, validateDraftRequest } from '../data/exerciseDraft.js'
 import { askModel, enabled as aiEnabled, overLimit } from './support.js'
 
@@ -107,6 +108,7 @@ router.put('/:id', requireRole('physio'), async (req, res, next) => {
     if (!doc) return
     const { error, value } = validateCustom(req.body)
     if (error) return res.status(400).json({ error })
+    if (value.name !== doc.name) await keepOldName(doc)
     doc.set(value)
     await doc.save()
     res.json({ exercise: toCatalogEntry(doc) })
@@ -120,9 +122,10 @@ router.delete('/:id', requireRole('physio'), async (req, res, next) => {
     const doc = await findMine(req, res)
     if (!doc) return
     // Deleting it would leave patients with an exercise the coach can't measure
-    if (await User.exists({ role: 'patient', 'exercises.exerciseId': customId(doc) })) {
+    if (await User.exists({ role: 'patient', 'exercises.exerciseId': customId(doc) }) || await customInUse(customId(doc))) {
       return res.status(400).json({ error: 'This exercise is assigned to a patient. Remove it from their plan first.' })
     }
+    await keepOldName(doc)
     await doc.deleteOne()
     res.json({ ok: true })
   } catch (e) {

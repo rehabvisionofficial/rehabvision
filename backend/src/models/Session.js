@@ -1,11 +1,13 @@
 // =============================================================================
 // Session.js — one time a patient did one exercise (e.g. 10 heel slides).
 //
-// Privacy: only numbers are stored — no video or images ever leave the
-// patient's phone.
+// Privacy: the camera picture and body points never leave the patient's phone.
+// What is stored: angles, counts and times, a copy of the plan, and what the
+// patient chose to report (pain, difficulty, a problem, a note).
 // =============================================================================
 
 import mongoose from 'mongoose'
+import { BARRIERS } from '../shared/review.js'
 
 // One repetition inside a session
 const repSchema = new mongoose.Schema(
@@ -25,7 +27,8 @@ const planSnapshotSchema = new mongoose.Schema(
     targetAngle: Number,
     permittedMin: Number,
     permittedMax: Number,
-    reps: Number,
+    reps: Number,          // per set
+    sets: Number,          // missing = one set (all records from before sets existed)
   },
   { _id: false },
 )
@@ -44,11 +47,31 @@ const sessionSchema = new mongoose.Schema(
     // Incident log (clinical liability): the patient says something went wrong
     incident: { type: String, maxlength: 500, default: undefined },
     performedAt: { type: Date, default: Date.now, index: true },
+
+    // --- Added with programs (all optional: older records don't have them) ---
+    clientId: { type: String, maxlength: 64 },      // made by the phone; saving twice gives one record
+    exerciseName: { type: String, maxlength: 80 },  // the name at that time, kept after a rename or deletion
+    exerciseLang: String,
+    programVersion: Number,                         // Program.version that was followed
+    occurrence: String,                             // YYYY-MM-DD it counts for (program time zone)
+    startedAt: Date,
+    source: { type: String, enum: ['camera', 'self_report'] }, // missing = camera
+    endReason: { type: String, enum: ['finished', 'stopped', 'interrupted'] },
+    method: { type: String, maxlength: 20 },        // version of the way angles are measured
+    trackingGaps: Number,                           // times the camera lost the joint during a set
+    lostMs: Number,                                 // for how long in total
+    difficulty: { type: String, enum: ['easy', 'right', 'hard'] },
+    barrier: { type: String, enum: BARRIERS },      // what got in the way
+    note: { type: String, maxlength: 500 },         // for the physiotherapist
+    // Set only when the physio marks it as reviewed, never by opening it
+    review: { type: { at: Date, byName: String, _id: false }, default: undefined },
   },
   { timestamps: true },
 )
 
 // A patient's sessions by date: the weekly flags and the session lists use it
 sessionSchema.index({ patient: 1, performedAt: -1 })
+// The same upload sent twice (lost reply, double tap, two tabs) is stored once
+sessionSchema.index({ patient: 1, clientId: 1 }, { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } })
 
 export default mongoose.model('Session', sessionSchema)

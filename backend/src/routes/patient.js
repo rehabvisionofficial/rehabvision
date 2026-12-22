@@ -13,6 +13,7 @@ import { Router } from 'express'
 import User from '../models/User.js'
 import Invite from '../models/Invite.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
+import { endPrograms } from '../data/programs.js'
 import { publicUser } from './auth.js'
 import { isPaused, isVerified, maxPatients } from '../data/physioStatus.js'
 import { inviteState, normalizeInvite } from '../data/invites.js'
@@ -65,8 +66,9 @@ router.put('/physio', async (req, res, next) => {
     if (!used) return res.status(404).json({ error: BAD_INVITE })
 
     // Switching to a new physio: the old physio's exercise plan no longer applies
+    await endPrograms(patient)
     patient.physio = physio._id
-    patient.exercises = []
+    patient.linkedAt = new Date()
     await patient.save()
     res.json({ user: await publicUser(patient) })
   } catch (e) {
@@ -77,8 +79,7 @@ router.put('/physio', async (req, res, next) => {
 router.delete('/physio', async (req, res, next) => {
   try {
     const patient = req.user
-    patient.physio = null
-    patient.exercises = [] // the plan belonged to that physio
+    await endPrograms(patient) // the plan belonged to that physio
     await patient.save()
     res.json({ user: await publicUser(patient) })
   } catch (e) {

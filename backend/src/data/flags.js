@@ -5,15 +5,15 @@
 // rebuilds the same reasons in every language (PhysioHome.jsx flagReasons).
 //
 // A patient is flagged if, in the last 7 days:
-//   - they did fewer than 3 sessions (including none at all), or
 //   - fewer than 50% of their reps reached the target, or
 //   - their sessions had no completed reps, or
 //   - they rated pain 7/10 or more, or reported an incident.
+// How many sessions to expect depends on each patient's schedule, so missing ones are
+// on the review list instead (shared/review.js). This list is for older app versions.
 // Worst first: incidents, then highest pain, then lowest share of good reps.
 // =============================================================================
 
 export const FLAG_DAYS = 7
-export const MIN_SESSIONS = 3
 export const MIN_QUALITY = 0.5
 export const HIGH_PAIN = 7
 
@@ -49,7 +49,6 @@ export function flagPatients(patients, stats) {
     const incidents = (s?.incidents ?? []).filter(Boolean)
 
     const reasons = []
-    if (sessions < MIN_SESSIONS) reasons.push(`only ${sessions} session(s) this week`)
     if (total > 0 && quality < MIN_QUALITY) reasons.push(`only ${Math.round(quality * 100)}% of reps reached the target`)
     if (sessions > 0 && total === 0) reasons.push('sessions had no completed reps')
     if (maxPain >= HIGH_PAIN) reasons.push(`pain rated ${maxPain}/10`)

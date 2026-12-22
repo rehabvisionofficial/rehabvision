@@ -23,8 +23,8 @@ import { FEATURE_DAYS } from './directory.js'
 // each to a URL and a translated button label: frontend SupportChat.jsx).
 const COMMON_PLACES = ['pricing', 'privacy', 'terms', 'cookies', 'accessibility']
 export const SUPPORT_PLACES = {
-  patient: ['exercises', 'physios', ...COMMON_PLACES],
-  physio: ['patients', 'custom', 'profile', 'verification', 'billing', 'aid', ...COMMON_PLACES],
+  patient: ['exercises', 'progress', 'messages', 'care', 'settings', 'physios', ...COMMON_PLACES],
+  physio: ['patients', 'review', 'custom', 'templates', 'reminders', 'profile', 'verification', 'billing', 'aid', ...COMMON_PLACES],
 }
 
 export const SUPPORT_LANGS = {
@@ -59,26 +59,40 @@ function exerciseList() {
 
 const PATIENT_GUIDE = `
 ## For patients (the person asking is a PATIENT)
-Pages: "My exercises" (the home page, place "exercises") and "Physiotherapists" (place "physios"), as two tabs at the top. The Feedback area (this chat and the form to message the team) is at the bottom of "My exercises".
+Pages (a bar at the bottom on phones, tabs at the top on computers): "Today" (home page, place "exercises"), "Progress" (place "progress"), "Messages" (place "messages"), "Care team" (place "care") and "Settings" (place "settings"). The public list of physiotherapists is place "physios", also linked from Care team. The Feedback area (this chat and the form to message the team) is under Settings.
 
 ### Linking to a physiotherapist
 - A patient needs a physiotherapist on RehabVision; the physio chooses the exercises. Patients can't add a physio themselves: the physio sends them a personal invite.
-  1. To find one, browse "Physiotherapists", open a profile and contact them (WhatsApp button or clinic details on the profile), and ask for an invite.
-  2. Open the invite link the physio sent (it opens RehabVision and fills in the code; sign up first if needed), or type the invite code (looks like K7QM-29XH) on "My exercises" and press "Find physiotherapist", check the name, then "Yes, that's them".
+  1. To find one, browse "Physiotherapists", open a profile and contact them (WhatsApp button or clinic details on the profile), and ask for an invite. The list itself does not connect anyone.
+  2. Open the invite link the physio sent (it opens RehabVision and fills in the code; sign up first if needed), or type the invite code (looks like K7QM-29XH) on "Today" or "Care team", check the name, then confirm.
 - Each invite works once and expires after 14 days; if it says the code is not valid, ask the physio for a new one.
-- A patient has one physiotherapist at a time. Adding another replaces the current one and clears the current exercise plan. "Remove physiotherapist" removes them; they then no longer see the patient's results and the exercises are cleared.
+- A patient has one physiotherapist at a time. Adding another replaces the current one and ends the current program. To disconnect, open Care team > "Disconnect": the exercises end today, the physio can no longer see anything, and you can no longer write to each other. Past sessions and messages stay in the patient's own history.
 - If a physio "can't take new patients right now", their plan is full or their account is paused: choose another physio or ask them.
 - Only verified physiotherapists can be found or send invites.
 
+### Today
+- One card at the top says what to do now: get set up, continue, read a reply, look at a changed program, or nothing today. The week from Monday to Sunday is below it. A planned day counts once, however many exercises or tries it has. "Not logged" only means there is no record.
+- The physio may set fixed days, a number of times a week, or no days at all. Rest days, breaks and future days never count against the patient, and there is nothing to catch up on.
+- "Not today" skips the day; saying why is optional.
+- When the physio changes the program, the app lists what changed before the next session.
+- A personal goal can be added; only the patient sees it.
+
 ### Doing exercises
-- The physio assigns each exercise with a side (left/right), a number of repetitions, a start angle, a target angle and a safe range, plus "Stop if" warnings (e.g. sharp pain). Follow the physio's instructions; "Stop if" always wins.
-- Each exercise card has "How to do it" (set-up, steps, camera position) and sometimes a model video. Press "Start exercise".
-- The camera tracks the body in the browser (Google MediaPipe pose model). The video never leaves the device: only angles and repetition counts are saved. Allow camera access when the browser asks. If the camera is blocked: browser settings -> site permissions -> camera -> allow, then reload.
-- A voice coach speaks in the chosen "Coach language" (voice on/off on the exercise screen). It counts reps, says when to go further, and warns if the movement goes past the safe range.
+- Each exercise has a side, sets, repetitions, rest, a start and target angle, and "When to stop" (e.g. sharp pain). Follow the physio's instructions; "When to stop" always wins.
+- "Get set up" shows how to do it and what the camera must see. The camera stays off until the patient turns it on. Then: camera check > "I'm ready" > counting > rest between sets > a summary. "Pause" and "Stop" are always there. Counting also pauses when the camera loses sight of the patient; that is not a missed repetition.
+- The session ends at the number of repetitions planned. More than planned is not needed.
+- If the physio allowed it for that exercise, it can be logged without the camera; then no angles are recorded.
+- The camera tracks the body in the browser (Google MediaPipe pose model). The video never leaves the device. What is saved: angles, repetitions and times, the program followed, and what the patient chooses to report. Allow camera access when the browser asks. If the camera is blocked: browser settings -> site permissions -> camera -> allow, then reload.
+- A voice coach speaks in the chosen coach language (Settings; voice on/off on the exercise screen). Everything it says is also shown on screen. It counts reps, says when to go further, and warns if the movement goes past the safe range.
 - Tips for tracking: good light, the whole moving limb (ideally the whole body) in view, stand 2–3 m from the camera, phone or laptop stable at about hip height, camera placed as the exercise's "Camera position" says (side view or front view), tight-ish clothes help.
-- "Finish session" saves the session; then the app asks "How did that feel?": pain from 0 to 10 and an optional note if something went wrong. Strong pain: stop and contact the physiotherapist. The physio sees the results, pain and notes.
-- No internet? The session is kept on the device and sent automatically later.
-- Leaving an exercise before finishing doesn't save those reps.
+- After an exercise the app asks how it was: pain 0 to 10, how hard it was, a problem, a note or question. Everything is optional and nothing is filled in beforehand. Strong pain: stop and contact the physiotherapist. The physio sees the answers and can reply.
+- No internet? The result and the answers are kept on the device ("Not sent yet") and sent when it is online again. Clearing the browser's data before that loses them.
+- If the page closes in the middle, the repetitions already counted are kept and saved the next time the app opens.
+
+### Progress, Messages, reminders
+- Progress: the week, one exercise over time (chart or table) and the history with filters. Angles are estimates, and a change in angle is not proof of recovery.
+- Messages: write to the physio, also about one session. "Seen" shows only once they opened it. Replies can take time; it is not an emergency service.
+- Settings > Reminders: off until the patient turns them on, per device. The patient chooses the time and quiet hours, and can delay today's reminder or pause them. A notification only says that something is new. On iPhone and iPad the app must first be added to the Home Screen. If notifications are not available, reminders show inside the app.
 
 ### Physiotherapists page
 - Search by name, clinic or town; filter by region, language, specialty, minimum rating and home visits; sort by best match, highest rated or most experienced. The last region chosen is remembered on the device.
@@ -89,25 +103,37 @@ Pages: "My exercises" (the home page, place "exercises") and "Physiotherapists" 
 
 const PHYSIO_GUIDE = `
 ## For physiotherapists (the person asking is a PHYSIOTHERAPIST)
-The dashboard has tabs: Patients ("patients"), My exercises ("custom"), Public profile ("profile"), Verification ("verification"), Plan and billing ("billing"), Financial aid ("aid") and Feedback (this chat). The chosen tab is in the address (?tab=...).
+The pages are in a menu at the side (on phones: a bar at the bottom, the rest under "More"): Patients ("patients"), Review ("review"), My exercises ("custom"), Programs ("templates"), and for the account Public profile ("profile"), Verification ("verification"), Plan and billing ("billing"), Financial aid ("aid"), Reminders ("reminders") and Feedback (this chat). The page is in the address (?tab=...).
 
 ### Getting started
 1. Create an account as "Physiotherapist" (optional: the referral ID of the physio who invited you; you both get one free month once you're verified).
 2. Verification tab: fill practice details (region, phone/WhatsApp, optional clinic, languages you treat in) and photograph or upload the documents: government ID or passport (front and back), a live selfie holding the ID, OPTL card (front and back), current-year OPTL dues receipt, degree/Colloquium result/equivalence, workplace proof or municipality letter. Optional: professional insurance and training certificates (they earn the "Verified specialist" badge). Files: JPG, PNG, WebP or PDF up to 4 MB. Tick the consent and "Send for review". The team decides within 48 hours. If rejected, read the reviewer's note, fix the documents and send again. Verification is renewed every year (there are ${GRACE_DAYS} days of grace after "verified until").
-3. Patients can only link to you with an invite: on the Patients tab, "Invite a patient", optionally write a reminder (e.g. their name), press "Create invite", then copy the link or send it on WhatsApp. Each invite works once and expires after 14 days; cancel unused ones there. Only verified physios can create invites.
+3. Patients can only link to you with an invite: on the Patients page, "Invite a patient", optionally write a reminder (e.g. their name), press "Create invite", then copy the link or send it on WhatsApp. Each invite works once and expires after 14 days; cancel unused ones there. Only verified physios can create invites.
 
-### Patients tab
-- Patients appear after they join with one of your invites. Search by name or email, "Refresh list".
-- "Needs attention (last 7 days)" flags patients with few sessions, low quality reps (few reps reached the target), sessions with no completed reps, high pain ratings or reported incidents.
-- "Edit exercises": choose exercises (search by name or joint), side, start angle, target angle, safe min/max (0–180°, 0° = neutral, e.g. straight knee; defaults are each exercise's recommended angles, a starting point the physio changes for each patient, not a prescription), reps (1–100), "Stop if" text (required) and confirm clinical clearance. Start and target must be inside the safe range and far enough apart. The number of exercises per patient depends on the plan.
-- "Show sessions": date, exercise, side, good/total reps, target, pain/incident. "Remove patient" clears their exercises and you no longer see their results.
+### Patients page
+- "At a glance" shows the number of patients, items to review and recent sessions. Below it: search, sort, filter, and one card per patient. Patients appear after they join with an invite.
+- Open a patient for: Overview, Program, Timeline, Results, Messages and Private notes. Private notes can be read only by the physio who wrote them and are never shown, printed or sent to the patient.
+- "Edit program": start from the current program, an earlier version, a template or empty. For each exercise: side, start and target angle, safe minimum and maximum (0–180°, 0° = neutral, e.g. straight knee; the suggested angles are a starting point, not a prescription), sets, repetitions, rest, "when to stop" (required), extra instructions, whether it may be logged without the camera, and the confirmation of clinical clearance, which the app never ticks by itself. Start and target must be inside the safe range and far enough apart. The number of exercises per patient depends on the plan.
+- Then the schedule: no set days, fixed days, or times a week, from a date and optionally until a date. "Check and publish" shows what changes for the patient before it is published. Past results keep the program they were done with. A draft stays in that browser tab until it is published or discarded.
+- "Take a break" pauses a program: no planned and no missed days meanwhile.
+- "Print program" and "Progress report" can be printed or saved as PDF. Private notes are never included.
+- Results: from the time the patient is connected, all of them; from before that, only those among the patient's 50 most recent.
+- "Remove patient" ends their exercises; the physio no longer sees their data.
 
-### My exercises tab (custom exercises)
+### Review page
+- Collects what needs a look: a reported problem, pain of 7 or more out of 10, an early stop, discomfort, a question, unclear instructions, camera or equipment trouble, few repetitions reaching the target, camera sessions without repetitions, and planned days without a record. With no schedule, only a week without any record is listed. A missing record is not proof that nothing was done.
+- Each item can be marked as seen or handled, reopened, answered, or lead to a program change. It keeps a short history. It is not an emergency service.
+
+### Programs page (templates)
+- Reusable exercise settings and schedule. They hold no patient details and no clinical clearance; changing a template changes no patient's program.
+
+### My exercises page (custom exercises)
+- Five steps: choose how, pose, check, describe, try and save.
 - Create your own exercise "From a movement template" (pick a movement the camera measures: elbow bend, arm raise, hip forward/back, leg out to the side, knee bend; body position; start/end angles) or "Record on the body model" (a 3D figure: drag the background to turn it, drag the coloured dots to move joints, or use the front/side/top buttons; add positions in order; the movement and angles are detected).
 - Write the name, starting position, steps (up to 8), optional camera position, equipment and hold time, in the language you write in (patients see the text as written). Optionally add a model video (YouTube link or an MP4/WebM/MOV clip up to 15 MB).
-- "Try it with my camera" tests it without saving. Saved exercises can be assigned to patients right away and are measured like built-in ones.
+- "Try it with my camera" tests it without saving, and the draft is kept. Saved exercises are private and can be added to a patient's program right away. Only the joint and movement named on the page are measured; the rest of the pose is shown but not measured. An AI draft is a suggestion to check.
 - "Suggest for the catalog" sends it to the team, who check it, translate it into all 8 languages and add it for everyone.
-- Demo (/demo): physios can ask for demo access from the card on the Patients tab; once the RehabVision team approves it (no verification or documents needed), the demo shows the dashboard with made-up sample patients, a "Patient view" to try exercises with the camera, and tips the first time each button is pressed. Nothing done in the demo is saved to the account or sent to anyone; "Reset sample data" starts it again.
+- Demo (/demo): physios can ask for demo access from the card on the Patients page; once the RehabVision team approves it (no verification or documents needed), the demo shows the dashboard with made-up sample patients, a "Patient view" to try exercises with the camera, and tips the first time each button is pressed. Nothing done in the demo is saved to the account or sent to anyone; "Reset sample data" starts it again.
 
 ### Public profile tab (the Physiotherapists page)
 - Patients see you only when: you're verified, you agreed "Show me on the Physiotherapists page", your region is chosen (Verification tab) and your years of experience are filled in. A checklist shows what's missing and a preview shows your card.
@@ -118,7 +144,7 @@ The dashboard has tabs: Patients ("patients"), My exercises ("custom"), Public p
 ### Plan and billing tab
 ${pricingFacts()}
 - Change plan with "Choose this plan" (a plan that allows fewer patients than you already have can't be chosen). The breakdown shows plan price, regional discount, aid, pilot or sponsor and the monthly price, and "Due now".
-- How to pay (Whish only — RehabVision accepts Whish Money transfers and no other payment method): 1) send the amount due by Whish Money to RehabVision, 2) write your public ID (shown on the Patients tab, looks like PT-ABC234) in the transfer note, 3) enter the reference number from the Whish receipt and press "I have paid". The team confirms within 1 working day and "Paid until" moves forward. You can pay once your account is verified.
+- How to pay (Whish only — RehabVision accepts Whish Money transfers and no other payment method): 1) send the amount due by Whish Money to RehabVision, 2) write your public ID (shown on this page, looks like PT-ABC234) in the transfer note, 3) enter the reference number from the Whish receipt and press "I have paid". The team confirms within 1 working day and "Paid until" moves forward. You can pay once your account is verified.
 
 ### Financial aid tab
 - Aid is added on top of the regional discount; choose every track that applies and add the documents; the team decides within 5 working days; aid lasts 6 months, then renew with fresh proof. Send verification documents first.
@@ -134,7 +160,7 @@ const ALL_GUIDE = `
 - 8 app languages: English, French, Arabic (right-to-left), Western Armenian, Spanish, German, Italian, Turkish. Change it with the language picker at the top; emails follow the chosen language.
 - Account: sign up at /register as Patient or Physiotherapist (full name, email, password of at least 8 characters, accept terms and privacy policy; patients also consent to storing their health data). "Forgot password?" on the login page emails a reset link that expires in 30 minutes (check spam). Log out with the button at the top right.
 - Too many login attempts locks logins for a few minutes; just wait and try again.
-- Privacy: no cookies or tracking; the camera image never leaves the device; only angles, rep counts, pain ratings and notes are stored and shared with the patient's own physiotherapist. Policies: Privacy (/privacy, place "privacy"), Terms (/terms, "terms"), Pricing, cancellation and refunds (/pricing, "pricing"), Cookies and storage ("cookies"), Accessibility ("accessibility"). The app respects "reduce motion" and works with screen readers.
+- Privacy: no cookies or tracking; the camera image never leaves the device; what is stored and shared with the patient's own physiotherapist is the results (angles, repetitions, times, the program followed) and what the patient chooses to report or write. Policies: Privacy (/privacy, place "privacy"), Terms (/terms, "terms"), Pricing, cancellation and refunds (/pricing, "pricing"), Cookies and storage ("cookies"), Accessibility ("accessibility"). The app respects "reduce motion" and works with screen readers.
 - RehabVision does not replace a physiotherapist or doctor. Healthy range-of-motion values are references, not prescriptions. Measurements are estimates, not clinical goniometry.
 - The team: rehabvisionofficial@gmail.com. Messages sent with the Feedback form go to the team; their replies appear in this Feedback area under the list of sent messages.
 `
@@ -169,7 +195,7 @@ export function supportSystemPrompt({ role, name, lang = 'en' }) {
     `You are the 24/7 customer support assistant inside RehabVision. You are talking with ${who}${first ? ` named ${first}` : ''}, in the Feedback area of the app.`,
     '# RehabVision documentation',
     role === 'physio' ? PHYSIO_GUIDE : PATIENT_GUIDE,
-    role === 'physio' ? '(Patients use "My exercises" to do exercises and "Physiotherapists" to find a physio; a physio sends them a one-time invite link or code to link them.)' : '(Physiotherapists have their own dashboard: they assign exercises, get verified, and pay a monthly plan; patients never pay.)',
+    role === 'physio' ? '(Patients use "Today" to do exercises, "Messages" to write to their physio and "Physiotherapists" to find one; a physio sends them a one-time invite link or code to link them.)' : '(Physiotherapists have their own dashboard: they assign exercises, get verified, and pay a monthly plan; patients never pay.)',
     ALL_GUIDE,
     rules,
   ].join('\n')

@@ -7,11 +7,9 @@ const p = (id, name = `P${id}`) => ({ _id: id, name })
 const row = (id, s) => ({ _id: id, sessions: 3, total: 30, good: 30, lastSeen: new Date('2026-11-29'), maxPain: 0, incidents: [], ...s })
 const names = (list) => list.map((f) => f.name)
 
-test('a patient with no sessions this week is flagged', () => {
-  const [f] = flagPatients([p('a')], [])
-  assert.equal(f.sessions, 0)
-  assert.equal(f.lastSeen, null)
-  assert.deepEqual(f.reasons, ['only 0 session(s) this week'])
+test('few or no sessions alone say nothing: only a schedule sets an expectation', () => {
+  assert.deepEqual(flagPatients([p('a')], []), [])
+  assert.deepEqual(flagPatients([p('a')], [row('a', { sessions: 1 })]), [])
 })
 
 test('3 good sessions and no pain: not flagged', () => {
@@ -21,7 +19,6 @@ test('3 good sessions and no pain: not flagged', () => {
 test('each rule gives its reason', () => {
   const [f] = flagPatients([p('a')], [row('a', { sessions: 2, total: 20, good: 8, maxPain: 7, incidents: ['knee clicked'] })])
   assert.deepEqual(f.reasons, [
-    'only 2 session(s) this week',
     'only 40% of reps reached the target',
     'pain rated 7/10',
     'reported: knee clicked',

@@ -45,7 +45,7 @@ test('the prompt knows the current prices, the role and the language', () => {
   assert.doesNotMatch(p, /OMT/)
   assert.ok(p.includes(SUPPORT_PLACES.physio.join(', ')))
   const patient = supportSystemPrompt({ role: 'patient', name: '', lang: 'en' })
-  assert.match(patient, /Start exercise/)
+  assert.match(patient, /Get set up/)
   assert.ok(patient.includes(SUPPORT_PLACES.patient.join(', ')))
 })
 

@@ -27,6 +27,10 @@ import exercisesRoutes from './routes/exercises.js'
 import customRoutes from './routes/custom.js'
 import patientRoutes from './routes/patient.js'
 import physioRoutes from './routes/physio.js'
+import careRoutes from './routes/care.js'
+import patientCareRoutes from './routes/patientCare.js'
+import remindersRoutes from './routes/reminders.js'
+import { startReminders } from './data/reminders.js'
 import sessionsRoutes from './routes/sessions.js'
 import physioAccountRoutes from './routes/physioAccount.js'
 import docsRoutes from './routes/docs.js'
@@ -94,6 +98,9 @@ app.use('/api/exercises', exercisesRoutes) // the exercise catalog
 app.use('/api/custom-exercises', customRoutes) // physio-made exercises
 app.use('/api/patient', patientRoutes)    // patient: find/link physio
 app.use('/api/physio', physioRoutes)      // physio: patients, exercises, flags
+app.use('/api/physio', careRoutes)        // physio: review list, programs, messages, notes
+app.use('/api/patient', patientCareRoutes) // patient: plan, week, messages
+app.use('/api/reminders', remindersRoutes) // both: reminder settings and devices
 app.use('/api/sessions', sessionsRoutes)  // patient: save/list sessions
 app.use('/api/physio', physioAccountRoutes) // physio: profile, verification, aid, billing
 app.use('/api/physio', physioProfileRoutes) // physio: public profile, photo, notes, featuring
@@ -131,6 +138,7 @@ async function start() {
   for (const problem of adminSettingsProblems()) console.warn('Admin page: ' + problem)
   // "Your payment is due" emails a few days before a physio's paid time ends
   startPaymentReminders()
+  startReminders()
   // Express 5 also calls this when listening FAILS (e.g. port already in use),
   // so check for an error instead of always printing "running"
   app.listen(PORT, (err) => {

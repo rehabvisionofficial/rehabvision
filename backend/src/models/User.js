@@ -20,7 +20,11 @@ const assignmentSchema = new mongoose.Schema(
     targetAngle: { type: Number, required: true, min: 0, max: 180 },  // goal of each rep
     permittedMin: { type: Number, required: true, min: 0, max: 180 }, // safe range, low end
     permittedMax: { type: Number, required: true, min: 0, max: 180 }, // safe range, high end
-    reps: { type: Number, required: true, min: 1, max: 100 },         // repetitions prescribed
+    reps: { type: Number, required: true, min: 1, max: 100 },         // repetitions prescribed (per set)
+    sets: { type: Number, min: 1, max: 10 },                          // missing = 1
+    restSec: { type: Number, min: 0, max: 600 },                      // rest between sets
+    instructions: { type: String, maxlength: 500 },                   // extra instructions for this patient
+    allowSelfReport: Boolean,                                         // may be logged without the camera
     stopCriteria: { type: String, required: true, maxlength: 500 },   // when to stop (pain etc.)
     clinicalClearance: { type: Boolean, required: true },             // physio confirmed it's safe
   },
@@ -153,9 +157,37 @@ const userSchema = new mongoose.Schema(
         message: `A patient can have at most ${MAX_EXERCISES_PER_PATIENT} exercises`,
       },
     },
+    // (exercises above is a copy of the Program version in effect, see models/Program.js)
+    linkedAt: Date,                    // when they joined their current physio
+    planSeen: Number,                  // newest program version they opened
+    // Breaks set by the physio: [{ from, until|null }] in YYYY-MM-DD
+    programPauses: { type: [{ _id: false, from: String, until: { type: String, default: null }, at: Date }], default: undefined },
+    // The patient's own display choices and private goal
+    care: {
+      goal: { type: String, maxlength: 200 },     // their own words; never sent to the physio
+      hideProgress: Boolean,
+      quiet: Boolean,                             // no celebrations
+      tone: { type: String, enum: ['minimal', 'encouraging'] },
+      milestones: { type: [String], default: undefined }, // each is given once
+    },
+
+    // Reminders, patients and physios (data/reminders.js)
+    reminders: {
+      push: Boolean,                              // may be sent to their devices
+      routine: Boolean, replies: Boolean, recap: Boolean, digest: Boolean, followUp: Boolean,
+      time: String,                               // HH:MM, local
+      timeZone: String,
+      quietFrom: String, quietTo: String,         // HH:MM; no notifications in between
+      snoozeUntil: Date,
+      pausedUntil: String,                        // YYYY-MM-DD, that day included
+      asked: Boolean,                             // answered the offer: never ask again by itself
+    },
   },
   { timestamps: true },
 )
+
+// The reminder job looks for people with something switched on
+userSchema.index({ 'reminders.push': 1 }, { sparse: true })
 
 // Never send the password hash (or Mongo's internal __v) to the browser
 userSchema.set('toJSON', {

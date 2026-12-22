@@ -22,6 +22,8 @@ import { sendPasswordResetEmail } from '../config/mailer.js'
 import { sendVerifyEmail } from '../config/verifyMail.js'
 import { clientUrl } from '../config/deploy.js'
 import { REGIONS } from '../data/pricing.js'
+import { currentProgram, loadPrograms, zoneOf } from '../data/programs.js'
+import { isPausedOn, localDate } from '../shared/schedule.js'
 
 const router = Router()
 
@@ -59,7 +61,14 @@ function makePublicId() {
 // physio's name and public ID (not the physio's email or other details).
 export async function publicUser(user) {
   if (user.role === 'patient' && user.physio) {
+    const programs = await loadPrograms(user)
+    const program = await currentProgram(user, programs) // a version may start today
     await user.populate('physio', 'name publicId')
+    // An older app version still open somewhere starts from this list: nothing during a break or after the end
+    const today = localDate(new Date(), zoneOf(programs))
+    if (isPausedOn(user.programPauses, today) || (program?.schedule?.endDate && today > program.schedule.endDate)) {
+      return { ...user.toJSON(), exercises: [], isAdmin: isAdmin(user) }
+    }
   }
   return { ...user.toJSON(), isAdmin: isAdmin(user) }
 }

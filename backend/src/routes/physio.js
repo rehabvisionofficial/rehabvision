@@ -16,19 +16,16 @@ import mongoose from 'mongoose'
 import User from '../models/User.js'
 import Session from '../models/Session.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
-import { isValidExerciseId, SIDES, MAX_EXERCISES_PER_PATIENT } from '../data/exercises.js'
+import { isValidExerciseId, MAX_EXERCISES_PER_PATIENT } from '../data/exercises.js'
+import { checkAssignments } from '../shared/program.js'
+import { addNames, draftProgram, endPrograms, publishProgram } from '../data/programs.js'
 import { maxExercises, isPaused, isVerified } from '../data/physioStatus.js'
-import CustomExercise from '../models/CustomExercise.js'
-import { customId } from '../data/customExercises.js'
 import { FLAG_DAYS, flagPatients, weeklyStatsPipeline } from '../data/flags.js'
 import Invite from '../models/Invite.js'
 import { INVITE_DAYS, MAX_OPEN_INVITES, inviteState, makeInviteCode } from '../data/invites.js'
 
 const router = Router()
 router.use(requireAuth, requireRole('physio'))
-
-// A rep needs some movement to be countable, so start and target must differ by this much
-const MIN_RANGE_DEG = 10
 
 // Finds a patient linked to the logged-in physio, or sends a 404
 async function findMyPatient(req, res) {
@@ -42,71 +39,14 @@ async function findMyPatient(req, res) {
   return patient
 }
 
-const isAngle = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 180
-
-// Checks the exercise list a physio sends. Returns { error } or { exercises }.
-// Every rule here protects the patient, so nothing is silently "fixed" —
-// a bad value is rejected with a message saying which exercise and why.
+// Checks the exercise list a physio sends (rules: shared/program.js).
 // planLimit: the physio's plan limit (null = none); the technical ceiling always applies.
 // customIds: ids of this physio's own custom exercises ("custom:<id>"), also allowed.
-export function validateAssignments(input, planLimit = null, customIds = new Set()) {
-  if (!Array.isArray(input)) return { error: 'exercises must be a list' }
-  const limit = Math.min(planLimit ?? Infinity, MAX_EXERCISES_PER_PATIENT)
-  if (input.length > limit) {
-    return { error: `A patient can have at most ${limit} exercises` }
-  }
-
-  const seen = new Set()
-  const exercises = []
-  for (const [i, a] of input.entries()) {
-    const where = `Exercise ${i + 1}`
-    if (!a || typeof a !== 'object') return { error: `${where}: invalid` }
-    if (!isValidExerciseId(a.exerciseId) && !customIds.has(a.exerciseId)) return { error: `${where}: unknown exercise` }
-    if (!SIDES.includes(a.side)) return { error: `${where}: side must be left or right` }
-
-    const key = `${a.exerciseId}:${a.side}`
-    if (seen.has(key)) return { error: `${where}: this exercise and side is already in the list` }
-    seen.add(key)
-
-    for (const field of ['startAngle', 'targetAngle', 'permittedMin', 'permittedMax']) {
-      if (!isAngle(a[field])) return { error: `${where}: ${field} must be a number from 0 to 180` }
-    }
-    if (a.permittedMin >= a.permittedMax) {
-      return { error: `${where}: the permitted minimum must be lower than the maximum` }
-    }
-    if (a.startAngle < a.permittedMin || a.startAngle > a.permittedMax) {
-      return { error: `${where}: the start angle must be inside the permitted range` }
-    }
-    if (a.targetAngle < a.permittedMin || a.targetAngle > a.permittedMax) {
-      return { error: `${where}: the target angle must be inside the permitted range` }
-    }
-    if (Math.abs(a.targetAngle - a.startAngle) < MIN_RANGE_DEG) {
-      return { error: `${where}: start and target must be at least ${MIN_RANGE_DEG}° apart` }
-    }
-    if (!Number.isInteger(a.reps) || a.reps < 1 || a.reps > 100) {
-      return { error: `${where}: repetitions must be a whole number from 1 to 100` }
-    }
-    if (typeof a.stopCriteria !== 'string' || !a.stopCriteria.trim() || a.stopCriteria.length > 500) {
-      return { error: `${where}: please write when the patient should stop (max 500 characters)` }
-    }
-    if (a.clinicalClearance !== true) {
-      return { error: `${where}: confirm clinical clearance before assigning` }
-    }
-
-    exercises.push({
-      exerciseId: a.exerciseId,
-      side: a.side,
-      startAngle: a.startAngle,
-      targetAngle: a.targetAngle,
-      permittedMin: a.permittedMin,
-      permittedMax: a.permittedMax,
-      reps: a.reps,
-      stopCriteria: a.stopCriteria.trim(),
-      clinicalClearance: true,
-    })
-  }
-  return { exercises }
-}
+export const validateAssignments = (input, planLimit = null, customIds = new Set()) =>
+  checkAssignments(input, {
+    limit: Math.min(planLimit ?? Infinity, MAX_EXERCISES_PER_PATIENT),
+    isKnown: (id) => isValidExerciseId(id) || customIds.has(id),
+  })
 
 router.get('/patients', async (req, res, next) => {
   try {
@@ -124,14 +64,14 @@ router.put('/patients/:id/exercises', async (req, res, next) => {
     const patient = await findMyPatient(req, res)
     if (!patient) return
 
-    const mine = await CustomExercise.find({ owner: req.user._id }).select('_id')
-    const customIds = new Set(mine.map(customId))
     if (isPaused(req.user)) return res.status(402).json({ error: 'Your subscription has ended. Renew it in the Billing tab to make changes.' })
-    const { error, exercises } = validateAssignments(req.body?.exercises, maxExercises(req.user), customIds)
-    if (error) return res.status(400).json({ error })
-
-    patient.exercises = exercises
-    await patient.save()
+    // Older app versions save here: it becomes a new version that keeps the schedule
+    const draft = await draftProgram(req.user, patient, req.body ?? {}, { keepDetails: true })
+    if (draft.error) return res.status(400).json({ error: draft.error })
+    if (draft.changes.length) {
+      const { stale } = await publishProgram(patient, draft)
+      if (stale) return res.status(409).json({ error: 'This program was changed somewhere else since you opened it' })
+    }
     res.json({ patient: { _id: patient._id, name: patient.name, email: patient.email, exercises: patient.exercises } })
   } catch (e) {
     next(e)
@@ -142,8 +82,7 @@ router.delete('/patients/:id', async (req, res, next) => {
   try {
     const patient = await findMyPatient(req, res)
     if (!patient) return
-    patient.physio = null
-    patient.exercises = []
+    await endPrograms(patient)
     await patient.save()
     res.json({ ok: true })
   } catch (e) {
@@ -158,7 +97,8 @@ router.get('/patients/:id/sessions', async (req, res, next) => {
     const sessions = await Session.find({ patient: patient._id })
       .sort({ performedAt: -1 })
       .limit(50)
-    res.json({ sessions })
+      .lean()
+    res.json({ sessions: await addNames(sessions) })
   } catch (e) {
     next(e)
   }
