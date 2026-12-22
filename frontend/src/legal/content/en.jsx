@@ -156,7 +156,7 @@ export default {
 
         <h2>Physiotherapists and institutions</h2>
         <ul>
-          <li>You must be qualified and allowed to practise where you treat patients.</li>
+          <li>You must be qualified and allowed to practice where you treat patients.</li>
           <li>You are responsible for the exercises, angles, safe ranges and stop criteria you assign, and for confirming each patient is clinically cleared for them.</li>
           <li>Use patients&rsquo; data only to treat them, and follow the health-data and professional rules that apply to you.</li>
           <li>Subscriptions, cancellation and refunds are covered by the <Link to="/pricing">Pricing, cancellation and refund policy</Link>.</li>
