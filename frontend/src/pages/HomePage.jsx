@@ -6,9 +6,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
-import { BadgeCheck, CircleHelp, Dumbbell, LogOut, UsersRound } from 'lucide-react'
+import { BadgeCheck, CalendarCheck2, ChartNoAxesColumn, CircleHelp, LogOut, MessagesSquare, Settings2 } from 'lucide-react'
 import { useAuth } from '../auth/authContext'
-import PatientHome from './PatientHome'
+import PatientProvider from '../patient/PatientProvider'
+import { usePatient } from '../patient/context'
+import Today from '../patient/Today'
+import Progress from '../patient/Progress'
+import CareTeam from '../patient/CareTeam'
+import Settings from '../patient/Settings'
 import PhysioDashboard from './PhysioDashboard'
 import PhysiosPage from './PhysiosPage'
 import PhysioProfilePage from './PhysioProfilePage'
@@ -19,17 +24,23 @@ import useHideOnScroll from '../components/useHideOnScroll'
 import { api } from '../api'
 import { LanguagePicker, useLang } from '../i18n/AppLanguage'
 
-// Patients: "My exercises" and "Physiotherapists", side by side
+// Patients: four pages. On a phone they sit at the bottom, in reach of the thumb.
 function PatientNav() {
   const { t } = useLang()
-  const cls = ({ isActive }) => `tab ${isActive ? 'bg-ink text-white hover:text-white' : ''}`
+  const { care } = usePatient()
+  const items = [['/', CalendarCheck2, t.care.navToday], ['/progress', ChartNoAxesColumn, t.care.navProgress], ['/care-team', MessagesSquare, t.care.navTeam], ['/settings', Settings2, t.care.navSettings]]
   return (
-    <nav aria-label={t.patientNav} className="tabs mb-6 w-fit max-w-full sm:mb-8">
-      <NavLink to="/" end className={cls}><Dumbbell aria-hidden /> {t.navExercises}</NavLink>
-      <NavLink to="/physios" className={cls} data-tour="physios"><UsersRound aria-hidden /> {t.navPhysios}</NavLink>
+    <nav aria-label={t.patientNav} className="patient-nav">
+      {items.map(([to, Icon, label]) => (
+        <NavLink key={to} to={to} end className="patient-nav-item">
+          <span className="relative"><Icon aria-hidden />{to === '/care-team' && care.unread > 0 && <span className="absolute -end-2.5 -top-1.5 rounded-full bg-danger px-1.5 text-xs font-bold leading-4 text-white">{care.unread}<span className="sr-only"> {t.care.messages}</span></span>}</span> {label}
+        </NavLink>
+      ))}
     </nav>
   )
 }
+
+const PATIENT_PAGES = { home: Today, progress: Progress, 'care-team': CareTeam, settings: Settings, physios: PhysiosPage, physio: PhysioProfilePage }
 
 // Emails (e.g. rating emails to physios) are written in the language the person uses
 function useSaveLanguage(user) {
@@ -42,12 +53,13 @@ function useSaveLanguage(user) {
   }, [lang])
 }
 
-// section: 'home' (default), 'physios' (the list) or 'physio' (one profile) — patients only
+// section (patients only): 'home' = Today, 'progress', 'care-team', 'settings', 'physios' (the list) or 'physio' (one profile)
 const HomePage = ({ section = 'home' }) => {
   const { user, logout } = useAuth()
   const { t } = useLang()
   const headerHidden = useHideOnScroll()
   const isPhysio = user.role === 'physio'
+  const Page = PATIENT_PAGES[section]
   const initials = user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()
   useSaveLanguage(user)
   // first-login guide: opens by itself for new accounts, and from the Guide button
@@ -88,13 +100,8 @@ const HomePage = ({ section = 'home' }) => {
       </header>
       <main id="content" className="mx-auto max-w-5xl animate-fade-in px-4 pb-8 pt-8 sm:px-6 sm:pt-10">
         {/* a profile page has its own h1 (the physio's name) */}
-        {section !== 'physio' && <h1 className="sr-only">{isPhysio ? t.physioHome : section === 'physios' ? t.physiosTitle : t.patientHome}</h1>}
-        {isPhysio ? <PhysioDashboard /> : (
-          <>
-            <PatientNav />
-            {section === 'physios' ? <PhysiosPage /> : section === 'physio' ? <PhysioProfilePage /> : <PatientHome />}
-          </>
-        )}
+        {section !== 'physio' && <h1 className="sr-only">{isPhysio ? t.physioHome : section === 'physios' ? t.physiosTitle : t.titles[`/${section}`] ?? t.care.navToday}</h1>}
+        {isPhysio ? <PhysioDashboard /> : <PatientProvider key={user._id}><PatientNav /><Page /></PatientProvider>}
       </main>
       <SiteFooter />
       <Tour open={tourOpen} onClose={() => setTourOpen(false)} />

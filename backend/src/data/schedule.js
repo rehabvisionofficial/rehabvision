@@ -121,7 +121,7 @@ function statusUnder(version, sessions) {
 const RANK = { completed: 4, stopped: 3, partial: 2, skipped: 1, none: 0 }
 
 // One day. status: completed | partial | stopped | skipped | unlogged (planned, past,
-// nothing recorded) | due (today) | upcoming | rest | paused | none (no fixed days)
+// nothing recorded) | due (today) | upcoming | rest | paused | none (no fixed days); weekView adds: logged (some of them done, no fixed days)
 // `logged` = something was recorded that day.
 export function dayView({ versions, pauses, sessions, today, date }) {
   const inForce = versionsOn(versions, date)
@@ -154,6 +154,8 @@ export function weekView({ versions, pauses = [], sessions, now, timeZone = DEFA
   }
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
     .map((date) => dayView({ versions, pauses, sessions: byDay.get(date) ?? [], today, date }))
+    // without fixed days nothing was planned, so doing some of the exercises isn't "part" of a day
+    .map((d) => (d.status === 'partial' && (versionsOn(versions, d.date).at(-1)?.schedule?.mode ?? 'none') === 'none' ? { ...d, status: 'logged' } : d))
   const current = versionsOn(versions, today > addDays(monday, 6) ? addDays(monday, 6) : today < monday ? monday : today).at(-1)
   const mode = current?.schedule?.mode ?? 'none'
   const count = (st, list = days) => list.filter((d) => d.status === st).length
@@ -192,7 +194,8 @@ export function todayView({ versions, pauses = [], sessions, now, timeZone = DEF
   const day = dayView({ versions, pauses, sessions: mine, today, date: today })
   const items = statusUnder(current, mine).items
   const next = nextPlanned({ versions, pauses }, today)
-  const base = { date: today, items, next, day: day.status }
+  // 7/10 is the app's existing "strong pain" mark (flags.js): no invitation to go on after it
+  const base = { date: today, items, next, day: day.status, highPain: mine.some((s) => s.painScore >= 7) }
   if (!current?.exercises?.length) return { ...base, state: 'noPlan' }
   const pause = (pauses ?? []).find((p) => isPausedOn([p], today))
   if (pause) return { ...base, state: 'paused', until: pause.until ?? null }

@@ -74,11 +74,10 @@ export async function api(path, { method = "GET", body } = {}) {
 }
 
 // The real request (the demo's pretend server uses it for the few read-only calls it allows)
-export async function networkApi(path, { method = "GET", body } = {}) {
+export async function networkApi(path, { method = "GET", body, token = authToken() } = {}) {
   const headers = {};
   const isForm = body instanceof FormData;
   if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
-  const token = authToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
@@ -108,38 +107,50 @@ function writeQueue(queue) {
   storageSet(PENDING_KEY, queue.length ? JSON.stringify(queue) : null);
 }
 
-// Saves a finished session. If the server can't be reached (or has a
-// temporary problem), the session is kept on this device and sent later.
-// Returns the saved session's id, or null if it was queued.
+const enqueue = (item) => writeQueue([...readQueue(), item]);
+export const pendingCount = (userId) => readQueue().filter((q) => q.userId === userId).length;
+
+// The server refused the content itself: sending it again can never work
+const refused = (e) => e.status === 400 || e.status === 404;
+
+// Saves a finished session. If it can't be delivered now (offline, server
+// trouble, login expired), it is kept on this device for this account and sent
+// later; its clientId makes sure it is stored once, however often it is sent.
+// Returns { state: "saved", id, planChanged } or { state: "pending" }.
 export async function saveSession(userId, summary) {
   // never queue a demo session for the real server
   if (demoHandler) throw new ApiError("Not available in the demo", 403);
   try {
     const data = await api("/sessions", { method: "POST", body: summary });
-    return data.session._id;
+    return { state: "saved", id: data.session._id, planChanged: Boolean(data.planChanged) };
   } catch (e) {
-    // 400 = the server says the data is invalid; retrying won't help
-    if (e.status === 400) throw e;
-    writeQueue([...readQueue(), { userId, summary }]);
-    return null;
+    if (refused(e)) throw e;
+    enqueue({ userId, summary });
+    return { state: "pending" };
   }
 }
 
-// Adds the pain score / incident note to a session saved by saveSession:
-// on the server if it was saved, else to the copy still queued on this device.
-export async function addSessionReport(userId, sessionId, report) {
-  if (sessionId) return api(`/sessions/${sessionId}/report`, { method: "PATCH", body: report });
+// Adds pain / difficulty / a note to a session saved by saveSession: on the
+// server if it is there, else to the copy waiting on this device.
+export async function addSessionReport(userId, { id, clientId }, report) {
   const queue = readQueue();
-  for (let i = queue.length - 1; i >= 0; i--) {
-    if (queue[i].userId === userId) {
-      queue[i].summary = { ...queue[i].summary, ...report };
-      break;
-    }
+  const waiting = queue.find((q) => q.userId === userId && q.summary?.clientId === clientId);
+  if (waiting) {
+    waiting.summary = { ...waiting.summary, ...report };
+    writeQueue(queue);
+    return { state: "pending" };
   }
-  writeQueue(queue);
+  try {
+    await api(`/sessions/${id}/report`, { method: "PATCH", body: report });
+    return { state: "saved" };
+  } catch (e) {
+    if (refused(e)) throw e;
+    enqueue({ userId, sessionId: id, report });
+    return { state: "pending" };
+  }
 }
 
-// Tries to send this user's queued sessions. Others' sessions on a shared
+// Tries to send this user's queued sessions and reports. Others' on a shared
 // device are left alone. Returns how many were sent.
 // If a send is already running, callers share it, so nothing is sent twice.
 let flushing = null;
@@ -151,20 +162,44 @@ export function flushPendingSessions(userId) {
 }
 
 async function doFlush(userId) {
-  const queue = readQueue();
-  const keep = [];
   let sent = 0;
-  for (const item of queue) {
-    if (item.userId !== userId) { keep.push(item); continue; }
+  for (const item of readQueue().filter((q) => q.userId === userId)) {
+    let done = true;
     try {
-      await api("/sessions", { method: "POST", body: item.summary });
+      if (item.summary) await api("/sessions", { method: "POST", body: item.summary });
+      else await api(`/sessions/${item.sessionId}/report`, { method: "PATCH", body: item.report });
       sent += 1;
     } catch (e) {
-      if (e.status !== 400) keep.push(item); // invalid ones are dropped
+      done = refused(e); // invalid ones are dropped, the rest wait
+      if (e.status === 0 || e.status === 401) break;
+    }
+    // read again: another tab may have added something meanwhile
+    if (done) {
+      const mine = JSON.stringify(item);
+      const queue = readQueue();
+      const i = queue.findIndex((q) => JSON.stringify(q) === mine);
+      if (i >= 0) { queue.splice(i, 1); writeQueue(queue); }
     }
   }
-  writeQueue(keep);
   return sent;
+}
+
+// ---- The exercise in progress ------------------------------------------------
+// Kept rep by rep, so a closed tab or an empty battery doesn't lose the work.
+const DRAFT_KEY = "sessionDraft";
+const DRAFT_STALE_MS = 10 * 60 * 1000; // younger drafts may still be running in another tab
+export const saveDraft = (userId, summary) => {
+  if (!demoHandler) storageSet(DRAFT_KEY, summary ? JSON.stringify({ userId, at: Date.now(), summary }) : null);
+};
+// An abandoned exercise becomes a partial session, ready to be sent
+export function recoverDraft(userId, now = Date.now()) {
+  let draft = null;
+  try { draft = JSON.parse(storageGet(DRAFT_KEY) || "null"); } catch { /* broken: dropped below */ }
+  if (!draft || draft.userId !== userId || now - draft.at < DRAFT_STALE_MS) return false;
+  storageSet(DRAFT_KEY, null);
+  if (!draft.summary?.reps?.length) return false;
+  enqueue({ userId, summary: { ...draft.summary, outcome: "partial", stopReason: "other" } });
+  return true;
 }
 
 // A physio's profile photo (served without a login token: <img> can't send one;

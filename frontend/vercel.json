@@ -14,6 +14,9 @@
     { "source": "/verify-email", "destination": "/app" },
     { "source": "/admin", "destination": "/app" },
     { "source": "/demo", "destination": "/app" },
+    { "source": "/progress", "destination": "/app" },
+    { "source": "/care-team", "destination": "/app" },
+    { "source": "/settings", "destination": "/app" },
     { "source": "/physios", "destination": "/app" },
     { "source": "/physios/:publicId", "destination": "/app" },
     { "source": "/join/:code", "destination": "/app" }

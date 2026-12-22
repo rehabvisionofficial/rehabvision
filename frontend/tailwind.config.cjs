@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
-// Design tokens. Theme: "range of motion" — deep petrol ink on a cool mist
-// surface, cedar teal for action, sunlit amber for a reached target. Soft,
+// Design tokens. Theme: "range of motion" — navy on white, teal
+// for action, amber only for what fell short or needs care. Soft,
 // layered radii: big panels 28px, controls 16px, buttons fully round.
 // CommonJS (.cjs) on purpose: Node 22 caches ES-module configs, so a running
 // dev server would never see edits to this file without a restart.
@@ -9,6 +9,7 @@ module.exports = {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  safelist: [{ pattern: /^day-(dot|completed|partial|logged|stopped|skipped|unlogged|due|upcoming|rest|paused|none)$/ }], // named from data (program/Week.jsx)
   theme: {
     extend: {
       fontFamily: {
@@ -17,21 +18,20 @@ module.exports = {
         mono: ['"Bricolage Grotesque Variable"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        ink: '#14323A',     // petrol: text and dark surfaces, 12.6:1 on mist
-        muted: '#4D6870',   // secondary text, 5.6:1 on mist
-        rule: '#D5E2E0',    // hairlines
-        paper: '#E8F0EF',   // quiet surface inside panels
-        mist: '#F3F7F6',    // page background
-        accent: {
-          DEFAULT: '#0F7B6C', // cedar teal, 5.1:1 on white
-          hover: '#0A6457',
-          tint: '#DDF1EC',
-          soft: '#A8DCCF',
-        },
-        amber: { DEFAULT: '#F2B33D', ink: '#7A4E00', tint: '#FFF1D2' },
-        danger: { DEFAULT: '#C2333A', tint: '#FDECEC' },
-        caution: { DEFAULT: '#7A4E00', tint: '#FFF1D2' },
-        success: { DEFAULT: '#0F7B6C', tint: '#DDF1EC' },
+        // RehabVision 2.0 palette. Contrast on white: ink 14.5, body 10.4, muted 7.6, accent 4.9
+        ink: '#102A43',     // headings, dark controls
+        body: '#334155',    // running text
+        muted: '#475569',   // secondary text
+        rule: '#DCE5ED',    // decorative dividers (never the only edge of a control)
+        paper: '#F3F7FC',   // alternate surface
+        mist: '#FFFFFF',    // page background
+        navy: '#0B2239',    // dark panels
+        accent: { DEFAULT: '#087F73', hover: '#06685F', tint: '#E2F3F0', soft: '#A8DCCF' },
+        info: { DEFAULT: '#2563EB', tint: '#EAF2FF' },
+        amber: { DEFAULT: '#F2B33D', ink: '#854D0E', tint: '#FFF7E6' },
+        danger: { DEFAULT: '#B4232C', tint: '#FEF2F2' },
+        caution: { DEFAULT: '#854D0E', tint: '#FFF7E6' },
+        success: { DEFAULT: '#16734B', tint: '#E4F4EB' },
       },
       borderRadius: {
         xl: '1rem',
@@ -40,9 +40,9 @@ module.exports = {
       },
       boxShadow: {
         // tinted with the petrol ink, never neutral grey
-        soft: '0 1px 2px rgb(20 50 58 / 0.06), 0 8px 24px -12px rgb(20 50 58 / 0.18)',
-        lift: '0 2px 4px rgb(20 50 58 / 0.06), 0 22px 48px -20px rgb(20 50 58 / 0.35)',
-        ring: '0 0 0 4px rgb(15 123 108 / 0.18)',
+        soft: '0 1px 2px rgb(16 42 67 / 0.06), 0 8px 24px -12px rgb(16 42 67 / 0.18)',
+        lift: '0 2px 4px rgb(16 42 67 / 0.06), 0 22px 48px -20px rgb(16 42 67 / 0.35)',
+        ring: '0 0 0 4px rgb(8 127 115 / 0.18)',
       },
       transitionTimingFunction: {
         out: 'cubic-bezier(0.22, 1, 0.36, 1)',
@@ -62,7 +62,7 @@ module.exports = {
           '100%': { opacity: '1', transform: 'none' },
         },
         tick: {
-          '0%': { transform: 'scale(1.25)', color: '#0F7B6C' },
+          '0%': { transform: 'scale(1.25)', color: '#087F73' },
           '100%': { transform: 'none' },
         },
         'icon-in': {

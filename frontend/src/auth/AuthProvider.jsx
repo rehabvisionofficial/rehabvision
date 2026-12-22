@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, getToken, setToken } from "../api";
 import { AuthContext } from "./authContext";
+import { detachOnLogout } from "../reminders/push";
 import { useLang } from "../i18n/AppLanguage";
 
 export default function AuthProvider({ children }) {
@@ -54,6 +55,9 @@ export default function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
+    detachOnLogout(); // reads the login token now, before it is forgotten
+    // unsent message drafts belong to this person, not to the next one on this browser
+    try { Object.keys(sessionStorage).filter((k) => k.startsWith("msgDraft:")).forEach((k) => sessionStorage.removeItem(k)); } catch { /* storage off */ }
     setToken(null);
     setUser(null);
   }, []);

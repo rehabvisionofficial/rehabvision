@@ -25,7 +25,7 @@ export function SquatPhoto({ alt = '', eager = false, className = '', mark = tru
           <path d="M418 553 A95 95 0 0 0 476 686" fill="none" stroke="#F2B33D" strokeWidth="6" strokeLinecap="round" />
           <circle cx="503" cy="595" r="15" fill="#F2B33D" stroke="#fff" strokeWidth="5" />
           <path d="M404 640 L318 706" stroke="#fff" strokeWidth="3" />
-          <rect x="196" y="692" width="124" height="66" rx="12" fill="#14323A" />
+          <rect x="196" y="692" width="124" height="66" rx="12" fill="#102A43" />
           <text x="258" y="738" textAnchor="middle" fontSize="38" fontWeight="700" fill="#fff" direction="ltr">80°</text>
         </svg>
       )}

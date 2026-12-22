@@ -11,6 +11,7 @@
 //   /reset-password?token=... -> choose a new password (link from that email)
 //   /verify-email?token=...   -> confirm the email address (link from the sign-up email)
 //   /privacy, /terms, /pricing, /cookies, /accessibility -> policy pages (open to everyone)
+//   /progress, /care-team, /settings -> patients: weeks and history, messages, preferences
 //   /physios            -> patients: the Physiotherapists page (search, filters, featured)
 //   /physios/PT-XXXXXX  -> patients: one physiotherapist's profile page
 //   /demo               -> physios: the demo with sample patients (after the review team approves it)
@@ -76,6 +77,8 @@ const App = () => {
     if (pathname !== firstPath.current) document.getElementById('root').removeAttribute('data-static')
   }, [pathname])
 
+  const patientPage = (section) => (!user ? <Navigate to="/login" replace /> : user.role === 'patient' ? <HomePage section={section} /> : <Navigate to="/" replace />)
+
   // While checking a saved login, show a spinner (avoids a flash of the login page)
   const spinner = (
     <p role="status" className="grid min-h-screen place-items-center">
@@ -94,9 +97,13 @@ const App = () => {
         {HOME_LANGS.filter((l) => l !== 'en').map((l) => (
           <Route key={l} path={homePath(l)} element={user ? <Navigate to="/" replace /> : <LandingPage />} />
         ))}
+        {/* Patients: their other pages (Today is "/") */}
+        <Route path="/progress" element={patientPage('progress')} />
+        <Route path="/care-team" element={patientPage('care-team')} />
+        <Route path="/settings" element={patientPage('settings')} />
         {/* Patients: the Physiotherapists page and each physio's own profile page */}
-        <Route path="/physios" element={!user ? <Navigate to="/login" replace /> : user.role === 'patient' ? <HomePage section="physios" /> : <Navigate to="/" replace />} />
-        <Route path="/physios/:publicId" element={!user ? <Navigate to="/login" replace /> : user.role === 'patient' ? <HomePage section="physio" /> : <Navigate to="/" replace />} />
+        <Route path="/physios" element={patientPage('physios')} />
+        <Route path="/physios/:publicId" element={patientPage('physio')} />
         <Route path="/demo" element={!user ? <Navigate to="/login?next=demo" replace /> : user.role !== 'physio' ? <Navigate to="/" replace /> : user.emailVerified === false ? <CheckEmailScreen /> : <DemoPage />} />
         <Route path="/try" element={<TryPage />} />
         <Route path="/for-physiotherapists" element={<ForPhysiosPage />} />
