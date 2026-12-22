@@ -23,8 +23,32 @@ const assignmentSchema = new mongoose.Schema(
     reps: { type: Number, required: true, min: 1, max: 100 },         // repetitions prescribed
     stopCriteria: { type: String, required: true, maxlength: 500 },   // when to stop (pain etc.)
     clinicalClearance: { type: Boolean, required: true },             // physio confirmed it's safe
+    // Optional (missing on plans made before programs had versions):
+    sets: { type: Number, min: 1, max: 10, default: undefined },      // reps are per set; missing = 1 set
+    restSeconds: { type: Number, min: 0, max: 600, default: undefined },
+    note: { type: String, maxlength: 500, default: undefined },       // for this patient, shown with the exercise
+    name: { type: String, maxlength: 120, default: undefined },       // name when it was assigned
+    // Physio-made exercises: the text as published, so later edits don't change a plan silently
+    instructions: { type: Object, default: undefined },               // { lang, setup, steps, camera, equipment, holdSeconds }
   },
   { _id: true, timestamps: true },
+)
+
+// The plan around the exercises: its version, days and pauses. Missing on older
+// plans, which stay "assigned exercises" with no days. Every published version
+// is also kept in ProgramVersion, so past sessions keep their meaning.
+const programSchema = new mongoose.Schema(
+  {
+    version: { type: Number, required: true },
+    publishedAt: Date,
+    effectiveFrom: String,            // "YYYY-MM-DD" in timeZone
+    timeZone: String,                 // the days are counted in this zone (data/schedule.js)
+    schedule: { type: Object, default: undefined },
+    pauses: { type: [{ _id: false, from: String, until: String }], default: undefined },
+    allowSelfReport: Boolean,         // may be logged without the camera
+    message: { type: String, maxlength: 500 }, // what changed, shown to the patient
+  },
+  { _id: false },
 )
 
 const userSchema = new mongoose.Schema(
@@ -153,6 +177,7 @@ const userSchema = new mongoose.Schema(
         message: `A patient can have at most ${MAX_EXERCISES_PER_PATIENT} exercises`,
       },
     },
+    program: { type: programSchema, default: undefined },
   },
   { timestamps: true },
 )

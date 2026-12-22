@@ -20,6 +20,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js'
 import {
   MAX_CUSTOM_PER_PHYSIO, customId, isCustomId, objectIdOf, toCatalogEntry, validateCustom,
 } from '../data/customExercises.js'
+import { keepName } from '../data/program.js'
 import { draftMessages, draftSystemPrompt, parseDraft, validateDraftRequest } from '../data/exerciseDraft.js'
 import { askModel, enabled as aiEnabled, overLimit } from './support.js'
 
@@ -107,6 +108,11 @@ router.put('/:id', requireRole('physio'), async (req, res, next) => {
     if (!doc) return
     const { error, value } = validateCustom(req.body)
     if (error) return res.status(400).json({ error })
+    // The coach measures a patient's exercise with this movement, so it can't change under them
+    if (value.movement !== doc.movement && await User.exists({ role: 'patient', 'exercises.exerciseId': customId(doc) })) {
+      return res.status(400).json({ error: 'This exercise is in a patient’s plan, so its movement can’t change. Make a new exercise instead.' })
+    }
+    if (value.name !== doc.name) await keepName(doc)
     doc.set(value)
     await doc.save()
     res.json({ exercise: toCatalogEntry(doc) })
@@ -123,6 +129,7 @@ router.delete('/:id', requireRole('physio'), async (req, res, next) => {
     if (await User.exists({ role: 'patient', 'exercises.exerciseId': customId(doc) })) {
       return res.status(400).json({ error: 'This exercise is assigned to a patient. Remove it from their plan first.' })
     }
+    await keepName(doc) // past sessions keep a readable name
     await doc.deleteOne()
     res.json({ ok: true })
   } catch (e) {

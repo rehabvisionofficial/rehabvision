@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "test": "node --test",
+    "test": "node --test \"src/**/*.test.js\"",
+    "acceptance": "node --test acceptance/api.test.js",
     "move-docs-to-r2": "node src/scripts/moveDocsToR2.js"
   },
   "type": "module",
@@ -27,7 +28,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.8.1",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

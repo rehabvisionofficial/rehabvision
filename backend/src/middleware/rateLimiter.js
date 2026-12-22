@@ -40,8 +40,9 @@ export function createRateLimiter({ windowMs, max, message = 'Too many requests,
   }
 }
 
-// General limit for the whole API: 100 requests per minute per IP
-export default createRateLimiter({ windowMs: 60 * 1000, max: 100 })
+// General limit for the whole API: 100 requests per minute per IP.
+// RATE_LIMIT_MAX raises it for local browser tests, where every user shares one address.
+export default createRateLimiter({ windowMs: 60 * 1000, max: Number(process.env.RATE_LIMIT_MAX) || 100 })
 
 // Stricter limit for login/register, to slow down password guessing
 export const authLimiter = createRateLimiter({

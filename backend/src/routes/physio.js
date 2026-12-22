@@ -1,9 +1,12 @@
 // =============================================================================
 // physio.js — things only a logged-in PHYSIOTHERAPIST can do.
 //   GET    /api/physio/patients                    -> my linked patients + their exercises
-//   PUT    /api/physio/patients/:id/exercises      -> set a patient's exercises (plan limit: 3, 6 or none)
+//   PUT    /api/physio/patients/:id/exercises      -> publish a patient's plan (limit: 3, 6 or none)
+//            { exercises, schedule?, timeZone?, allowSelfReport?, message?, baseVersion? }
+//            baseVersion: the version the editor opened with (null = none); 409 if it changed since
 //   DELETE /api/physio/patients/:id                -> remove a patient from my list
 //   GET    /api/physio/patients/:id/sessions       -> a patient's recent sessions
+//   (review list, one patient's page, messages, notes, templates: routes/care.js)
 //   GET    /api/physio/flags                       -> my patients who need attention
 //   GET    /api/physio/invites                     -> my invites (open, used, expired, revoked)
 //   POST   /api/physio/invites  { label }          -> a new one-time invite for a patient
@@ -21,6 +24,8 @@ import { maxExercises, isPaused, isVerified } from '../data/physioStatus.js'
 import CustomExercise from '../models/CustomExercise.js'
 import { customId } from '../data/customExercises.js'
 import { FLAG_DAYS, flagPatients, weeklyStatsPipeline } from '../data/flags.js'
+import { endPrograms, nameSessions, progressFor, publish, zoneOf } from '../data/program.js'
+import { isTimeZone, validateSchedule } from '../data/schedule.js'
 import Invite from '../models/Invite.js'
 import { INVITE_DAYS, MAX_OPEN_INVITES, inviteState, makeInviteCode } from '../data/invites.js'
 
@@ -31,7 +36,7 @@ router.use(requireAuth, requireRole('physio'))
 const MIN_RANGE_DEG = 10
 
 // Finds a patient linked to the logged-in physio, or sends a 404
-async function findMyPatient(req, res) {
+export async function findMyPatient(req, res) {
   // Strict check: a real 24-character id (isValidObjectId also accepts any 12-char string)
   if (!mongoose.isObjectIdOrHexString(req.params.id)) {
     res.status(404).json({ error: 'Patient not found' })
@@ -86,6 +91,15 @@ export function validateAssignments(input, planLimit = null, customIds = new Set
     if (!Number.isInteger(a.reps) || a.reps < 1 || a.reps > 100) {
       return { error: `${where}: repetitions must be a whole number from 1 to 100` }
     }
+    if (a.sets !== undefined && (!Number.isInteger(a.sets) || a.sets < 1 || a.sets > 10)) {
+      return { error: `${where}: sets must be a whole number from 1 to 10` }
+    }
+    if (a.restSeconds !== undefined && (!Number.isInteger(a.restSeconds) || a.restSeconds < 0 || a.restSeconds > 600)) {
+      return { error: `${where}: rest must be from 0 to 600 seconds` }
+    }
+    if (a.note !== undefined && (typeof a.note !== 'string' || a.note.length > 500)) {
+      return { error: `${where}: the note is too long (max 500 characters)` }
+    }
     if (typeof a.stopCriteria !== 'string' || !a.stopCriteria.trim() || a.stopCriteria.length > 500) {
       return { error: `${where}: please write when the patient should stop (max 500 characters)` }
     }
@@ -101,6 +115,9 @@ export function validateAssignments(input, planLimit = null, customIds = new Set
       permittedMin: a.permittedMin,
       permittedMax: a.permittedMax,
       reps: a.reps,
+      ...(a.sets !== undefined && { sets: a.sets }),
+      ...(a.restSeconds !== undefined && { restSeconds: a.restSeconds }),
+      ...(a.note?.trim() && { note: a.note.trim() }),
       stopCriteria: a.stopCriteria.trim(),
       clinicalClearance: true,
     })
@@ -111,9 +128,28 @@ export function validateAssignments(input, planLimit = null, customIds = new Set
 router.get('/patients', async (req, res, next) => {
   try {
     const patients = await User.find({ role: 'patient', physio: req.user._id })
-      .select('name email exercises createdAt')
+      .select('name email exercises program createdAt')
       .sort({ name: 1 })
-    res.json({ patients, maxExercises: maxExercises(req.user) }) // the editor shows the plan's limit
+    const [progress, last] = await Promise.all([
+      progressFor(patients),
+      Session.aggregate([
+        { $match: { patient: { $in: patients.map((p) => p._id) }, outcome: { $ne: 'skipped' } } },
+        { $group: { _id: '$patient', at: { $max: '$performedAt' } } },
+      ]),
+    ])
+    const lastAt = new Map(last.map((x) => [String(x._id), x.at]))
+    const weekAgo = Date.now() - FLAG_DAYS * 86400000
+    res.json({
+      patients: patients.map((p) => {
+        const { today, week, next, sessions } = progress.get(String(p._id))
+        const { days: _days, ...weekly } = week
+        return {
+          ...p.toJSON(),
+          summary: { state: today.state, next, week: weekly, lastActivity: lastAt.get(String(p._id)) ?? null, recent: sessions.filter((s) => s.outcome !== 'skipped' && new Date(s.performedAt) >= weekAgo).length },
+        }
+      }),
+      maxExercises: maxExercises(req.user), // the editor shows the plan's limit
+    })
   } catch (e) {
     next(e)
   }
@@ -130,9 +166,21 @@ router.put('/patients/:id/exercises', async (req, res, next) => {
     const { error, exercises } = validateAssignments(req.body?.exercises, maxExercises(req.user), customIds)
     if (error) return res.status(400).json({ error })
 
-    patient.exercises = exercises
-    await patient.save()
-    res.json({ patient: { _id: patient._id, name: patient.name, email: patient.email, exercises: patient.exercises } })
+    const { schedule, timeZone, allowSelfReport, message, baseVersion } = req.body
+    const days = schedule === undefined && patient.program ? { schedule: patient.program.schedule } : validateSchedule(schedule)
+    if (days.error) return res.status(400).json({ error: days.error })
+    if (timeZone !== undefined && !isTimeZone(timeZone)) return res.status(400).json({ error: 'Invalid time zone' })
+    if (message !== undefined && (typeof message !== 'string' || message.length > 500)) return res.status(400).json({ error: 'Your message is too long (max 500 characters)' })
+    const done = await publish({
+      patient, physio: req.user, exercises, schedule: days.schedule, timeZone: timeZone ?? zoneOf(patient),
+      allowSelfReport: allowSelfReport ?? patient.program?.allowSelfReport, message: message?.trim(), baseVersion,
+    })
+    if (done.conflict) {
+      const live = await User.findOne({ _id: patient._id, physio: req.user._id }).select('exercises program')
+      return res.status(409).json({ error: 'This plan was changed somewhere else since you opened it', current: live && { exercises: live.exercises, program: live.program ?? null } })
+    }
+    const p = done.patient
+    res.json({ patient: { _id: p._id, name: p.name, email: p.email, exercises: p.exercises, program: p.program } })
   } catch (e) {
     next(e)
   }
@@ -144,6 +192,8 @@ router.delete('/patients/:id', async (req, res, next) => {
     if (!patient) return
     patient.physio = null
     patient.exercises = []
+    await endPrograms(patient)
+    patient.program = undefined
     await patient.save()
     res.json({ ok: true })
   } catch (e) {
@@ -158,7 +208,8 @@ router.get('/patients/:id/sessions', async (req, res, next) => {
     const sessions = await Session.find({ patient: patient._id })
       .sort({ performedAt: -1 })
       .limit(50)
-    res.json({ sessions })
+      .lean()
+    res.json({ sessions: await nameSessions(sessions) })
   } catch (e) {
     next(e)
   }
