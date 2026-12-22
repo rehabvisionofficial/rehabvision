@@ -16,7 +16,7 @@ import { createHash, randomBytes, randomInt } from 'node:crypto'
 import { Router } from 'express'
 import * as bcrypt from '../config/passwords.js'
 import User from '../models/User.js'
-import { isAdmin, requireLogin, signToken } from '../middleware/auth.js'
+import { currentStage, isAdmin, requireLogin, signToken } from '../middleware/auth.js'
 import { authLimiter, resetLimiter, verifyEmailLimiter } from '../middleware/rateLimiter.js'
 import { sendPasswordResetEmail } from '../config/mailer.js'
 import { sendVerifyEmail } from '../config/verifyMail.js'
@@ -70,7 +70,7 @@ export async function publicUser(user) {
       return { ...user.toJSON(), exercises: [], isAdmin: isAdmin(user) }
     }
   }
-  return { ...user.toJSON(), isAdmin: isAdmin(user) }
+  return { ...user.toJSON(), isAdmin: isAdmin(user), ...(user.role === 'physio' && { stage: await currentStage(user) }) }
 }
 
 router.post('/register', authLimiter, async (req, res, next) => {

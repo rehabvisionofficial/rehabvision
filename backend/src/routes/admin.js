@@ -24,7 +24,9 @@ import Document from '../models/Document.js'
 import { checkAdminLogin, requireAdmin, signAdminToken } from '../middleware/auth.js'
 import { authLimiter } from '../middleware/rateLimiter.js'
 import { regionalDiscount, MAX_TOTAL, PLANS, REGIONS } from '../data/pricing.js'
-import { addMonths, currentQuote, isPaused, isVerified, maxPatients } from '../data/physioStatus.js'
+import {
+  accessStage, addMonths, coveredUntil, currentQuote, isVerified, maxPatients, startPilotDays, verifyByAfterReview,
+} from '../data/physioStatus.js'
 import CustomExercise from '../models/CustomExercise.js'
 import Feedback, { FEEDBACK_KINDS } from '../models/Feedback.js'
 import { catalogBrief, toCatalogEntry } from '../data/customExercises.js'
@@ -37,6 +39,8 @@ import Session from '../models/Session.js'
 import { decide as decideDemo } from '../data/demo.js'
 
 const router = Router()
+
+const isUnpaid = (physio) => ['pay', 'paused'].includes(accessStage(physio))
 // The admin page signs in here (shared admin account or a reviewer's own email).
 // Same rate limit as the normal login; the same error for any wrong detail.
 router.post('/login', authLimiter, async (req, res, next) => {
@@ -106,7 +110,7 @@ router.get('/queue', async (_req, res, next) => {
         quote: currentQuote(p),
         docs: docs.filter((d) => d.owner.equals(p._id)),
       })),
-      physios: all.map((p) => ({ ...p.toJSON(), verified: isVerified(p), paused: isPaused(p) })),
+      physios: all.map((p) => ({ ...p.toJSON(), verified: isVerified(p), paused: isUnpaid(p) })),
     })
   } catch (e) {
     next(e)
@@ -129,7 +133,11 @@ router.post('/verification/:id', async (req, res, next) => {
       verifiedUntil: decision === 'approve' ? addMonths(new Date(), 12) : physio.verification.verifiedUntil,
       specialist: decision === 'approve' ? !!specialist : physio.verification.specialist,
       note: cleanNote(note),
+      ...(decision === 'approve'
+        ? { firstApprovedAt: physio.verification.firstApprovedAt ?? (firstApproval ? new Date() : physio.verification.reviewedAt) }
+        : { verifyBy: verifyByAfterReview(physio) }),
     }
+    startPilotDays(physio)
     // Referral: one free month each, once, when the new physio is first verified
     if (firstApproval && physio.referredBy) {
       physio.billing = { ...physio.toJSON().billing, freeMonths: (physio.billing?.freeMonths ?? 0) + 1 }
@@ -138,6 +146,7 @@ router.post('/verification/:id', async (req, res, next) => {
     await physio.save()
     sendBillingEmail(physio, decision === 'approve' ? 'verificationApproved' : 'verificationRejected', {
       until: physio.verification.verifiedUntil, note: physio.verification.note,
+      exploreUntil: accessStage(physio) === 'explore' ? coveredUntil(physio) : null,
     })
     res.json({ ok: true })
   } catch (e) {
@@ -285,13 +294,11 @@ router.post('/physio/:id/pilot', async (req, res, next) => {
     if (!physio) return
     const billing = physio.toJSON().billing ?? {}
     const on = req.body?.on === true
-    const alreadyPilot = !!billing.pilotUntil
     physio.billing = {
       ...billing,
       pilotUntil: on ? (billing.pilotUntil ?? addMonths(new Date(), 12)) : undefined,
-      // Month 1 free (slide 11), granted once
-      freeMonths: (billing.freeMonths ?? 0) + (on && !alreadyPilot ? 1 : 0),
     }
+    startPilotDays(physio) // the free days, now or when the documents are approved
     await physio.save()
     res.json({ ok: true })
   } catch (e) {
@@ -375,7 +382,7 @@ router.get('/physio/:id', async (req, res, next) => {
         regionalPct: regionalDiscount(physio.region),
         quote: currentQuote(physio),
         maxPatients: maxPatients(physio),
-        paused: isPaused(physio),
+        paused: isUnpaid(physio),
         patientCount,
         patientsAllTime: allTime,
         customCount,

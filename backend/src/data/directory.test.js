@@ -19,6 +19,7 @@ const physio = (over = {}) => ({
   region: 'beirut',
   verification: { status: 'approved', verifiedUntil: at(200) },
   profile: { years: 5 },
+  billing: { paidUntil: at(30) },
   ...over,
 })
 
@@ -29,6 +30,7 @@ describe('public profile', () => {
     assert.deepEqual(profileMissing(physio({ region: null }), NOW), ['region'])
     assert.deepEqual(profileMissing(physio({ region: 'atlantis' }), NOW), ['region'])
     assert.deepEqual(profileMissing(physio({ profile: {} }), NOW), ['years'])
+    assert.deepEqual(profileMissing(physio({ billing: {} }), NOW), ['plan']) // never paid: not shown
   })
 
   test('physios whose verification is pending for the first time are NOT shown', () => {

@@ -7,7 +7,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "test": "node --test",
-    "test:integration": "node --test --test-force-exit integration/care.itest.js",
+    "test:integration": "node --test --test-force-exit integration/care.itest.js integration/access.itest.js",
     "test:server": "node integration/testServer.js",
     "move-docs-to-r2": "node src/scripts/moveDocsToR2.js"
   },

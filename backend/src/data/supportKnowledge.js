@@ -16,7 +16,7 @@
 
 import { ANNUAL_MONTHS_PAID, MAX_REGIONAL, MAX_TOTAL, MIN_MONTHLY, PLANS, REGIONS, regionalDiscount } from './pricing.js'
 import { CATALOG } from './exercises.js'
-import { GRACE_DAYS, PAY_GRACE_DAYS, TRIAL_DAYS } from './physioStatus.js'
+import { EXPLORE_DAYS, GRACE_DAYS, PAY_GRACE_DAYS, TRIAL_DAYS, VERIFY_DAYS } from './physioStatus.js'
 import { FEATURE_DAYS } from './directory.js'
 
 // Places the assistant can send someone to, per account type (the app maps
@@ -48,7 +48,9 @@ function pricingFacts() {
     `- Regional discount (automatic, from the region chosen in the Verification tab, max ${MAX_REGIONAL}%): ${regions}.`,
     `- Regional discount + approved financial aid is capped at ${MAX_TOTAL}% in total, and a month never costs less than ${money(MIN_MONTHLY)} (a sponsor paying for the seat can go below that).`,
     `- Paying a year ahead: 12 months for the price of ${ANNUAL_MONTHS_PAID} (2 months free).`,
-    `- New physio accounts are covered for ${TRIAL_DAYS} days after sign-up before the first payment is due. After the paid-until date there are ${PAY_GRACE_DAYS} more days of grace; after that the account is paused: the physio can't add patients or change exercise plans until they renew, but their patients can still do their exercises.`,
+    `- What a physio can open: (1) after sign-up, only the demo, with ${VERIFY_DAYS} days to get their documents approved (our review time doesn't count); after that the demo closes and they can only send documents, nothing is deleted. (2) Once approved, ${EXPLORE_DAYS} days to look around and create exercises and templates, without patients. (3) After that only plans, payment and financial aid open until they pay; exercises they made are kept. (4) After paying: everything.`,
+    `- There is no free trial for everyone. Only physios accepted into the pilot get ${TRIAL_DAYS} free days, starting when their documents are approved, then half price for 12 months.`,
+    `- After the paid-until date there are ${PAY_GRACE_DAYS} more days of grace; after that the account is paused: the physio can't add patients or change exercise plans until they renew, but their patients can still do their exercises.`,
     '- Patients never pay anything. RehabVision is free for patients.',
   ].join('\n')
 }
@@ -108,7 +110,7 @@ The pages are in a menu at the side (on phones: a bar at the bottom, the rest un
 ### Getting started
 1. Create an account as "Physiotherapist" (optional: the referral ID of the physio who invited you; you both get one free month once you're verified).
 2. Verification tab: fill practice details (region, phone/WhatsApp, optional clinic, languages you treat in) and photograph or upload the documents: government ID or passport (front and back), a live selfie holding the ID, OPTL card (front and back), current-year OPTL dues receipt, degree/Colloquium result/equivalence, workplace proof or municipality letter. Optional: professional insurance and training certificates (they earn the "Verified specialist" badge). Files: JPG, PNG, WebP or PDF up to 4 MB. Tick the consent and "Send for review". The team decides within 48 hours. If rejected, read the reviewer's note, fix the documents and send again. Verification is renewed every year (there are ${GRACE_DAYS} days of grace after "verified until").
-3. Patients can only link to you with an invite: on the Patients page, "Invite a patient", optionally write a reminder (e.g. their name), press "Create invite", then copy the link or send it on WhatsApp. Each invite works once and expires after 14 days; cancel unused ones there. Only verified physios can create invites.
+3. Patients can only link to you with an invite: on the Patients page, "Invite a patient", optionally write a reminder (e.g. their name), press "Create invite", then copy the link or send it on WhatsApp. Each invite works once and expires after 14 days; cancel unused ones there. Only verified physios who have paid (or are in the pilot's free days) can create invites.
 
 ### Patients page
 - "At a glance" shows the number of patients, items to review and recent sessions. Below it: search, sort, filter, and one card per patient. Patients appear after they join with an invite.
@@ -133,10 +135,10 @@ The pages are in a menu at the side (on phones: a bar at the bottom, the rest un
 - Write the name, starting position, steps (up to 8), optional camera position, equipment and hold time, in the language you write in (patients see the text as written). Optionally add a model video (YouTube link or an MP4/WebM/MOV clip up to 15 MB).
 - "Try it with my camera" tests it without saving, and the draft is kept. Saved exercises are private and can be added to a patient's program right away. Only the joint and movement named on the page are measured; the rest of the pose is shown but not measured. An AI draft is a suggestion to check.
 - "Suggest for the catalog" sends it to the team, who check it, translate it into all 8 languages and add it for everyone.
-- Demo (/demo): physios can ask for demo access from the card on the Patients page; once the RehabVision team approves it (no verification or documents needed), the demo shows the dashboard with made-up sample patients, a "Patient view" to try exercises with the camera, and tips the first time each button is pressed. Nothing done in the demo is saved to the account or sent to anyone; "Reset sample data" starts it again.
+- Demo (/demo): physios can ask for demo access from the demo card on their first page; once the RehabVision team approves it (no verification or documents needed), the demo shows the dashboard with made-up sample patients, a "Patient view" to try exercises with the camera, and tips the first time each button is pressed. Nothing done in the demo is saved to the account or sent to anyone; "Reset sample data" starts it again.
 
 ### Public profile tab (the Physiotherapists page)
-- Patients see you only when: you're verified, you agreed "Show me on the Physiotherapists page", your region is chosen (Verification tab) and your years of experience are filled in. A checklist shows what's missing and a preview shows your card.
+- Patients see you only when: you're verified, you have a paid plan, you agreed "Show me on the Physiotherapists page", your region is chosen (Verification tab) and your years of experience are filled in. A checklist shows what's missing and a preview shows your card.
 - Add a photo (JPG/PNG/WebP up to 4 MB, cropped in the app), title, area or town (never a street address), optional clinic address and map link (https://), years of experience, up to 5 specialties, a bio up to 400 characters, home visits, online follow-up, and an optional WhatsApp button (needs the phone in Verification). Region, clinic, phone and languages come from the Verification details.
 - Patients' notes: feature up to 3 notes whose writers agreed to featuring.
 - Be featured: appear first, with a gold "Featured" label, for patients browsing your region (and for patients browsing all regions). Choose ${FEATURE_DAYS.join(', ')} days (longer is cheaper per day; your regional discount applies). Only a few physios are featured per region at once: if your region is full the app shows the date a new placement would start. Pay by Whish, enter the receipt reference and send; it starts when the team confirms the payment. A pending request can be withdrawn. No refund once a placement has started.

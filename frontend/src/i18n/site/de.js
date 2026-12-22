@@ -93,7 +93,7 @@ export default {
     title: 'Gestalte die Reha zu Hause im Libanon mit',
     text: 'Wir laden Physiotherapeuten ein, RehabVision in der Praxis zu testen und uns zu sagen, was funktioniert und was nicht.',
     offers: [
-      ['30 Tage kostenlos', 'Für jedes neue Physiotherapie-Konto, ab dem Tag der Erstellung.'],
+      ['30 Tage kostenlos', 'Für Physiotherapeuten im Pilotprogramm, sobald ihre Dokumente angenommen sind.'],
       ['12 Monate zum halben Preis', 'Für Physiotherapeuten im Pilotprogramm, nach dem kostenlosen ersten Monat.'],
       ['Je ein Monat kostenlos', 'Wenn jemand, den du empfohlen hast, geprüft ist.'],
     ],
@@ -118,7 +118,7 @@ export default {
   },
   pricing: {
     title: 'Einfache Tarife für die Physiotherapie',
-    text: 'Patienten zahlen nie. Jedes neue Physiotherapie-Konto beginnt mit 30 kostenlosen Tagen, gezählt ab dem Tag der Erstellung.',
+    text: 'Patienten zahlen nie. Physiotherapeuten können kostenlos ein Konto erstellen und die Demo ansehen. Sie zahlen, sobald sie verifiziert sind und mit Patienten arbeiten möchten.',
     region: 'Wo ist deine Praxis?',
     allRegions: 'Region wählen, um deinen Preis zu sehen',
     base: 'Grundpreis, vor regionalem Rabatt',
@@ -189,7 +189,7 @@ export default {
       ['Kann ich die Ziele anpassen?', 'Ja. Für jeden Patienten legst du Start- und Zielwinkel, den sicheren Bereich, die Zahl der Wiederholungen und die Abbruchzeichen fest.'],
       ['Was, wenn eine Kameramessung falsch ist?', 'Winkel sind Schätzwerte. Licht, Kleidung, Kameraposition und verdeckte Gelenke können sie beeinflussen. Nutze sie als einen Baustein für dein Urteil, nicht als klinische Messung.'],
       ['Wie funktioniert die Erkennung?', 'Ein Modell im Browser findet in jedem Bild Körperpunkte wie Hüfte, Knie und Knöchel. Der Winkel dazwischen ergibt den Schätzwert, und eine Wiederholung zählt, wenn die Bewegung zum Ziel und wieder zurück geht.'],
-      ['Wann beginnt der kostenlose Zeitraum?', 'An dem Tag, an dem du dein Konto erstellst. Er dauert 30 Tage. Die Prüfung fällt in diese Zeit, halte deine Dokumente also bereit.'],
+      ['Was ist kostenlos, bevor ich zahle?', 'Ein Konto erstellen und die Demo ansehen. Du hast 30 Tage Zeit, bis deine Dokumente angenommen sein müssen, danach 7 Tage, um dich umzusehen und Übungen zu erstellen. Dann zahlst du, um weiterzumachen und Patienten einzuladen. Nur Physiotherapeuten im Pilotprogramm bekommen 30 kostenlose Tage.'],
       ['Wie funktionieren die regionalen Rabatte?', 'Der Rabatt liegt zwischen 0 % und 50 %, je nachdem, wo du arbeitest. Der Rechner oben zeigt deinen Preis, und der Nachweis deines Arbeitsplatzes bestätigt die Region.'],
       ['Wie kündige ich?', 'Schreib uns jederzeit eine E-Mail. Es gibt keine Mindestlaufzeit und keine Gebühr, und du behältst den Zugang bis zum Ende des bezahlten Monats.'],
     ],

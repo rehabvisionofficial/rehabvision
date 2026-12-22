@@ -16,7 +16,7 @@ import { Router } from 'express'
 import mongoose from 'mongoose'
 import User from '../models/User.js'
 import CustomExercise from '../models/CustomExercise.js'
-import { requireAuth, requireRole } from '../middleware/auth.js'
+import { requireAuth, requireRole, requireWorkspace } from '../middleware/auth.js'
 import {
   MAX_CUSTOM_PER_PHYSIO, customId, isCustomId, objectIdOf, toCatalogEntry, validateCustom,
 } from '../data/customExercises.js'
@@ -25,7 +25,7 @@ import { draftMessages, draftSystemPrompt, parseDraft, validateDraftRequest } fr
 import { askModel, enabled as aiEnabled, overLimit } from './support.js'
 
 const router = Router()
-router.use(requireAuth)
+router.use(requireAuth, requireWorkspace)
 
 router.get('/', async (req, res, next) => {
   try {

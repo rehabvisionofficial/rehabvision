@@ -234,7 +234,8 @@ export default {
 
         <h2>Facturation</h2>
         <ul>
-          <li><b>Premier mois gratuit :</b> tout nouveau compte de kinésithérapeute est gratuit pendant ses {P.trialDays} premiers jours, à compter de l’inscription. Vous ne payez rien d’ici là.</li>
+          <li><b>Avant de payer :</b> créer un compte et utiliser la démo est gratuit. Vos documents doivent être approuvés dans les {P.verifyDays} jours suivant l’inscription ; le temps que nous mettons à les vérifier ne compte pas. Ensuite, la démo est fermée, votre compte est conservé et vous pouvez toujours envoyer vos documents. Une fois approuvé, vous avez {P.exploreDays} jours pour découvrir l’application et créer des exercices. Ensuite, vous payez pour continuer. Vous pouvez inviter des patients une fois le paiement effectué.</li>
+          <li><b>Pilote :</b> seuls les kinésithérapeutes acceptés dans le pilote reçoivent {P.trialDays} jours gratuits, comptés à partir de l’approbation de leurs documents.</li>
           <li>Vous êtes facturé chaque mois, d’avance, à partir du jour où votre abonnement commence.</li>
           <li>Un changement de formule prend effet immédiatement. Vous ne pouvez passer à une formule plus petite que si vos patients actuels y tiennent. Le nouveau prix s’applique à partir de votre prochain paiement ; le mois déjà payé n’est ni refacturé ni remboursé.</li>
           <li>Vous ne pouvez pas lier plus de patients que votre formule ne le permet ; choisissez d’abord une formule plus grande dans Formule et paiement.</li>

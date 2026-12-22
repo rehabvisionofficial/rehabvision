@@ -99,7 +99,8 @@ export function composeBillingEmail(physio, kind, info = {}) {
   // Built only for the kind asked for: other kinds need info (dates) this one may not have
   const build = {
     verificationSent: () => [T.verifySentSubject, T.verifySentBody],
-    verificationApproved: () => [T.verifyApprovedSubject, T.verifyApprovedBody(date(info.until))],
+    verificationApproved: () => [T.verifyApprovedSubject,
+      info.exploreUntil ? T.verifyApprovedWeek(date(info.until), date(info.exploreUntil)) : T.verifyApprovedBody(date(info.until))],
     verificationRejected: () => [T.verifyRejectedSubject, T.verifyRejectedBody],
     paymentReceived: () => [T.payReceivedSubject, T.payReceivedBody(amount(info.amount), info.months, info.reference ?? '')],
     confirmed: () => [T.confirmedSubject, T.confirmedBody(amount(info.amount), info.months, date(info.until))],

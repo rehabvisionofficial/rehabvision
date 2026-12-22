@@ -9,7 +9,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { BadgeCheck, BellRing, CreditCard, Dumbbell, Ellipsis, HandHeart, IdCard, Inbox, LayoutList, MessagesSquare, ShieldAlert, UsersRound } from 'lucide-react'
+import { BadgeCheck, BellRing, CreditCard, Dumbbell, Ellipsis, FlaskConical, HandHeart, IdCard, Inbox, LayoutList, MessagesSquare, ShieldAlert, UsersRound } from 'lucide-react'
 import FeedbackPanel from '../components/FeedbackPanel'
 import Reminders from '../care/Reminders'
 import PatientList from './physio/PatientList'
@@ -21,12 +21,14 @@ import BillingPanel from './physio/BillingPanel'
 import AidPanel from './physio/AidPanel'
 import CustomExercisesPanel from './physio/CustomExercisesPanel'
 import PublicProfilePanel from './physio/PublicProfilePanel'
+import DemoCta from '../demo/DemoCta'
+import { STAGE_TABS } from './physio/stageTabs'
 import { useAuth } from '../auth/authContext'
 import { api } from '../api'
 import { useLang } from '../i18n/AppLanguage'
 
 export default function PhysioDashboard() {
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
   const { t, tr, locale } = useLang()
   const c = t.care
   const fmtDate = (d) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(d))
@@ -48,12 +50,16 @@ export default function PhysioDashboard() {
   useEffect(() => { reload() }, [reload])
 
   const notVerified = account && !account.verification.verified
+  const stage = account?.access.stage ?? user.stage
+  const allowed = STAGE_TABS[stage]
+  const open = ([k]) => (allowed ? allowed.includes(k) : k !== 'start')
   const work = [
+    ['start', t.tabStart, FlaskConical],
     ['patients', c.patients, UsersRound],
     ['review', c.navReview, Inbox, reviews],
     ['custom', t.tabCustom, Dumbbell],
     ['templates', c.navTemplates, LayoutList],
-  ]
+  ].filter(open)
   const own = [
     ['profile', t.tabProfile, IdCard], // what patients see on the Physiotherapists page
     ['verification', t.tabVerification, BadgeCheck, notVerified ? '!' : 0],
@@ -61,17 +67,17 @@ export default function PhysioDashboard() {
     ['aid', t.tabAid, HandHeart],
     ['reminders', c.reminders, BellRing],
     ['feedback', t.fbTitle, MessagesSquare],
-  ]
+  ].filter(open)
   const all = [...work, ...own]
-  const tab = all.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'patients'
+  const tab = all.some(([k]) => k === params.get('tab')) ? params.get('tab') : allowed?.[0] ?? 'patients'
   const patient = tab === 'patients' ? params.get('patient') : null
   const go = (key, extra = {}) => {
     more.current?.removeAttribute('open')
-    setParams({ ...(key === 'patients' ? {} : { tab: key }), ...extra })
+    setParams({ ...(key === (allowed?.[0] ?? 'patients') ? {} : { tab: key }), ...extra })
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
   // The number next to Review, when the first page opened is not one that loads it
-  const start = useRef(tab !== 'review' && (tab !== 'patients' || patient))
+  const start = useRef(!allowed && tab !== 'review' && (tab !== 'patients' || patient))
   useEffect(() => { if (start.current) api('/physio/overview').then((d) => setReviews(d.counts.reviews)).catch(() => {}) }, [])
   // A click outside or Esc closes "More"
   useEffect(() => {
@@ -81,6 +87,17 @@ export default function PhysioDashboard() {
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close) }
   }, [])
 
+  // Phones: the first ones at the bottom, the rest under "More"
+  const front = allowed ? all.slice(0, 3) : work.slice(0, 3)
+  const rest = all.filter((x) => !front.includes(x))
+  const until = account && fmtDate(account.access.coveredUntil)
+  const notice = account && {
+    demo: [account.verification.status === 'pending' ? t.stPending : t.stDemo(until), 'verification', t.goVerify],
+    verify: [t.stVerify, 'verification', t.goVerify],
+    explore: [t.stExplore(until), 'billing', t.stGoPay],
+    pay: [t.stPay, 'billing', t.stGoPay],
+  }[stage]
+
   const badge = (n) => (n ? <span className="nav-badge">{n}</span> : null)
   const link = ([key, label, Icon, n], cls, prefix = '') => (
     <li key={key}><button type="button" id={`${prefix}tab-${key}`} className={cls} aria-current={tab === key ? 'page' : undefined} onClick={() => go(key)}><Icon aria-hidden /> <span>{label}</span>{badge(n)}</button></li>
@@ -89,23 +106,31 @@ export default function PhysioDashboard() {
   return (
     <div className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <nav aria-label={t.dashboardNav} className="side-nav" data-tour="tabs">
-        <p>{c.navWork}</p><ul>{work.map((x) => link(x, 'side-link'))}</ul>
+        {work.length > 0 && <><p>{c.navWork}</p><ul>{work.map((x) => link(x, 'side-link'))}</ul></>}
         <p>{c.navAccount}</p><ul>{own.map((x) => link(x, 'side-link'))}</ul>
       </nav>
       <nav aria-label={t.dashboardNav} className="app-nav no-print lg:hidden" data-tour="tabs-phone">
         <ul>
-          {work.slice(0, 3).map((x) => link(x, 'app-nav-link', 'phone-'))}
-          <li>
+          {front.map((x) => link(x, 'app-nav-link', 'phone-'))}
+          {rest.length > 0 && <li>
             <details ref={more} className="more-menu" data-tour="more">
-              <summary className="app-nav-link" aria-current={[...own, work[3]].some(([k]) => k === tab) ? 'page' : undefined}><Ellipsis aria-hidden /> <span>{c.navMore}</span>{badge(notVerified ? '!' : 0)}</summary>
-              <ul>{[work[3], ...own].map((x) => link(x, 'side-link', 'phone-'))}</ul>
+              <summary className="app-nav-link" aria-current={rest.some(([k]) => k === tab) ? 'page' : undefined}><Ellipsis aria-hidden /> <span>{c.navMore}</span>{badge(notVerified && rest.some(([k]) => k === 'verification') ? '!' : 0)}</summary>
+              <ul>{rest.map((x) => link(x, 'side-link', 'phone-'))}</ul>
             </details>
-          </li>
+          </li>}
         </ul>
       </nav>
 
       <div key={tab + (patient ?? '')} className="min-w-0 animate-fade-up">
         {error && <p role="alert" className="alert-error mb-6">{tr(error)}</p>}
+        {notice && (
+          <div className="notice mb-6 flex-wrap items-center bg-amber-tint text-amber-ink" role="status">
+            <ShieldAlert aria-hidden />
+            <span className="flex-1">{notice[0]}</span>
+            {tab !== notice[1] && <button className="btn-dark" onClick={() => go(notice[1])}>{notice[2]}</button>}
+          </div>
+        )}
+        {tab === 'start' && <DemoCta />}
         {['patients', 'review'].includes(tab) && !patient && (
           <>
             {notVerified && (
@@ -126,7 +151,7 @@ export default function PhysioDashboard() {
         )}
         {tab === 'patients' && (patient
           ? <PatientWorkspace id={patient} section={params.get('section')} go={go} />
-          : <PatientList canInvite={Boolean(account?.verification.verified)} go={go} onCounts={setReviews} />)}
+          : <PatientList canInvite={Boolean(account?.verification.verified && account.billing.paidUntil)} go={go} onCounts={setReviews} />)}
         {tab === 'review' && <ReviewInbox go={go} onCount={setReviews} />}
         {tab === 'custom' && <CustomExercisesPanel />}
         {tab === 'templates' && <Templates />}

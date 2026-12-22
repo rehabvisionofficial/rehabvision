@@ -112,6 +112,7 @@ export const DIRECTORY = {
     ppChecklist: 'Before patients can see you',
     ppMissing: {
       verified: 'Get verified',
+      plan: 'Choose a plan and pay',
       listed: 'Agree to be shown on the Physiotherapists page',
       region: 'Choose your region (Verification tab)',
       years: 'Add your years of experience',
@@ -365,6 +366,7 @@ export const DIRECTORY = {
     ppChecklist: 'Avant que les patients puissent vous voir',
     ppMissing: {
       verified: 'Faites-vous vérifier',
+      plan: 'Choisissez une formule et payez',
       listed: 'Acceptez d’apparaître sur la page Kinésithérapeutes',
       region: 'Choisissez votre région (onglet Vérification)',
       years: 'Indiquez vos années d’expérience',
@@ -616,6 +618,7 @@ export const DIRECTORY = {
     ppChecklist: 'قبل أن يتمكّن المرضى من رؤيتك',
     ppMissing: {
       verified: 'احصل على التوثيق',
+      plan: 'اختر باقة وادفع',
       listed: 'وافق على الظهور في صفحة المعالجين',
       region: 'اختر منطقتك (تبويب التوثيق)',
       years: 'أضِف سنوات خبرتك',
@@ -867,6 +870,7 @@ export const DIRECTORY = {
     ppChecklist: 'Նախքան որ հիւանդները ձեզ տեսնեն',
     ppMissing: {
       verified: 'Ստուգուեցէք',
+      plan: 'Ընտրեցէք փաթեթ մը եւ վճարեցէք',
       listed: 'Համաձայնեցէք երեւիլ «Ֆիզիոթերապիստներ» էջին մէջ',
       region: 'Ընտրեցէք ձեր շրջանը («Ստուգում» բաժին)',
       years: 'Աւելցուցէք ձեր փորձառութեան տարիները',
@@ -1117,6 +1121,7 @@ export const DIRECTORY = {
     ppChecklist: 'Antes de que los pacientes puedan verte',
     ppMissing: {
       verified: 'Verifica tu cuenta',
+      plan: 'Elige un plan y paga',
       listed: 'Acepta aparecer en la página de Fisioterapeutas',
       region: 'Elige tu región (pestaña Verificación)',
       years: 'Añade tus años de experiencia',
@@ -1368,6 +1373,7 @@ export const DIRECTORY = {
     ppChecklist: 'Bevor Patienten Sie sehen können',
     ppMissing: {
       verified: 'Lassen Sie sich verifizieren',
+      plan: 'Wählen Sie einen Tarif und bezahlen Sie',
       listed: 'Stimmen Sie der Anzeige auf der Seite „Physiotherapeuten“ zu',
       region: 'Wählen Sie Ihre Region (Reiter Verifizierung)',
       years: 'Geben Sie Ihre Berufsjahre an',
@@ -1619,6 +1625,7 @@ export const DIRECTORY = {
     ppChecklist: 'Prima che i pazienti possano vederti',
     ppMissing: {
       verified: 'Fatti verificare',
+      plan: 'Scegli un piano e paga',
       listed: 'Accetta di comparire nella pagina Fisioterapisti',
       region: 'Scegli la tua regione (scheda Verifica)',
       years: 'Aggiungi i tuoi anni di esperienza',
@@ -1870,6 +1877,7 @@ export const DIRECTORY = {
     ppChecklist: 'Hastaların sizi görebilmesi için',
     ppMissing: {
       verified: 'Doğrulanın',
+      plan: 'Bir plan seçip ödeyin',
       listed: 'Fizyoterapistler sayfasında görünmeyi kabul edin',
       region: 'Bölgenizi seçin (Doğrulama sekmesi)',
       years: 'Deneyim yılınızı ekleyin',

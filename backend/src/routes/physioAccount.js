@@ -13,9 +13,9 @@
 import { Router } from 'express'
 import User from '../models/User.js'
 import Document from '../models/Document.js'
-import { requireAuth, requireRole } from '../middleware/auth.js'
+import { currentStage, requireAuth, requireRole } from '../middleware/auth.js'
 import { AID_TRACKS, PLANS, REGIONS, regionalDiscount, suggestedAid } from '../data/pricing.js'
-import { currentQuote, isVerified, maxPatients, coveredUntil, isPaused, pausedFrom, whishNumberFor } from '../data/physioStatus.js'
+import { currentQuote, isVerified, maxPatients, coveredUntil, isPaused, neverPaid, pausedFrom, whishNumberFor } from '../data/physioStatus.js'
 import { sendBillingEmail } from '../config/billingMail.js'
 
 const router = Router()
@@ -49,7 +49,7 @@ router.get('/account', async (req, res, next) => {
       patientCount,
       maxPatients: maxPatients(me),
       whishNumber: whishNumberFor(me),
-      access: { coveredUntil: coveredUntil(me), pausedFrom: pausedFrom(me), paused: isPaused(me) },
+      access: { stage: await currentStage(me), coveredUntil: coveredUntil(me), pausedFrom: pausedFrom(me), paused: isPaused(me) },
       docs,
     })
   } catch (e) {
@@ -207,7 +207,7 @@ router.post('/billing/payment', async (req, res, next) => {
 
 // Cancel: nothing renews automatically (Whish is paid by hand), so cancelling
 // means "I won't pay again". Access runs to the end of the paid time (or the
-// free month), then pauses with no grace period. Resume undoes it.
+// free days), then pauses with no grace period. Resume undoes it.
 router.post('/billing/cancel', async (req, res, next) => {
   try {
     const me = req.user
@@ -215,6 +215,7 @@ router.post('/billing/cancel', async (req, res, next) => {
     if (reason !== undefined && reason !== null && (typeof reason !== 'string' || reason.length > 300)) {
       return res.status(400).json({ error: 'Reason is too long' })
     }
+    if (neverPaid(me)) return res.status(409).json({ error: 'There is no subscription to cancel' })
     if (me.billing?.cancelledAt) return res.status(409).json({ error: 'Your subscription is already cancelled' })
     if (me.billing?.pending?.reference) {
       return res.status(409).json({ error: 'A payment is waiting for confirmation. You can cancel once it is reviewed.' })

@@ -2,7 +2,7 @@
 // PilotSection.jsx — invites physiotherapists into the pilot. There is no public
 // form endpoint, so the form writes an email to the team's address in the
 // visitor's own email app; it never claims anything was sent. Offers match
-// /pricing and the backend (30 days free, pilot half price, referral month).
+// /pricing and the backend (pilot: 30 days free then half price; referral month).
 // The home page shows the offer (PilotTeaser); the form is on /for-physiotherapists.
 // =============================================================================
 

@@ -212,7 +212,7 @@ export default {
         <p>Prices are in US dollars. Each party pays its own bank or transfer fees. If a tax applies, it is shown on the invoice. An institution pays the same price for each of its physiotherapists unless we agree otherwise in writing.</p>
 
         <h2>Regional discount</h2>
-        <p>Where you practise sets a discount from 0% (Beirut) to 50% (Akkar), based on typical clinic prices and need in the region: D = min(50%, 0.5 × (1 − P / 35) + 0.3 × N), rounded to the nearest 5%, where P is the region&rsquo;s typical session price in dollars and N a need score from 0 to 1. Your workplace proof confirms the region.</p>
+        <p>Where you practice sets a discount from 0% (Beirut) to 50% (Akkar), based on typical clinic prices and need in the region: D = min(50%, 0.5 × (1 − P / 35) + 0.3 × N), rounded to the nearest 5%, where P is the region&rsquo;s typical session price in dollars and N a need score from 0 to 1. Your workplace proof confirms the region.</p>
 
         <h2>Financial aid</h2>
         <ul>
@@ -238,7 +238,8 @@ export default {
 
         <h2>Billing</h2>
         <ul>
-          <li><b>Free first month:</b> every new physiotherapist account is free for its first {P.trialDays} days, counted from sign-up. You pay nothing until then.</li>
+          <li><b>Before you pay:</b> opening an account and using the demo are free. Your documents must be approved within {P.verifyDays} days of sign-up; the time we need to check them does not count. After that the demo closes, your account is kept, and you can still send your documents. Once approved, you have {P.exploreDays} days to look around and create exercises. After that you pay to continue. You can invite patients once you have paid.</li>
+          <li><b>Pilot:</b> only physiotherapists accepted into the pilot get {P.trialDays} free days, counted from the day their documents are approved.</li>
           <li>You are billed monthly, in advance, from the day your subscription starts.</li>
           <li>Changing plan takes effect straight away. You can move to a smaller plan only if your current patients fit within it. The new price applies from your next payment; the month you have already paid for is not charged again or refunded.</li>
           <li>You cannot link more patients than your plan allows; choose a bigger plan first in Plan and billing.</li>

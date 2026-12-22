@@ -93,7 +93,7 @@ export default {
     title: 'Aiutaci a dare forma alla riabilitazione a casa in Libano',
     text: 'Invitiamo i fisioterapisti a provare RehabVision nella pratica e a dirci cosa funziona e cosa no.',
     offers: [
-      ['30 giorni gratuiti', 'Per ogni nuovo account fisioterapista, dal giorno in cui lo crei.'],
+      ['30 giorni gratuiti', 'Per i fisioterapisti accettati nel programma pilota, da quando i documenti sono approvati.'],
       ['Metà prezzo per 12 mesi', 'Per i fisioterapisti accettati nel programma pilota, dopo il primo mese gratuito.'],
       ['Un mese gratuito ciascuno', 'Quando un collega che hai segnalato viene verificato.'],
     ],
@@ -118,7 +118,7 @@ export default {
   },
   pricing: {
     title: 'Piani semplici per i fisioterapisti',
-    text: 'I pazienti non pagano mai. Ogni nuovo account fisioterapista inizia con 30 giorni gratuiti, contati dal giorno in cui lo crei.',
+    text: 'I pazienti non pagano mai. I fisioterapisti possono creare un account ed esplorare la demo gratis, e pagano quando sono verificati e pronti a lavorare con i pazienti.',
     region: 'Dove si trova il tuo studio?',
     allRegions: 'Scegli una regione per vedere il prezzo',
     base: 'Prezzo base, prima dello sconto regionale',
@@ -189,7 +189,7 @@ export default {
       ['Posso personalizzare gli obiettivi?', 'Sì. Per ogni paziente imposti l’angolo di partenza e quello obiettivo, l’intervallo sicuro, il numero di ripetizioni e quando fermarsi.'],
       ['E se una misura della fotocamera è sbagliata?', 'Gli angoli sono stime. Luce, vestiti, posizione della fotocamera e articolazioni nascoste possono influenzarli. Usali come un elemento in più per il tuo giudizio, non come una misura clinica.'],
       ['Come funziona il rilevamento?', 'Un modello che gira nel browser trova punti del corpo come anca, ginocchio e caviglia in ogni immagine. L’angolo tra loro dà la stima, e una ripetizione si conta quando il movimento va verso l’obiettivo e torna indietro.'],
-      ['Quando inizia la prova gratuita?', 'Il giorno in cui crei l’account, e dura 30 giorni. La verifica occupa parte di questo tempo, quindi tieni pronti i documenti.'],
+      ['Che cosa è gratuito prima di pagare?', 'Creare un account ed esplorare la demo. Hai 30 giorni per far approvare i documenti, poi 7 giorni per esplorare l’app e creare esercizi. Dopo paghi per continuare e invitare pazienti. Solo i fisioterapisti del programma pilota ricevono 30 giorni gratuiti.'],
       ['Come funzionano gli sconti regionali?', 'Lo sconto va dallo 0% al 50%, a seconda di dove lavori. Il calcolatore qui sopra mostra il tuo prezzo e la prova del luogo di lavoro conferma la regione.'],
       ['Come si disdice?', 'Scrivici in qualsiasi momento. Non ci sono durata minima né costi, e mantieni l’accesso fino alla fine del mese pagato.'],
     ],

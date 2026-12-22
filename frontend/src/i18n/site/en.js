@@ -95,7 +95,7 @@ export default {
     title: 'Help shape home rehabilitation in Lebanon',
     text: 'We are inviting physiotherapists to try RehabVision in practice and tell us what works and what does not.',
     offers: [
-      ['30 days free', 'On every new physiotherapist account, from the day you create it.'],
+      ['30 days free', 'For physiotherapists accepted into the pilot, once their documents are approved.'],
       ['Half price for 12 months', 'For physiotherapists accepted into the pilot, after the free first month.'],
       ['A free month each', 'When a colleague you refer is verified.'],
     ],
@@ -120,7 +120,7 @@ export default {
   },
   pricing: {
     title: 'Straightforward plans for physiotherapists',
-    text: 'Patients never pay. Every new physiotherapist account starts with 30 free days, counted from the day you create it.',
+    text: 'Patients never pay. Physiotherapists can open an account and explore the demo for free, and pay once they are verified and ready to work with patients.',
     region: 'Where is your clinic?',
     allRegions: 'Choose a region to see your price',
     base: 'Base price, before any regional discount',
@@ -191,7 +191,7 @@ export default {
       ['Can I personalize the targets?', 'Yes. For each patient you set the start and target angles, the safe range, the number of repetitions and when to stop.'],
       ['What if a camera measurement is wrong?', 'Angles are estimates. Light, clothing, camera position and hidden joints can affect them. Use them as one input to your own judgement, not as a clinical measurement.'],
       ['How does the tracking work?', 'A model running in the browser finds body points such as the hip, knee and ankle in each video frame. The angle between them gives the estimate, and a repetition is counted when the movement goes towards the target and comes back.'],
-      ['When does the free trial begin?', 'On the day you create your account, and it lasts 30 days. Verification takes part of that time, so have your documents ready.'],
+      ['What is free before I pay?', 'Opening an account and exploring the demo. You have 30 days to get your documents approved. Then you have 7 days to look around and create exercises. After that you pay to continue and to invite patients. Only physiotherapists in the pilot get 30 free days.'],
       ['How do regional discounts work?', 'The discount goes from 0% to 50%, depending on where you practice. The calculator above shows your price, and your workplace proof confirms the region.'],
       ['How do I cancel?', 'Email us at any time. There is no minimum period and no fee, and you keep access until the end of the month you paid for.'],
     ],

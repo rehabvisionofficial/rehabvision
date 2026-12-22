@@ -93,7 +93,7 @@ export default {
     title: 'Aidez à façonner la rééducation à domicile au Liban',
     text: 'Nous invitons des kinésithérapeutes à essayer RehabVision dans leur pratique et à nous dire ce qui marche et ce qui ne marche pas.',
     offers: [
-      ['30 jours gratuits', 'Pour chaque nouveau compte kinésithérapeute, dès le jour de sa création.'],
+      ['30 jours gratuits', 'Pour les kinésithérapeutes acceptés dans le programme pilote, dès l’approbation de leurs documents.'],
       ['Moitié prix pendant 12 mois', 'Pour les kinésithérapeutes acceptés dans le programme pilote, après le premier mois gratuit.'],
       ['Un mois gratuit chacun', 'Quand un confrère que vous avez recommandé est vérifié.'],
     ],
@@ -118,7 +118,7 @@ export default {
   },
   pricing: {
     title: 'Des formules simples pour les kinésithérapeutes',
-    text: 'Les patients ne paient jamais. Chaque nouveau compte kinésithérapeute commence par 30 jours gratuits, comptés dès sa création.',
+    text: 'Les patients ne paient jamais. Les kinésithérapeutes peuvent créer un compte et découvrir la démo gratuitement, puis paient une fois vérifiés et prêts à travailler avec des patients.',
     region: 'Où se trouve votre cabinet ?',
     allRegions: 'Choisissez une région pour voir votre prix',
     base: 'Prix de base, avant remise régionale',
@@ -189,7 +189,7 @@ export default {
       ['Puis-je personnaliser les objectifs ?', 'Oui. Pour chaque patient, vous fixez les angles de départ et d’arrivée, la zone sûre, le nombre de répétitions et les signes d’arrêt.'],
       ['Et si une mesure de la caméra est fausse ?', 'Les angles sont des estimations. La lumière, les vêtements, la position de la caméra et les articulations cachées peuvent les modifier. Utilisez-les comme un élément de votre jugement, pas comme une mesure clinique.'],
       ['Comment fonctionne le suivi ?', 'Un modèle exécuté dans le navigateur trouve des points du corps, comme la hanche, le genou et la cheville, sur chaque image. L’angle entre eux donne l’estimation, et une répétition est comptée quand le mouvement va vers l’objectif puis revient.'],
-      ['Quand commence l’essai gratuit ?', 'Le jour où vous créez votre compte, pour 30 jours. La vérification prend une partie de ce temps : préparez donc vos documents.'],
+      ['Qu’est-ce qui est gratuit avant de payer ?', 'Créer un compte et découvrir la démo. Vous avez 30 jours pour faire approuver vos documents, puis 7 jours pour découvrir l’application et créer des exercices. Ensuite, vous payez pour continuer et inviter des patients. Seuls les kinésithérapeutes du programme pilote reçoivent 30 jours gratuits.'],
       ['Comment fonctionnent les réductions régionales ?', 'La réduction va de 0 % à 50 %, selon l’endroit où vous exercez. Le calculateur ci-dessus affiche votre prix, et votre justificatif de lieu de travail confirme la région.'],
       ['Comment résilier ?', 'Écrivez-nous à tout moment. Il n’y a ni durée minimale ni frais, et vous gardez l’accès jusqu’à la fin du mois payé.'],
     ],

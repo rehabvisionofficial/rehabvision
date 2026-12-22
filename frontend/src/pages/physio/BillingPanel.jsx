@@ -168,7 +168,8 @@ export default function BillingPanel({ account, reload }) {
         </section>
       </div>
 
-      <section className="panel flex flex-col gap-3">
+      {/* nothing to cancel before the first payment */}
+      {billing.paidUntil && <section className="panel flex flex-col gap-3">
         <h2 className="section-title mb-0">{t.cancelTitle}</h2>
         {cancelled ? (
           <>
@@ -201,7 +202,7 @@ export default function BillingPanel({ account, reload }) {
             </div>
           </form>
         )}
-      </section>
+      </section>}
     </div>
   )
 }

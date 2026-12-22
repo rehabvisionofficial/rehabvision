@@ -35,7 +35,7 @@ export const DEMO = {
     demoTipsOff: 'Turn tips off',
     demoTipsAgain: 'Show tips again',
     demoCtaTitle: 'New to RehabVision? Try the demo',
-    demoCtaText: 'Practise with sample patients and exercises before working with real ones. No verification or documents needed.',
+    demoCtaText: 'Practice with sample patients and exercises before working with real ones. No verification or documents needed.',
     demoCtaPending: 'Demo requested: waiting for approval',
     demoCtaApproved: 'Your demo is ready',
     tips: {

@@ -234,7 +234,8 @@ export default {
 
         <h2>Abrechnung</h2>
         <ul>
-          <li><b>Erster Monat kostenlos:</b> Jedes neue Physiotherapeuten-Konto ist in den ersten {P.trialDays} Tagen ab der Registrierung kostenlos. Bis dahin zahlst du nichts.</li>
+          <li><b>Vor der Zahlung:</b> Ein Konto zu erstellen und die Demo zu nutzen ist kostenlos. Deine Dokumente müssen innerhalb von {P.verifyDays} Tagen nach der Registrierung angenommen sein; die Zeit, die wir für die Prüfung brauchen, zählt nicht. Danach wird die Demo geschlossen, dein Konto bleibt erhalten und du kannst deine Dokumente weiterhin senden. Nach der Annahme hast du {P.exploreDays} Tage, um dich umzusehen und Übungen zu erstellen. Danach zahlst du, um weiterzumachen. Patienten kannst du nach der Zahlung einladen.</li>
+          <li><b>Pilotprogramm:</b> Nur Physiotherapeuten im Pilotprogramm bekommen {P.trialDays} kostenlose Tage, gezählt ab dem Tag, an dem ihre Dokumente angenommen werden.</li>
           <li>Die Abrechnung erfolgt monatlich im Voraus ab dem Tag, an dem dein Abonnement beginnt.</li>
           <li>Ein Tarifwechsel gilt sofort. In einen kleineren Tarif kannst du nur wechseln, wenn deine aktuellen Patienten hineinpassen. Der neue Preis gilt ab deiner nächsten Zahlung; der bereits bezahlte Monat wird weder erneut berechnet noch erstattet.</li>
           <li>Du kannst nicht mehr Patienten verbinden, als dein Tarif erlaubt; wähle zuerst unter Tarif und Abrechnung einen größeren Tarif.</li>

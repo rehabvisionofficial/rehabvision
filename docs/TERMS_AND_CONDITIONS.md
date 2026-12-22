@@ -134,7 +134,7 @@ them.
 
 6.1 **Qualification.**
 - You confirm that you are a qualified physiotherapist, licensed and in good standing with the Order
-  of Physiotherapists in Lebanon (OPTL), or the competent authority where you practise.
+  of Physiotherapists in Lebanon (OPTL), or the competent authority where you practice.
 - You confirm that you are allowed to treat the Patients you take on.
 
 6.2 **Verification.**
@@ -323,13 +323,18 @@ contain:
 - **False or misleading documents** mean the aid is withdrawn, you can't receive aid for **12 months**,
   and your account may be suspended or banned.
 
-9.4 **Free first month.** Each new Physio account is covered free for **30 days** from registration.
-Paid coverage starts when your first payment is confirmed.
+9.4 **Before you pay.** Creating a Physio account and using the demo are free.
+- Your documents must be approved within **30 days** of registration. The time the Review Team needs to
+  check them doesn't count. After that the demo closes; your account is kept and you can still send your
+  documents.
+- Once approved, you have **7 days** to look around and create exercises. You can't invite Patients yet.
+- After that, only plans, payment and financial aid are open until you pay. Exercises you made are kept.
+- You get full access, including inviting Patients, when your first payment is confirmed.
 
 9.5 **Annual prepayment.** If you pay 12 months in advance, you are charged for 10.
 
-9.6 **Pilot programme.** Physios accepted into a pilot get one free month, then half price for 12
-months, as applied by the Review Team.
+9.6 **Pilot programme.** Only Physios accepted into the pilot get **30 free days**, starting the day their
+documents are approved (or the day they are accepted, if that is later), then half price for 12 months.
 
 9.7 **How to pay.**
 - You pay by **Whish Money** transfer, then enter the transfer reference in the app.

@@ -42,9 +42,8 @@ test('only once per paid-until date; paying again arms the next reminder', () =>
   assert.equal(needsDueReminder(physio({ billing: { paidUntil: until, dueReminderFor: inDays(-28) } }), now), true)
 })
 
-test('the end of the free first month counts too', () => {
-  const trial = physio({ createdAt: inDays(-28), billing: { paidUntil: undefined } })
-  assert.equal(needsDueReminder(trial, now), true)
+test('someone who never paid has no due date to be reminded of', () => {
+  assert.equal(needsDueReminder(physio({ billing: { paidUntil: undefined } }), now), false)
 })
 
 test('no reminder for cancelled, banned, unverified physios or patients', () => {

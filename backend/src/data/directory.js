@@ -5,7 +5,7 @@
 // Pure functions (no database), so every rule is tested in directory.test.js.
 // =============================================================================
 
-import { isVerified } from './physioStatus.js'
+import { isVerified, neverPaid } from './physioStatus.js'
 import { REGIONS, regionalDiscount } from './pricing.js'
 
 const DAY = 24 * 3600 * 1000
@@ -87,6 +87,7 @@ export function validateProfile(body = {}) {
 export function profileMissing(physio, now = new Date()) {
   const missing = []
   if (!isVerified(physio, now)) missing.push('verified')
+  if (neverPaid(physio)) missing.push('plan')
   if (!physio?.listed) missing.push('listed')
   if (!physio?.region || !REGIONS[physio.region]) missing.push('region')
   if (!Number.isInteger(physio?.profile?.years)) missing.push('years')

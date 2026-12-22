@@ -97,6 +97,8 @@ const userSchema = new mongoose.Schema(
       status: { type: String, enum: ['none', 'pending', 'approved', 'rejected'], default: undefined },
       submittedAt: Date,
       reviewedAt: Date,
+      firstApprovedAt: Date, // starts the week to look around before paying
+      verifyBy: Date,        // moved by the time a rejected review took
       verifiedUntil: Date,   // re-verified yearly, with a 30-day grace period
       specialist: Boolean,   // optional insurance/certificates were checked
       note: String,          // reviewer's note to the physio
@@ -128,7 +130,8 @@ const userSchema = new mongoose.Schema(
       annual: Boolean,
       paidUntil: Date,
       firstPaidAt: Date,     // first confirmed payment: "subscribed since"
-      freeMonths: Number,    // referral / pilot credits, applied by a reviewer
+      freeMonths: Number,    // referral credits, applied by a reviewer
+      pilotFreeAt: Date,     // when the pilot's free days were given (once)
       pilotUntil: Date,      // pilot physios pay half until this date
       cancelledAt: Date,     // the physio cancelled: access runs to paidUntil, then pauses (no grace)
       cancelReason: { type: String, maxlength: 300 },

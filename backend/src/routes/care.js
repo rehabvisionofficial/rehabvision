@@ -25,7 +25,7 @@ import Message from '../models/Message.js'
 import PrivateNote, { MAX_NOTE } from '../models/PrivateNote.js'
 import ProgramTemplate, { MAX_TEMPLATES } from '../models/ProgramTemplate.js'
 import CustomExercise from '../models/CustomExercise.js'
-import { requireAuth, requireRole } from '../middleware/auth.js'
+import { requireAuth, requireRole, requireWorkspace } from '../middleware/auth.js'
 import { isValidExerciseId, MAX_EXERCISES_PER_PATIENT } from '../data/exercises.js'
 import { customId } from '../data/customExercises.js'
 import { isPaused, maxExercises } from '../data/physioStatus.js'
@@ -38,6 +38,7 @@ import { sendMessage, shownUpTo } from '../data/messages.js'
 
 const router = Router()
 router.use(requireAuth, requireRole('physio'))
+router.use('/templates', requireWorkspace)
 
 const DAY = 24 * 3600 * 1000
 const PAGE = 40

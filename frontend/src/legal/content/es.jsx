@@ -234,7 +234,8 @@ export default {
 
         <h2>Facturación</h2>
         <ul>
-          <li><b>Primer mes gratis:</b> toda cuenta nueva de fisioterapeuta es gratuita durante sus primeros {P.trialDays} días desde el registro. No pagas nada hasta entonces.</li>
+          <li><b>Antes de pagar:</b> abrir una cuenta y usar la demo es gratis. Tus documentos deben aprobarse en los {P.verifyDays} días siguientes al registro; el tiempo que tardamos en revisarlos no cuenta. Después, la demo se cierra, tu cuenta se conserva y puedes seguir enviando tus documentos. Una vez aprobados, tienes {P.exploreDays} días para explorar la aplicación y crear ejercicios. Después pagas para continuar. Puedes invitar a pacientes cuando hayas pagado.</li>
+          <li><b>Piloto:</b> solo los fisioterapeutas aceptados en el piloto reciben {P.trialDays} días gratis, contados desde el día en que se aprueban sus documentos.</li>
           <li>Se te factura cada mes, por adelantado, desde el día en que empieza tu suscripción.</li>
           <li>El cambio de plan se aplica al momento. Solo puedes pasar a un plan más pequeño si tus pacientes actuales caben en él. El nuevo precio se aplica desde tu próximo pago; el mes ya pagado no se vuelve a cobrar ni se reembolsa.</li>
           <li>No puedes vincular más pacientes de los que permite tu plan; primero elige un plan mayor en Plan y facturación.</li>

@@ -77,7 +77,7 @@ const en = {
   profileTitle: 'Practice details',
   region: 'Region',
   chooseRegion: 'Choose your region',
-  regionHelp: 'Where you mainly practise. It sets your regional discount.',
+  regionHelp: 'Where you mainly practice. It sets your regional discount.',
   phone: 'Phone (WhatsApp)',
   phoneHelp: 'Our team may call or message you to confirm details.',
   clinic: 'Clinic name (optional)',

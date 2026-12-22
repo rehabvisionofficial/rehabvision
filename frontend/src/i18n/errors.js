@@ -144,6 +144,8 @@ const PATTERNS = [
   [/^This browser can.t receive reminders$/, 'carePushBad'],
   [/^Remove another device first$/, 'carePushMax'],
   [/^Your subscription has ended/, 'carePay'],
+  [/^Get verified to use this$/, 'needVerify'],
+  [/^Choose a plan and pay to continue$/, 'needPlan'],
   [/^Exercise (\d+): sets must be a whole number from 1 to (\d+)$/, 'exSets'],
   [/^Exercise (\d+): rest must be from 0 to (\d+) seconds$/, 'exRest'],
   [/^Exercise (\d+): instructions can have at most (\d+) characters$/, 'exInstr'],

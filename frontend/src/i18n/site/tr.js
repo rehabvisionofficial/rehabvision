@@ -93,7 +93,7 @@ export default {
     title: 'Lübnan’da evde rehabilitasyona yön verin',
     text: 'Fizyoterapistleri RehabVision’ı uygulamada denemeye ve neyin işe yarayıp neyin yaramadığını bize anlatmaya davet ediyoruz.',
     offers: [
-      ['30 gün ücretsiz', 'Her yeni fizyoterapist hesabında, oluşturduğunuz günden itibaren.'],
+      ['30 gün ücretsiz', 'Pilot programa kabul edilen fizyoterapistler için, belgeleri onaylandığı andan itibaren.'],
       ['12 ay yarı fiyat', 'Pilot programa kabul edilen fizyoterapistler için, ücretsiz ilk aydan sonra.'],
       ['İkinize de bir ay ücretsiz', 'Önerdiğiniz bir meslektaşınız doğrulandığında.'],
     ],
@@ -118,7 +118,7 @@ export default {
   },
   pricing: {
     title: 'Fizyoterapistler için anlaşılır planlar',
-    text: 'Hastalar asla ödeme yapmaz. Her yeni fizyoterapist hesabı, oluşturulduğu günden sayılan 30 ücretsiz günle başlar.',
+    text: 'Hastalar asla ödeme yapmaz. Fizyoterapistler ücretsiz hesap açıp demoyu keşfedebilir; doğrulandıktan ve hastalarla çalışmaya hazır olduktan sonra öder.',
     region: 'Kliniğiniz nerede?',
     allRegions: 'Fiyatınızı görmek için bölge seçin',
     base: 'Bölgesel indirim öncesi temel fiyat',
@@ -189,7 +189,7 @@ export default {
       ['Hedefleri kişiselleştirebilir miyim?', 'Evet. Her hasta için başlangıç ve hedef açılarını, güvenli aralığı, tekrar sayısını ve ne zaman durulacağını belirlersiniz.'],
       ['Kamera ölçümü yanlışsa ne olur?', 'Açılar tahmindir. Işık, kıyafet, kamera konumu ve görünmeyen eklemler onları etkileyebilir. Klinik ölçüm olarak değil, kendi değerlendirmenize yardımcı bir bilgi olarak kullanın.'],
       ['Takip nasıl çalışıyor?', 'Tarayıcıda çalışan bir model, her karede kalça, diz ve ayak bileği gibi vücut noktalarını bulur. Aralarındaki açı tahmini verir; hareket hedefe gidip geri döndüğünde bir tekrar sayılır.'],
-      ['Ücretsiz deneme ne zaman başlar?', 'Hesabınızı oluşturduğunuz gün başlar ve 30 gün sürer. Doğrulama bu sürenin bir kısmını alır, bu yüzden belgelerinizi hazır bulundurun.'],
+      ['Ödemeden önce neler ücretsiz?', 'Hesap açmak ve demoyu keşfetmek. Belgelerinizin onaylanması için 30 gününüz, ardından uygulamayı keşfedip egzersiz oluşturmak için 7 gününüz vardır. Sonra devam etmek ve hasta davet etmek için ödersiniz. 30 ücretsiz gün yalnızca pilot programdaki fizyoterapistler içindir.'],
       ['Bölgesel indirimler nasıl işliyor?', 'İndirim, çalıştığınız yere göre %0 ile %50 arasındadır. Yukarıdaki hesaplayıcı fiyatınızı gösterir, iş yeri belgeniz de bölgeyi doğrular.'],
       ['Nasıl iptal ederim?', 'Bize istediğiniz zaman e-posta gönderin. Asgari süre veya ücret yoktur ve ödediğiniz ayın sonuna kadar erişiminiz sürer.'],
     ],

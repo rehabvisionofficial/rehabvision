@@ -24,6 +24,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { Hand } from 'lucide-react'
+import { STAGE_TABS } from '../pages/physio/stageTabs'
 import { api } from '../api'
 import { useAuth } from '../auth/authContext'
 import { APP_LANGS, useLang } from '../i18n/AppLanguage'
@@ -97,8 +98,12 @@ export default function Tour({ open, onClose }) {
   const cardRef = useRef(null)
   const primaryRef = useRef(null)
   const isPhysio = user.role === 'physio'
-  const steps = isPhysio ? t.tourPhysio : t.tourPatient
-  const config = isPhysio ? PHYSIO : PATIENT
+  // Before a payment, only the steps about pages that are open
+  const tabs = isPhysio && STAGE_TABS[user.stage]
+  const shown = (isPhysio ? PHYSIO : PATIENT).map((c, i) => [c, (isPhysio ? t.tourPhysio : t.tourPatient)[i]])
+    .filter(([c]) => !tabs || !c.tab || c.section === 'overview' || tabs.includes(c.tab))
+  const steps = shown.map(([, text]) => text)
+  const config = shown.map(([c]) => c)
   const cfg = phase === 'steps' ? config[step] : null
   const last = step === steps.length - 1
   const [nudge, setNudge] = useState(false)

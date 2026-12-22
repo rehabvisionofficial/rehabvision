@@ -234,7 +234,8 @@ export default {
 
         <h2>Faturalama</h2>
         <ul>
-          <li><b>İlk ay ücretsiz:</b> her yeni fizyoterapist hesabı, kayıttan itibaren ilk {P.trialDays} gün boyunca ücretsizdir. O zamana kadar hiçbir ödeme yapmazsınız.</li>
+          <li><b>Ödemeden önce:</b> hesap açmak ve demoyu kullanmak ücretsizdir. Belgelerinizin kayıttan sonraki {P.verifyDays} gün içinde onaylanması gerekir; bizim inceleme süremiz buna dahil değildir. Sonrasında demo kapanır, hesabınız saklanır ve belgelerinizi yine gönderebilirsiniz. Onaylandıktan sonra uygulamayı keşfetmek ve egzersiz oluşturmak için {P.exploreDays} gününüz vardır. Ardından devam etmek için ödersiniz. Ödeme yaptıktan sonra hasta davet edebilirsiniz.</li>
+          <li><b>Pilot:</b> yalnızca pilota kabul edilen fizyoterapistler, belgelerinin onaylandığı günden itibaren {P.trialDays} ücretsiz gün alır.</li>
           <li>Aboneliğinizin başladığı günden itibaren her ay peşin olarak faturalandırılırsınız.</li>
           <li>Plan değişikliği hemen geçerli olur. Daha küçük bir plana ancak mevcut hastalarınız sığıyorsa geçebilirsiniz. Yeni fiyat bir sonraki ödemenizden itibaren uygulanır; zaten ödenmiş ay yeniden ücretlendirilmez ve iade edilmez.</li>
           <li>Planınızın izin verdiğinden fazla hasta bağlayamazsınız; önce Plan ve faturalama bölümünden daha büyük bir plan seçin.</li>

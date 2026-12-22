@@ -7,18 +7,26 @@
 
 import { Router } from 'express'
 import User from '../models/User.js'
-import { requireAuth, requireRole } from '../middleware/auth.js'
+import { currentStage, requireAuth, requireRole } from '../middleware/auth.js'
 import { demoView, requestProblem } from '../data/demo.js'
 
 const router = Router()
 router.use(requireAuth, requireRole('physio'))
 
-router.get('/', (req, res) => {
-  res.json({ demo: demoView(req.user) })
+// Closed once the time to verify, or to look around before paying, is over
+const isClosed = async (physio) => ['verify', 'pay'].includes(await currentStage(physio))
+
+router.get('/', async (req, res, next) => {
+  try {
+    res.json({ demo: { ...demoView(req.user), closed: await isClosed(req.user) } })
+  } catch (e) {
+    next(e)
+  }
 })
 
 router.post('/request', async (req, res, next) => {
   try {
+    if (await isClosed(req.user)) return res.status(403).json({ error: 'The demo is closed for this account' })
     const problem = requestProblem(req.user)
     if (problem) return res.status(409).json({ error: problem })
     // Only move to pending from none/rejected, so two quick clicks can't race

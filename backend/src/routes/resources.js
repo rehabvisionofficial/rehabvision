@@ -16,13 +16,13 @@ import { Router } from 'express'
 import mongoose from 'mongoose'
 import multer from 'multer'
 import ExerciseResource, { MAX_PER_EXERCISE } from '../models/ExerciseResource.js'
-import { requireAuth, requireRole } from '../middleware/auth.js'
+import { requireAuth, requireRole, requireWorkspace } from '../middleware/auth.js'
 import { deleteFile, fileStoreEnabled, getFile, putFile } from '../storage/fileStore.js'
 import { detectMime } from '../storage/readUpload.js'
 import { lockDownFileResponse } from '../config/security.js'
 
 const router = Router()
-router.use(requireAuth)
+router.use(requireAuth, requireWorkspace)
 
 const MB = 1024 * 1024
 // Without R2 the bytes go into a MongoDB document, which can't pass 16 MB

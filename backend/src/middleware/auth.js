@@ -10,6 +10,7 @@
 import { createHash } from 'node:crypto'
 import jwt from 'jsonwebtoken'
 import * as bcrypt from '../config/passwords.js'
+import { accessStage, neverPaid } from '../data/physioStatus.js'
 import User from '../models/User.js'
 
 const TOKEN_LIFETIME = '7d'
@@ -68,6 +69,27 @@ async function authenticate(req, res, next, allowUnconfirmed) {
   } catch (e) {
     next(e)
   }
+}
+
+// Making exercises and templates needs an approved account, and a payment after
+// the first week. Reading and deleting stay open: it is their own data.
+export async function requireWorkspace(req, res, next) {
+  try {
+    if (req.user.role !== 'physio' || !['POST', 'PUT', 'PATCH'].includes(req.method)) return next()
+    const stage = await currentStage(req.user)
+    if (['demo', 'verify'].includes(stage)) return res.status(403).json({ error: 'Get verified to use this' })
+    if (stage === 'pay') return res.status(402).json({ error: 'Choose a plan and pay to continue' })
+    next()
+  } catch (e) {
+    next(e)
+  }
+}
+
+// The step a physio is on (physioStatus.js). One who already has patients keeps
+// seeing them: paused, never locked out.
+export async function currentStage(physio) {
+  const stage = accessStage(physio)
+  return neverPaid(physio) && await User.exists({ role: 'patient', physio: physio._id }) ? 'paused' : stage
 }
 
 // Reviewers (verification, aid, payments, catalog suggestions) are the accounts

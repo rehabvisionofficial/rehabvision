@@ -16,7 +16,7 @@
 import User from '../models/User.js'
 import { sendMail } from '../config/mailer.js'
 import { composeBillingEmail } from '../config/billingMail.js'
-import { coveredUntil, currentQuote, isCancelled, isVerified, pausedFrom } from './physioStatus.js'
+import { coveredUntil, currentQuote, isCancelled, isVerified, neverPaid, pausedFrom } from './physioStatus.js'
 
 const DAY = 24 * 3600 * 1000
 export const REMIND_DAYS = 3
@@ -26,7 +26,7 @@ const sameTime = (a, b) => !!a && !!b && new Date(a).getTime() === new Date(b).g
 
 // Should this physio get a reminder right now?
 export function needsDueReminder(physio, now = new Date()) {
-  if (physio?.role !== 'physio' || physio.banned?.at || isCancelled(physio) || !isVerified(physio, now)) return false
+  if (physio?.role !== 'physio' || physio.banned?.at || isCancelled(physio) || neverPaid(physio) || !isVerified(physio, now)) return false
   const until = coveredUntil(physio)
   const left = new Date(until).getTime() - now.getTime()
   if (left <= 0 || left > REMIND_DAYS * DAY) return false

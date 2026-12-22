@@ -219,7 +219,7 @@ export default function DemoPage() {
     networkApi('/demo').then((d) => setDemo(d.demo)).catch((e) => setError(e.message))
   }, [])
 
-  if (demo?.status === 'approved') return <DemoSandbox user={user} />
+  if (demo?.status === 'approved' && !demo.closed) return <DemoSandbox user={user} />
 
   return (
     <>
@@ -228,7 +228,8 @@ export default function DemoPage() {
         <h1 className="sr-only">{t.demoIntroTitle}</h1>
         {error ? <p role="alert" className="alert-error">{tr(error)}</p>
           : demo === undefined ? <div className="skeleton mx-auto h-64 max-w-2xl" aria-busy="true" aria-label={t.loading} />
-            : <DemoGate demo={demo} onChange={setDemo} />}
+            : demo.closed ? <p role="status" className="notice mx-auto max-w-2xl bg-amber-tint text-amber-ink"><Clock aria-hidden /> <span>{t.demoClosed}</span></p>
+              : <DemoGate demo={demo} onChange={setDemo} />}
       </main>
       <SiteFooter />
     </>

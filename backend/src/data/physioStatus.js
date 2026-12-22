@@ -43,17 +43,52 @@ export function currentQuote(physio, now = new Date()) {
   })
 }
 
-// Soft pause: when the subscription has ended (plus a grace period), the physio
-// can still log in and their patients keep exercising, but they can't take new
-// patients or change exercise plans until they pay. New accounts get a free
-// first month (no payment yet = covered for TRIAL_DAYS after sign-up).
+// What a physio may open, step by step:
+//   demo    signed up, documents not approved yet: the demo only, for VERIFY_DAYS
+//   verify  not approved in time: only sending the documents
+//   explore approved: look around and make exercises for EXPLORE_DAYS, no patients
+//   pay     that week is over: only plans, payment and financial aid
+//   full    paid (or free time given by the review team): everything
+//   paused  the paid time ended: they can still log in and their patients keep
+//           exercising, but no new patients or program changes until they pay
+// Pilot physios get TRIAL_DAYS free once approved (startPilotDays).
+export const VERIFY_DAYS = 30
+export const EXPLORE_DAYS = 7
 export const TRIAL_DAYS = 30
 export const PAY_GRACE_DAYS = 7
-export const coveredUntil = (physio) => physio?.billing?.paidUntil ?? addDays(physio?.createdAt ?? new Date(), TRIAL_DAYS)
+
+export const neverPaid = (physio) => !physio?.billing?.paidUntil
+// The first approval; yearly renewals don't restart the week. (Accounts from
+// before firstApprovedAt was kept: their last review.)
+const approvedAt = (physio) => physio.verification.firstApprovedAt ?? physio.verification.reviewedAt ?? new Date(0)
+export const verifyBy = (physio) => physio?.verification?.verifyBy ?? addDays(physio?.createdAt ?? new Date(), VERIFY_DAYS)
+export const coveredUntil = (physio, now = new Date()) =>
+  physio?.billing?.paidUntil ?? (isVerified(physio, now) ? addDays(approvedAt(physio), EXPLORE_DAYS) : verifyBy(physio))
 // A cancelled subscription gets no grace period: it pauses the day the paid time ends
 export const isCancelled = (physio) => !!physio?.billing?.cancelledAt
-export const pausedFrom = (physio) => addDays(coveredUntil(physio), isCancelled(physio) ? 0 : PAY_GRACE_DAYS)
-export const isPaused = (physio, now = new Date()) => pausedFrom(physio) <= now
+export const pausedFrom = (physio) => addDays(coveredUntil(physio), isCancelled(physio) || neverPaid(physio) ? 0 : PAY_GRACE_DAYS)
+
+export function accessStage(physio, now = new Date()) {
+  if (!neverPaid(physio)) return pausedFrom(physio) <= now ? 'paused' : 'full'
+  if (isVerified(physio, now)) return coveredUntil(physio, now) > now ? 'explore' : 'pay'
+  // our own review time never counts against them
+  return physio?.verification?.status === 'pending' || verifyBy(physio) > now ? 'demo' : 'verify'
+}
+// No new patients, no program changes
+export const isPaused = (physio, now = new Date()) => accessStage(physio, now) !== 'full'
+
+// Documents rejected: the days left when they were sent start again now
+export const verifyByAfterReview = (physio, now = new Date()) =>
+  new Date(now.getTime() + new Date(verifyBy(physio)).getTime() - new Date(physio.verification.submittedAt ?? now).getTime())
+
+// The pilot's free days, once, as soon as the physio is both in the pilot and
+// approved; the half price runs for 12 months after them.
+export function startPilotDays(physio, now = new Date()) {
+  const billing = physio.billing ?? {}
+  if (!billing.pilotUntil || billing.pilotFreeAt || !isVerified(physio, now)) return
+  const paidUntil = addDays(billing.paidUntil && new Date(billing.paidUntil) > now ? billing.paidUntil : now, TRIAL_DAYS)
+  physio.billing = { ...(billing.toObject?.() ?? billing), paidUntil, pilotUntil: addMonths(paidUntil, 12), pilotFreeAt: now }
+}
 
 export const maxPatients = (physio) => PLANS[planOf(physio)].maxPatients
 // Exercises one patient can have at once on this physio's plan (null = no plan limit)

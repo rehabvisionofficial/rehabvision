@@ -34,6 +34,15 @@ const clinic = await person('physio', 'Clinic Demo', {
   publicId: 'PT-TEST22', region: 'LB', phone: '+961 00 000 000', demo: { status: 'approved' },
   verification: { status: 'approved', verifiedUntil: new Date(Date.now() + 200 * 864e5) }, billing: { plan: 'practice', paidUntil: new Date(Date.now() + 60 * 864e5) },
 })
+// One physio on each step before a payment (physioStatus.js): newcomer@, late@, week@, over@
+const ago = (n) => new Date(Date.now() - n * 864e5)
+const okd = (n) => ({ status: 'approved', firstApprovedAt: ago(n), reviewedAt: ago(n), verifiedUntil: ago(-300) })
+await Promise.all([
+  person('physio', 'Newcomer Demo', { publicId: 'PT-TEST31', createdAt: ago(3) }),
+  person('physio', 'Late Demo', { publicId: 'PT-TEST32', createdAt: ago(31) }),
+  person('physio', 'Week Demo', { publicId: 'PT-TEST33', region: 'beirut', createdAt: ago(40), verification: okd(2) }),
+  person('physio', 'Over Demo', { publicId: 'PT-TEST34', region: 'beirut', createdAt: ago(40), verification: okd(9) }),
+])
 const today = localDate(new Date(), TZ)
 const ex = (exerciseId, side, startAngle, targetAngle, permittedMin, permittedMax, reps, o = {}) => ({ exerciseId, side, startAngle, targetAngle, permittedMin, permittedMax, reps, stopCriteria: 'Sharp pain, new swelling, or the leg gives way', clinicalClearance: true, ...o })
 const slide = ex('supine_heel_slide', 'right', 15, 90, 0, 95, 6, { sets: 2, restSec: 30, instructions: 'Slowly, over about three seconds.' })

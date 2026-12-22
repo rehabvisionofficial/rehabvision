@@ -19,7 +19,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js'
 import { isValidExerciseId, MAX_EXERCISES_PER_PATIENT } from '../data/exercises.js'
 import { checkAssignments } from '../shared/program.js'
 import { addNames, draftProgram, endPrograms, publishProgram } from '../data/programs.js'
-import { maxExercises, isPaused, isVerified } from '../data/physioStatus.js'
+import { maxExercises, isPaused, isVerified, neverPaid } from '../data/physioStatus.js'
 import { FLAG_DAYS, flagPatients, weeklyStatsPipeline } from '../data/flags.js'
 import Invite from '../models/Invite.js'
 import { INVITE_DAYS, MAX_OPEN_INVITES, inviteState, makeInviteCode } from '../data/invites.js'
@@ -138,6 +138,7 @@ router.post('/invites', async (req, res, next) => {
   try {
     const me = req.user
     if (!isVerified(me)) return res.status(403).json({ error: 'Get verified to invite patients' })
+    if (neverPaid(me)) return res.status(402).json({ error: 'Choose a plan and pay to continue' })
     const label = typeof req.body?.label === 'string' ? req.body.label.trim().slice(0, 60) : ''
     const now = new Date()
     const open = await Invite.countDocuments({ physio: me._id, usedBy: null, revokedAt: null, expiresAt: { $gt: now } })
