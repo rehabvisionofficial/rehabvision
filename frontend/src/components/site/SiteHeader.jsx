@@ -1,5 +1,5 @@
 // =============================================================================
-// SiteHeader.jsx — the public website's top bar: logo, four links, language,
+// SiteHeader.jsx — the public website's top bar: logo, five links, language,
 // log in and "Try live demo". The links fold into a menu as soon as they no
 // longer fit, measured rather than guessed, because their length changes a lot
 // between languages (French, German and Armenian are much longer than English).
@@ -27,6 +27,7 @@ export default function SiteHeader() {
   const home = langOfPath(pathname) ? pathname : '/' // stay on this language's own address
   const links = [
     [`${home}#how`, t.pub.how],
+    [`${home}#patients`, t.pub.patients], // enter an invitation code, or share the link with a physio
     ['/for-physiotherapists', t.pub.physios],
     [`${home}#pricing`, t.pub.pricing],
     [`${home}#about`, t.pub.about],

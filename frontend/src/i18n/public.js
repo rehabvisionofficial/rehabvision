@@ -13,7 +13,7 @@ export const PUBLIC = {
     pub: {
       home: 'RehabVision | Camera-Guided Home Physiotherapy',
       menu: 'Menu', closeMenu: 'Close menu', mainNav: 'Main',
-      how: 'How it works', physios: 'For physiotherapists', pricing: 'Pricing', about: 'About', tryDemo: 'Try live demo',
+      how: 'How it works', physios: 'For physiotherapists', patients: 'For patients', pricing: 'Pricing', about: 'About', tryDemo: 'Try live demo',
       footProduct: 'Product', footCompany: 'Company', footSupport: 'Support and legal',
       demo: 'Live demo', preview: 'Therapist preview', pilot: 'Pilot program', faq: 'FAQ',
       tagline: 'Home exercises guided by the camera and reviewed by your physiotherapist.',
@@ -34,7 +34,7 @@ export const PUBLIC = {
     pub: {
       home: 'RehabVision | Kinésithérapie à domicile guidée par caméra',
       menu: 'Menu', closeMenu: 'Fermer le menu', mainNav: 'Navigation principale',
-      how: 'Comment ça marche', physios: 'Pour les kinés', pricing: 'Tarifs', about: 'À propos', tryDemo: 'Essayer la démo',
+      how: 'Comment ça marche', physios: 'Pour les kinés', patients: 'Pour les patients', pricing: 'Tarifs', about: 'À propos', tryDemo: 'Essayer la démo',
       footProduct: 'Produit', footCompany: 'Entreprise', footSupport: 'Aide et mentions légales',
       demo: 'Démo en direct', preview: 'Aperçu kinésithérapeute', pilot: 'Programme pilote', faq: 'Questions fréquentes',
       tagline: 'Des exercices à domicile guidés par la caméra et suivis par votre kinésithérapeute.',
@@ -55,7 +55,7 @@ export const PUBLIC = {
     pub: {
       home: 'RehabVision | علاج فيزيائي منزلي بتوجيه الكاميرا',
       menu: 'القائمة', closeMenu: 'إغلاق القائمة', mainNav: 'التنقّل الرئيسي',
-      how: 'كيف يعمل', physios: 'للمعالجين الفيزيائيين', pricing: 'الأسعار', about: 'من نحن', tryDemo: 'جرّب العرض المباشر',
+      how: 'كيف يعمل', physios: 'للمعالجين الفيزيائيين', patients: 'للمرضى', pricing: 'الأسعار', about: 'من نحن', tryDemo: 'جرّب العرض المباشر',
       footProduct: 'المنتج', footCompany: 'الفريق', footSupport: 'الدعم والمعلومات القانونية',
       demo: 'العرض المباشر', preview: 'معاينة لوحة المعالج', pilot: 'البرنامج التجريبي', faq: 'الأسئلة الشائعة',
       tagline: 'تمارين منزلية توجّهها الكاميرا ويتابعها معالجك الفيزيائي.',
@@ -76,7 +76,7 @@ export const PUBLIC = {
     pub: {
       home: 'RehabVision | Տեսախցիկով առաջնորդուած ֆիզիոթերափի տան մէջ',
       menu: 'Ցանկ', closeMenu: 'Գոցել ցանկը', mainNav: 'Գլխաւոր ցանկ',
-      how: 'Ինչպէս կ’աշխատի', physios: 'Ֆիզիոթերափիսթներուն', pricing: 'Գիներ', about: 'Մեր մասին', tryDemo: 'Փորձել',
+      how: 'Ինչպէս կ’աշխատի', physios: 'Ֆիզիոթերափիսթներուն', patients: 'Հիւանդներուն', pricing: 'Գիներ', about: 'Մեր մասին', tryDemo: 'Փորձել',
       footProduct: 'Արտադրանք', footCompany: 'Խումբը', footSupport: 'Օգնութիւն եւ իրաւական',
       demo: 'Կենդանի ցուցադրութիւն', preview: 'Ֆիզիոթերափիսթի նմոյշ', pilot: 'Փորձնական ծրագիր', faq: 'Հարցումներ',
       tagline: 'Տան վարժութիւններ, որոնք տեսախցիկը կ’առաջնորդէ եւ ձեր ֆիզիոթերափիսթը կը հետեւի։',
@@ -97,7 +97,7 @@ export const PUBLIC = {
     pub: {
       home: 'RehabVision | Fisioterapia en casa guiada por cámara',
       menu: 'Menú', closeMenu: 'Cerrar menú', mainNav: 'Navegación principal',
-      how: 'Cómo funciona', physios: 'Para fisioterapeutas', pricing: 'Precios', about: 'Nosotros', tryDemo: 'Probar la demo',
+      how: 'Cómo funciona', physios: 'Para fisioterapeutas', patients: 'Para pacientes', pricing: 'Precios', about: 'Nosotros', tryDemo: 'Probar la demo',
       footProduct: 'Producto', footCompany: 'Equipo', footSupport: 'Ayuda e información legal',
       demo: 'Demo en vivo', preview: 'Vista del fisioterapeuta', pilot: 'Programa piloto', faq: 'Preguntas frecuentes',
       tagline: 'Ejercicios en casa guiados por la cámara y revisados por tu fisioterapeuta.',
@@ -118,7 +118,7 @@ export const PUBLIC = {
     pub: {
       home: 'RehabVision | Physiotherapie zu Hause mit Kamera-Anleitung',
       menu: 'Menü', closeMenu: 'Menü schließen', mainNav: 'Hauptnavigation',
-      how: 'So funktioniert es', physios: 'Für Physiotherapeuten', pricing: 'Preise', about: 'Über uns', tryDemo: 'Demo ausprobieren',
+      how: 'So funktioniert es', physios: 'Für Physiotherapeuten', patients: 'Für Patienten', pricing: 'Preise', about: 'Über uns', tryDemo: 'Demo ausprobieren',
       footProduct: 'Produkt', footCompany: 'Team', footSupport: 'Hilfe und Rechtliches',
       demo: 'Live-Demo', preview: 'Therapeuten-Vorschau', pilot: 'Pilotprogramm', faq: 'Häufige Fragen',
       tagline: 'Übungen zu Hause, von der Kamera begleitet und von deiner Physiotherapie ausgewertet.',
@@ -139,7 +139,7 @@ export const PUBLIC = {
     pub: {
       home: 'RehabVision | Fisioterapia a casa guidata dalla fotocamera',
       menu: 'Menu', closeMenu: 'Chiudi il menu', mainNav: 'Navigazione principale',
-      how: 'Come funziona', physios: 'Per fisioterapisti', pricing: 'Prezzi', about: 'Chi siamo', tryDemo: 'Prova la demo',
+      how: 'Come funziona', physios: 'Per fisioterapisti', patients: 'Per i pazienti', pricing: 'Prezzi', about: 'Chi siamo', tryDemo: 'Prova la demo',
       footProduct: 'Prodotto', footCompany: 'Team', footSupport: 'Assistenza e note legali',
       demo: 'Demo dal vivo', preview: 'Anteprima per fisioterapisti', pilot: 'Programma pilota', faq: 'Domande frequenti',
       tagline: 'Esercizi a casa guidati dalla fotocamera e seguiti dal tuo fisioterapista.',
@@ -160,7 +160,7 @@ export const PUBLIC = {
     pub: {
       home: 'RehabVision | Kamera rehberliğinde evde fizyoterapi',
       menu: 'Menü', closeMenu: 'Menüyü kapat', mainNav: 'Ana menü',
-      how: 'Nasıl çalışır', physios: 'Fizyoterapistler için', pricing: 'Fiyatlar', about: 'Hakkımızda', tryDemo: 'Canlı demoyu dene',
+      how: 'Nasıl çalışır', physios: 'Fizyoterapistler için', patients: 'Hastalar için', pricing: 'Fiyatlar', about: 'Hakkımızda', tryDemo: 'Canlı demoyu dene',
       footProduct: 'Ürün', footCompany: 'Ekip', footSupport: 'Destek ve yasal bilgiler',
       demo: 'Canlı demo', preview: 'Terapist önizlemesi', pilot: 'Pilot program', faq: 'Sık sorulan sorular',
       tagline: 'Kameranın yönlendirdiği, fizyoterapistinizin takip ettiği ev egzersizleri.',
