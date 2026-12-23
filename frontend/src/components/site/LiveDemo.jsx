@@ -22,9 +22,10 @@ import { useLang } from '../../i18n/AppLanguage'
 import { useSite } from '../../i18n/site'
 
 // joints: names of the points the exercise is measured from (same order as angles.js)
+// Elbow: facing the camera, a full bend reads low and a relaxed arm stays a little bent, so both ends are easy to reach
 const MOVES = [
-  { exerciseId: 'seated_elbow_flexion', startAngle: 20, targetAngle: 110, joints: ['shoulder', 'elbow', 'wrist'] },
-  { exerciseId: 'standing_bicep_curl', startAngle: 20, targetAngle: 110, joints: ['shoulder', 'elbow', 'wrist'] },
+  { exerciseId: 'seated_elbow_flexion', startAngle: 35, targetAngle: 85, joints: ['shoulder', 'elbow', 'wrist'] },
+  { exerciseId: 'standing_bicep_curl', startAngle: 35, targetAngle: 85, joints: ['shoulder', 'elbow', 'wrist'] },
   { exerciseId: 'standing_shoulder_abduction', startAngle: 10, targetAngle: 80, joints: ['hip', 'shoulder', 'elbow'] },
   { exerciseId: 'mini_squat', startAngle: 15, targetAngle: 40, joints: ['hip', 'knee', 'ankle'] },
 ]
