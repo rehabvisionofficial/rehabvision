@@ -82,7 +82,7 @@ router.get('/public-profile', ...physioOnly, async (req, res, next) => {
       featuring: {
         days: FEATURE_DAYS,
         settings,
-        quotes: FEATURE_DAYS.map((days) => featuringQuote({ days, pricePerDay: settings.pricePerDay, region: me.region })),
+        quotes: FEATURE_DAYS.map((days) => featuringQuote({ days, pricePerDay: settings.pricePerDay })),
         nextFree: me.region ? await nextFreeDate(me.region, FEATURE_DAYS[0], now) : null,
         whishNumber: whishNumberFor(me, now),
         list: featurings,
@@ -196,7 +196,7 @@ router.post('/featuring', ...physioOnly, async (req, res, next) => {
       return res.status(409).json({ error: 'You already have a featuring request waiting' })
     }
     const { pricePerDay } = await featuringSettings()
-    const q = featuringQuote({ days, pricePerDay, region: me.region })
+    const q = featuringQuote({ days, pricePerDay })
     const f = await Featuring.create({
       physio: me._id, region: me.region, days, pricePerDay, amount: q.amount,
       method: 'whish', reference: reference.trim(), status: 'pending',

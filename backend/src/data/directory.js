@@ -6,7 +6,7 @@
 // =============================================================================
 
 import { isVerified, neverPaid } from './physioStatus.js'
-import { REGIONS, regionalDiscount } from './pricing.js'
+import { REGIONS } from './pricing.js'
 
 const DAY = 24 * 3600 * 1000
 
@@ -158,13 +158,10 @@ export function featureState(f, now = new Date()) {
 export const daysLeft = (f, now = new Date()) => Math.max(0, Math.ceil((new Date(f.endsAt) - now) / DAY))
 
 // Price of featuring: days × the 1-day price × the duration's day rate (longer is
-// cheaper per day), minus the physio's regional discount (the same rule as the
-// plans). Rounded to cents. The quote's pricePerDay is what one day costs at that duration.
-export function featuringQuote({ days, pricePerDay, region }) {
-  const regionalPct = regionalDiscount(region)
-  const list = Math.round(days * pricePerDay * (DAY_RATE[days] ?? 1) * 100) / 100
-  const amount = Math.round(list * (1 - regionalPct / 100) * 100) / 100
-  return { days, pricePerDay: Math.round((list / days) * 100) / 100, regionalPct, list, amount }
+// cheaper per day). Rounded to cents. The quote's pricePerDay is what one day costs at that duration.
+export function featuringQuote({ days, pricePerDay }) {
+  const amount = Math.round(days * pricePerDay * (DAY_RATE[days] ?? 1) * 100) / 100
+  return { days, pricePerDay: Math.round((amount / days) * 100) / 100, amount }
 }
 
 // The earliest moment, from `now`, at which a placement of `days` days fits in a

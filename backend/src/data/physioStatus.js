@@ -36,7 +36,6 @@ export function planOf(physio) {
 export function currentQuote(physio, now = new Date()) {
   return quote({
     plan: planOf(physio),
-    region: physio.region,
     ...activeAid(physio, now),
     pilot: !!physio.billing?.pilotUntil && physio.billing.pilotUntil > now,
     annual: !!physio.billing?.annual,

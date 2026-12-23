@@ -13,7 +13,7 @@ import { DocThumb } from '../../components/DocCapture'
 import { StatusPill } from './VerificationPanel'
 import { api } from '../../api'
 import { useLang } from '../../i18n/AppLanguage'
-import { AID_TRACKS, MAX_TOTAL } from '../../billing/pricing'
+import { AID_TRACKS, MAX_TOTAL, locationAid } from '../../billing/pricing'
 import PhysioTracker from './PhysioTracker'
 import FeedbackInbox from './FeedbackInbox'
 
@@ -99,17 +99,18 @@ function QueueItem({ p, kind, onDone }) {
 
       {kind === 'aid' && (
         <Decision title={t.reviewAid}>
-          <p className="text-sm">
+          {Object.keys(tracks).length > 0 && <p className="text-sm">
             <b>{t.tracksChosen}</b>{' '}
             {Object.entries(tracks).map(([k, v]) => {
               const pct = typeof v === 'string' ? AID_TRACKS[k]?.options?.[v] : AID_TRACKS[k]?.pct
               return `${k} ${t.trackTitles[k][0]}${typeof v === 'string' ? ` (${t.bandOptions[v] ?? t.warOptions[v] ?? v})` : ''}${pct ? ` +${pct}%` : ''}`
             }).join(', ')}
-          </p>
-          <p className="text-sm text-muted">{t.regionalIs(p.regionalPct)}. {t.suggested(p.aid.suggestedPct)}</p>
+          </p>}
+          <p className="text-sm"><b>{t.aidWhere}:</b> {t.regions[p.region] ?? '—'}{p.clinic && `, ${p.clinic}`}{locationAid(p.region) > 0 && ` +${locationAid(p.region)}%`}</p>
+          <p className="text-sm text-muted">{t.suggested(p.aid.suggestedPct)}</p>
           <div className="flex flex-wrap gap-3">
             <label className="field-label">{t.aidPct}
-              <input className="field-sm w-24" type="number" min="0" max={Math.max(0, MAX_TOTAL - p.regionalPct)} value={pct} onChange={(e) => setPct(e.target.value)} />
+              <input className="field-sm w-24" type="number" min="0" max={MAX_TOTAL} value={pct} onChange={(e) => setPct(e.target.value)} />
             </label>
             {tracks.E && (
               <label className="field-label">{t.sponsorPct}

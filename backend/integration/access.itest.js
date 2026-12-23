@@ -89,3 +89,26 @@ test('the review team: approval starts the week, or the pilot’s 30 days once',
   assert.equal(await stage(no), 'demo')
   assert.ok(Math.abs(new Date((await User.findById(no.id)).verification.verifyBy) - Date.now() - 20 * DAY) < 6e4)
 })
+
+test('financial aid: the clinic location is confirmed there, and no longer changes a price by itself', async () => {
+  const { default: Document } = await import('../src/models/Document.js')
+  const apply = (p, extra = {}) => p.api('POST', '/physio/aid', { tracks: {}, location: true, declaration: true, consent: true, ...extra })
+  const from = (region) => t.person('physio', 'Aid Physio', { createdAt: ago(40), verification: approved(2), billing: { plan: 'starter' }, region })
+  const price = async (p) => (await p.api('GET', '/physio/account')).body.quote.monthly
+
+  const akkar = await from('akkar')
+  assert.equal(await price(akkar), 20) // no automatic discount
+  assert.equal((await apply(akkar, { location: false })).status, 400)
+  assert.equal((await apply(akkar)).status, 400) // no workplace proof yet
+  await Document.collection.insertOne({ owner: (await User.findById(akkar.id))._id, kind: 'workplace' })
+  assert.equal((await apply(akkar)).status, 200) // the location alone can be the reason
+  assert.equal((await User.findById(akkar.id)).aid.suggestedPct, 50)
+  assert.equal(await price(akkar), 20) // still full price until the team decides
+  assert.equal(await admin(`/aid/${akkar.id}`, { decision: 'approve', pct: 76 }), 400)
+  assert.equal(await admin(`/aid/${akkar.id}`, { decision: 'approve', pct: 50 }), 200)
+  assert.equal(await price(akkar), 10)
+
+  const beirut = await from('beirut')
+  assert.equal((await apply(beirut)).status, 400) // nothing to ask aid for
+  assert.equal((await apply(await from(undefined), { tracks: { D: true } })).status, 400) // no region to confirm
+})

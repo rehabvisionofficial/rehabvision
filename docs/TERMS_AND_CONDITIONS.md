@@ -156,7 +156,7 @@ them.
   inconsistent.
 
 6.3 **Region.**
-- Your practice region sets your regional discount.
+- Your practice region is where Patients find you, and it counts if you apply for financial aid.
 - You can't change your region while your verification is under review.
 - Once you are verified, your region is **locked**. Only the Review Team can change it. Contact us
   with proof if you move.
@@ -272,8 +272,7 @@ contain:
 8.6 **Featured listings.**
 - A verified Physio with a complete profile can pay to be featured in **their own practice region**
   for 7, 14 or 30 days.
-- The price is the number of days × the price per day shown in the app, minus your regional
-  discount. Financial aid does not apply to featuring.
+- The price is the number of days × the price per day shown in the app. Financial aid does not apply to featuring.
 - Only a limited number of Physios are featured per region at once (currently 3). The app shows the
   first available start date before you pay.
 - Featuring starts when we confirm your payment, or on the first free date if that is later.
@@ -298,13 +297,13 @@ contain:
 | Growth | $35 | up to 25 | up to 6 |
 | Practice | $50 | up to 50 | no plan limit |
 
-9.2 **Regional discount.**
-- Your verified practice region sets a discount from 0% (Beirut) to 50% (Akkar).
-- The formula is D = min(50%, 0.5 × (1 − P/35) + 0.3 × N), rounded to the nearest 5%. P is the
-  region's typical session price and N is a need score from 0 to 1.
+9.2 **Same price everywhere.** There is no regional discount. Where you practice counts only in a
+financial aid request (section 9.3).
 
 9.3 **Financial aid.**
-- You may apply for aid once you have submitted your verification. There are five tracks:
+- You may apply for aid once you have submitted your verification. You confirm where your clinic is;
+  your region's typical prices and needs count in the decision, even without a track. There are five
+  tracks:
 
   | Track | Aid |
   |---|---|
@@ -315,9 +314,9 @@ contain:
   | E. Sponsored seat | paid by an NGO, the Ministry of Public Health, the OPTL or a university |
 
 - Each track requires supporting documents and your signed declaration.
-- Regional discount plus aid can't exceed **75%**, and the monthly price never goes below **$6**,
+- Aid can't exceed **75%**, and the monthly price never goes below **$6**,
   unless a sponsor pays for your seat.
-- Aid is decided by the Review Team. A total discount above 50% needs two reviewers.
+- Aid is decided by the Review Team. Aid above 50% needs two reviewers.
 - Approved aid lasts **6 months**. To keep it, renew with fresh proof.
 - We may audit approved aid files at any time.
 - **False or misleading documents** mean the aid is withdrawn, you can't receive aid for **12 months**,

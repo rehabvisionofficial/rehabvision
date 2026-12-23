@@ -29,7 +29,7 @@ export default {
           <li><b>Resultados de los ejercicios:</b> en cada sesión, el ejercicio y el lado, el plan en ese momento, el ángulo máximo alcanzado en cada repetición y si llegó al objetivo, el número de repeticiones, una puntuación de dolor opcional, y la fecha y la hora.</li>
           <li><b>Datos técnicos:</b> tu dirección IP se guarda brevemente en la memoria del servidor para limitar cuántas solicitudes puede hacer una conexión. No se guarda en nuestra base de datos. Nuestros proveedores de alojamiento pueden conservar sus propios registros.</li>
           <li><b>Facturación (solo fisioterapeutas e instituciones):</b> los datos necesarios para facturarte y registrar tus pagos. Los pagos se nos hacen directamente, fuera de la aplicación; nunca vemos ni guardamos números de tarjeta en la aplicación.</li>
-          <li><b>Verificación de fisioterapeutas:</b> las fotos o escaneos que subes de tu documento de identidad o pasaporte (anverso y reverso), un selfi en directo con tu documento, tu carné de la OPTL (anverso y reverso) y el recibo de la cuota del año, tu título o convalidación, y la prueba de tu lugar de trabajo; opcionalmente, el seguro y los certificados de formación. También guardamos tu número de teléfono, tu región de precios, el nombre de tu consulta, los idiomas en los que atiendes y la decisión de la revisión.</li>
+          <li><b>Verificación de fisioterapeutas:</b> las fotos o escaneos que subes de tu documento de identidad o pasaporte (anverso y reverso), un selfi en directo con tu documento, tu carné de la OPTL (anverso y reverso) y el recibo de la cuota del año, tu título o convalidación, y la prueba de tu lugar de trabajo; opcionalmente, el seguro y los certificados de formación. También guardamos tu número de teléfono, tu región de ejercicio (que también se usa para las solicitudes de ayuda económica), el nombre de tu consulta, los idiomas en los que atiendes y la decisión de la revisión.</li>
           <li><b>Ayuda económica (fisioterapeutas que la solicitan):</b> las vías de ayuda que eliges y sus documentos: declaración y justificantes de ingresos, carta del municipio o del mokhtar, fechas de graduación, pruebas de desplazamiento, daños o lesiones, cartas de compromiso o de patrocinio, y la decisión.</li>
           <li><b>Pagos:</b> el plan que eliges, la referencia de transferencia de Whish Money que introduces, el importe y hasta cuándo has pagado.</li>
           <li><b>Dolor e incidentes:</b> después de una sesión, los pacientes pueden valorar su dolor de 0 a 10 y describir un problema. Tu fisioterapeuta lo ve junto con la sesión.</li>
@@ -207,12 +207,10 @@ export default {
         </table>
         <p>Los precios están en dólares estadounidenses. Cada parte paga sus propias comisiones bancarias o de transferencia. Si se aplica algún impuesto, aparece en la factura. Una institución paga el mismo precio por cada uno de sus fisioterapeutas, salvo que acordemos otra cosa por escrito.</p>
 
-        <h2>Descuento regional</h2>
-        <p>El lugar donde ejerces fija un descuento del 0 % (Beirut) al 50 % (Akkar), según los precios habituales de las consultas y la necesidad de la región: D = mín(50 %, 0,5 × (1 − P / 35) + 0,3 × N), redondeado al 5 % más cercano, donde P es el precio habitual de una sesión en la región en dólares y N una puntuación de necesidad de 0 a 1. Tu prueba de lugar de trabajo confirma la región.</p>
-
         <h2>Ayuda económica</h2>
         <ul>
-          <li>Cinco vías pueden sumarse al descuento regional: inicio de carrera (graduado en los últimos 24 meses, una sola vez), dificultades económicas (según tus ingresos netos por la actividad), guerra o desplazamiento (tu consulta, casa o actividad se vio afectada), compromiso de atención comunitaria (sesiones gratuitas o reducidas para pacientes derivados con pocos recursos) y plazas patrocinadas (pagadas por una ONG, el Ministerio de Salud Pública, la OPTL o una universidad).</li>
+          <li>Cinco vías pueden reducir el precio: inicio de carrera (graduado en los últimos 24 meses, una sola vez), dificultades económicas (según tus ingresos netos por la actividad), guerra o desplazamiento (tu consulta, casa o actividad se vio afectada), compromiso de atención comunitaria (sesiones gratuitas o reducidas para pacientes derivados con pocos recursos) y plazas patrocinadas (pagadas por una ONG, el Ministerio de Salud Pública, la OPTL o una universidad).</li>
+          <li>Al solicitarla, confirmas dónde está tu consulta. Los precios habituales y las necesidades de tu región cuentan en nuestra decisión, incluso sin otra vía, y tu prueba de lugar de trabajo confirma la región.</li>
           <li>Los descuentos tienen un límite y el precio nunca baja de 6 $ al mes, salvo que un patrocinador pague tu plaza.</li>
           <li>Decidimos en 5 días laborables según tus documentos. Los descuentos grandes los revisan dos revisores. La ayuda dura 6 meses y se renueva con justificantes nuevos.</li>
         </ul>
@@ -227,7 +225,7 @@ export default {
         <h2>Destacado</h2>
         <ul>
           <li>Un fisioterapeuta verificado con el perfil público completo puede aparecer destacado al principio de la página de Fisioterapeutas, en su propia región de trabajo, durante {P.featureDays} días.</li>
-          <li>El precio parte del precio de 1 día que se muestra en la app antes de pagar, y es más barato por día en periodos más largos (3, 7, 14 y 30 días); después se descuenta tu descuento regional (el mismo que en los planes; la ayuda económica no se aplica).</li>
+          <li>El precio parte del precio de 1 día que se muestra en la app antes de pagar, y es más barato por día en periodos más largos (3, 7, 14 y 30 días). La ayuda económica no se aplica.</li>
           <li>Pagas por transferencia de Whish Money. El destacado empieza cuando confirmamos el pago, o en la primera fecha en que quede un hueco libre: solo unos pocos fisioterapeutas (ahora {P.featureSlots}) están destacados por región a la vez. La aplicación muestra esa fecha antes de pagar.</li>
           <li><b>Reembolsos:</b> un destacado no se reembolsa una vez que ha empezado. Antes de que empiece puedes pedir el reembolso completo. Si no encontramos tu pago, el destacado no empieza y te avisamos. Si cancelamos un destacado en curso sin que hayas incumplido las <Link to="/terms">Condiciones</Link>, te devolvemos los días no usados.</li>
         </ul>

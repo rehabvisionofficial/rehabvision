@@ -3,7 +3,7 @@
 // a time. Search the list, open a physio, and see everything about them:
 // profile, verification, subscription (plan, price, discounts, paid until,
 // pending payment, free months, pilot), financial aid (status, %, until when,
-// ban + lift), regional discount, patients vs. plan limit, custom exercises,
+// ban + lift), region, patients vs. plan limit, custom exercises,
 // and their documents. Data: GET /api/admin/physio/:id.
 // =============================================================================
 
@@ -151,8 +151,8 @@ function Detail({ id, onBack, onChanged }) {
         <Row label={t.adminPatientsCount}>{t.adminPatientsNowAll(p.patientCount, p.maxPatients, p.patientsAllTime)}</Row>
         <Row label={t.listPrice}>{money(q.list)}{t.perMonth}</Row>
         <Row label={t.monthly}>{money(q.monthly)}{t.perMonth} {b.annual && <span className="chip ms-1">{t.adminAnnual}</span>}</Row>
-        <Row label={t.regionalDiscount(p.region ? t.regions[p.region] : '—')}>−{q.regionalPct}%</Row>
-        <Row label={t.aidDiscount}>{q.aidAppliedPct ? `−${q.aidAppliedPct}%` : '—'}</Row>
+        <Row label={t.region}>{p.region ? t.regions[p.region] : '—'}</Row>
+        <Row label={t.aidDiscount}>{q.discountPct ? `−${q.discountPct}%` : '—'}</Row>
         <Row label={t.sponsorShare}>{q.sponsorPct ? `−${q.sponsorPct}%` : '—'}</Row>
         <Row label={t.pilotPrice}>{pilot ? t.adminUntil(date(b.pilotUntil)) : '—'}</Row>
         <Row label={t.reviewCredits}>{b.freeMonths || 0}</Row>

@@ -106,7 +106,6 @@ function Featuring({ data, base, reload }) {
                   ))}
                 </div>
               </fieldset>
-              {quote?.regionalPct > 0 && <p className="text-sm text-muted">{t.ftRegionalNote(quote.regionalPct)}</p>}
               <p className={full ? 'notice bg-amber-tint text-sm text-amber-ink' : 'pill-ok self-start text-sm'}>
                 {full ? <><TriangleAlert aria-hidden /> {t.ftNextFree(date(f.nextFree))}</> : t.ftFreeNow}
               </p>

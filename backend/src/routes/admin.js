@@ -23,7 +23,7 @@ import User from '../models/User.js'
 import Document from '../models/Document.js'
 import { checkAdminLogin, requireAdmin, signAdminToken } from '../middleware/auth.js'
 import { authLimiter } from '../middleware/rateLimiter.js'
-import { regionalDiscount, MAX_TOTAL, PLANS, REGIONS } from '../data/pricing.js'
+import { MAX_TOTAL, PLANS, REGIONS } from '../data/pricing.js'
 import {
   accessStage, addMonths, coveredUntil, currentQuote, isVerified, maxPatients, startPilotDays, verifyByAfterReview,
 } from '../data/physioStatus.js'
@@ -106,7 +106,6 @@ router.get('/queue', async (_req, res, next) => {
       queue: physios.map((p) => ({
         ...p.toJSON(),
         verified: isVerified(p),
-        regionalPct: regionalDiscount(p.region),
         quote: currentQuote(p),
         docs: docs.filter((d) => d.owner.equals(p._id)),
       })),
@@ -178,18 +177,13 @@ router.post('/aid/:id', async (req, res, next) => {
     const aidPct = Number(pct)
     const sponsor = Number(sponsorPct ?? 0)
     if (!Number.isInteger(aidPct) || aidPct < 0 || aidPct > MAX_TOTAL) return res.status(400).json({ error: 'Aid must be 0–75%' })
-    // regional discount + aid can never pass the cap (and so never 100%)
-    if (regionalDiscount(physio.region) + aidPct > MAX_TOTAL) {
-      return res.status(400).json({ error: `Regional discount plus aid can be at most ${MAX_TOTAL}%` })
-    }
     if (!Number.isInteger(sponsor) || sponsor < 0 || sponsor > 100 || (sponsor > 0 && !aid.tracks?.E)) {
       return res.status(400).json({ error: 'Sponsor share must be 0–100%, for sponsored seats only' })
     }
     const approvals = (aid.approvals ?? []).map(String)
     // each reviewer counts once: the shared admin account is one, each reviewer's own login another
     if (!approvals.includes(req.admin.id)) approvals.push(req.admin.id)
-    const total = regionalDiscount(physio.region) + aidPct
-    const done = total <= SECOND_REVIEW_ABOVE || approvals.length >= 2
+    const done = aidPct <= SECOND_REVIEW_ABOVE || approvals.length >= 2
 
     physio.aid = {
       ...aid,
@@ -334,7 +328,7 @@ router.post('/physio/:id/subscription', async (req, res, next) => {
     const { plan, annual, paidUntil, addMonths: add, region } = req.body ?? {}
     if (region !== undefined) {
       if (!REGIONS[region]) return res.status(400).json({ error: 'Invalid subscription details' })
-      physio.region = region // the region sets the regional discount
+      physio.region = region
     }
     const billing = physio.toJSON().billing ?? {}
     const bad = () => res.status(400).json({ error: 'Invalid subscription details' })
@@ -379,7 +373,6 @@ router.get('/physio/:id', async (req, res, next) => {
       physio: {
         ...physio.toJSON(),
         verified: isVerified(physio),
-        regionalPct: regionalDiscount(physio.region),
         quote: currentQuote(physio),
         maxPatients: maxPatients(physio),
         paused: isUnpaid(physio),

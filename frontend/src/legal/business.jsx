@@ -8,7 +8,7 @@ export const BUSINESS = {
   country: 'Lebanon',
   email: 'rehabvisionofficial@gmail.com',
   privacyEmail: 'rehabvisionofficial@gmail.com',
-  lastUpdated: '2026-12-22', // date these policies take effect (YYYY-MM-DD)
+  lastUpdated: '2026-12-23', // date these policies take effect (YYYY-MM-DD)
 }
 
 // Monthly price per physiotherapist, by how many active patients they can have

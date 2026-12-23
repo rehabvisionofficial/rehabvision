@@ -7,7 +7,6 @@ import {
   FEATURE_DAYS, MAX_SPECIALTIES, SPECIALTIES, averageOf, bayesScore, canRate, daysLeft, featureState, featuringQuote, fold,
   isActiveFeature, isPublic, nextFreeStart, profileMissing, ratingSummary, shortName, shuffle, sortDirectory, validateProfile, validateRating,
 } from './directory.js'
-import { regionalDiscount } from './pricing.js'
 
 const DAY = 24 * 3600 * 1000
 const NOW = new Date('2026-12-01T12:00:00Z')
@@ -173,16 +172,10 @@ describe('featuring', () => {
   })
 
   test('$3 for 1 day, then cheaper per day the longer it runs', () => {
-    const totals = FEATURE_DAYS.map((days) => featuringQuote({ days, pricePerDay: 3, region: 'beirut' }))
+    const totals = FEATURE_DAYS.map((days) => featuringQuote({ days, pricePerDay: 3 }))
     assert.deepEqual(totals.map((q) => q.amount), [3, 8.1, 16.8, 29.4, 54])
     const perDay = totals.map((q) => q.pricePerDay)
     assert.ok(perDay.every((p, i) => i === 0 || p < perDay[i - 1]))
-  })
-
-  test('the regional discount comes off the tiered price', () => {
-    const akkar = featuringQuote({ days: 30, pricePerDay: 3, region: 'akkar' })
-    assert.equal(akkar.regionalPct, regionalDiscount('akkar'))
-    assert.equal(akkar.amount, Math.round(54 * (1 - regionalDiscount('akkar') / 100) * 100) / 100)
   })
 
   test('active only between start and end (expiry checked by date)', () => {

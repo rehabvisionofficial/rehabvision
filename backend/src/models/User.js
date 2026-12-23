@@ -116,7 +116,7 @@ const userSchema = new mongoose.Schema(
       status: { type: String, enum: ['none', 'pending', 'approved', 'rejected'], default: undefined },
       tracks: { type: Object, default: undefined }, // { A: true, B: 'under250', C: 'damaged', D: true, E: 'NGO name' }
       suggestedPct: Number,
-      approvedPct: Number,   // aid % on top of the regional discount
+      approvedPct: Number,   // aid %, clinic location included
       sponsorPct: Number,    // track E: share a sponsor pays
       // >50% total needs 2 different reviewers: user ids, or 'admin' for the shared admin account
       approvals: [String],

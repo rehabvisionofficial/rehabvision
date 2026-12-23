@@ -60,6 +60,7 @@ const PATTERNS = [
   [/^You cannot apply for aid until the ban ends$/, 'aidBanned'],
   [/^Your application is already being reviewed$/, 'aidPending'],
   [/^Send your verification documents first$/, 'verifyFirst'],
+  [/^Confirm your clinic location first$/, 'aidLocation'],
   [/^Choose at least one aid track$/, 'chooseTrack'],
   [/^Early-career aid can only be given once$/, 'earlyOnce'],
   [/^Please confirm the declaration/, 'declarationNeeded'],
@@ -123,7 +124,6 @@ const PATTERNS = [
   [/^Days must be a whole number from 1 to 90$/, 'adDaysRange'],
   [/^This physiotherapist is not visible to patients yet$/, 'adNotPublic'],
   [/^This placement has already ended$/, 'adEnded'],
-  [/^Regional discount plus aid can be at most (\d+)%$/, 'aidOverCap'],
   // programs, messages, notes, templates, reminders (backend/src/routes/care.js, patientCare.js, reminders.js)
   [/^This program was changed somewhere else/, 'careStale'],
   [/^The start date must be today or later$/, 'careStart'],

@@ -23,7 +23,7 @@ const invoiceSchema = new mongoose.Schema(
     periodFrom: { type: Date, required: true },
     periodTo: { type: Date, required: true },
     list: Number,          // plan price per month before discounts
-    discountPct: Number,   // regional + aid (capped)
+    discountPct: Number,   // aid (capped); older invoices: regional discount + aid
     monthly: Number,       // price per month actually charged
     total: { type: Number, required: true }, // amount paid, USD
     method: { type: String, default: 'whish' },

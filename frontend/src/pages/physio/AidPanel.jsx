@@ -1,17 +1,17 @@
 // =============================================================================
 // AidPanel.jsx — financial aid application (business plan slides 7–8):
-// five tracks on top of the regional discount, the documents each track
+// where the clinic is (it counts in the decision), five tracks, the documents each
 // needs, a sworn declaration and consent to verification.
 // =============================================================================
 
 import { useState } from 'react'
 import { toast } from 'react-hot-toast'
-import { HandHeart, LoaderCircle, Send } from 'lucide-react'
+import { HandHeart, LoaderCircle, MapPin, Send } from 'lucide-react'
 import DocCapture from '../../components/DocCapture'
 import { StatusPill } from './VerificationPanel'
 import { api } from '../../api'
 import { useLang } from '../../i18n/AppLanguage'
-import { AID_TRACKS } from '../../billing/pricing' // percentages stay with the review team
+import { AID_TRACKS, locationAid } from '../../billing/pricing' // percentages stay with the review team
 
 // Same as AID_DOCS in backend/src/routes/physioAccount.js
 const AID_DOCS = {
@@ -27,6 +27,7 @@ export default function AidPanel({ account, reload }) {
   const { t, tr, locale } = useLang()
   const aid = account.aid
   const [tracks, setTracks] = useState(aid.status === 'pending' ? aid.tracks ?? {} : {})
+  const [location, setLocation] = useState(aid.status === 'pending')
   const [declaration, setDeclaration] = useState(false)
   const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -37,7 +38,9 @@ export default function AidPanel({ account, reload }) {
   const canApply = ['pending', 'approved'].includes(account.verification.status)
 
   const chosen = Object.keys(tracks).filter((k) => tracks[k])
-  const neededDocs = [...new Set(chosen.flatMap((k) => AID_DOCS[k]))]
+  const { region, clinic } = account.profile
+  const reason = chosen.length > 0 || locationAid(region) > 0 // the location alone can be enough
+  const neededDocs = [...new Set(['workplace', ...chosen.flatMap((k) => AID_DOCS[k])])]
   const docsOf = (kind) => account.docs.filter((d) => d.kind === kind)
   const missing = neededDocs.filter((k) => !docsOf(k).length)
   const set = (k, v) => setTracks((tr0) => ({ ...tr0, [k]: v || undefined }))
@@ -47,7 +50,7 @@ export default function AidPanel({ account, reload }) {
     setError('')
     setBusy(true)
     try {
-      await api('/physio/aid', { method: 'POST', body: { tracks, declaration, consent } })
+      await api('/physio/aid', { method: 'POST', body: { tracks, location, declaration, consent } })
       await reload()
       toast.success(t.aidSent)
     } catch (err) {
@@ -93,6 +96,12 @@ export default function AidPanel({ account, reload }) {
         <form onSubmit={apply} onInvalidCapture={(e) => { e.preventDefault(); e.currentTarget.querySelector(':invalid')?.focus() }} className="flex flex-col gap-6">
           {/* an unticked box shakes and turns red (.consent) instead of the browser's popup */}
           <fieldset disabled={locked} className="contents">
+            <section className="panel flex flex-col gap-3">
+              <h2 className="section-title mb-0">{t.aidWhere}</h2>
+              <p className="flex items-center gap-2 text-lg font-semibold"><MapPin aria-hidden className="h-5 w-5 shrink-0 text-accent" /> <span>{t.regions[region] ?? t.err.regionPhoneFirst}{clinic && <>, <bdi>{clinic}</bdi></>}</span></p>
+              <p className="text-sm text-muted">{t.aidWhereText} {account.verification.status === 'approved' && t.regionLocked}</p>
+              <label className="consent"><input type="checkbox" required checked={location} onChange={(e) => setLocation(e.target.checked)} /><span>{t.aidWhereConfirm}</span></label>
+            </section>
             <ul className="grid gap-3 md:grid-cols-2">
               {trackBox('A', (
                 <label className="consent"><input type="checkbox" checked={!!tracks.A} onChange={(e) => set('A', e.target.checked)} /><span>{t.trackTitles.A[0]}</span></label>
@@ -120,25 +129,21 @@ export default function AidPanel({ account, reload }) {
             </ul>
           </fieldset>
 
-          {chosen.length > 0 && (
-            <>
-              <section className="flex flex-col gap-4">
-                <h2 className="section-title mb-0">{t.docsForTracks}</h2>
-                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {neededDocs.map((kind) => (
-                    <DocCapture key={kind} kind={kind} docs={docsOf(kind)} required multi={MULTI.has(kind)} locked={locked} onChanged={reload} />
-                  ))}
-                </ul>
-              </section>
-            </>
-          )}
+          <section className="flex flex-col gap-4">
+            <h2 className="section-title mb-0">{t.docsForTracks}</h2>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {neededDocs.map((kind) => (
+                <DocCapture key={kind} kind={kind} docs={docsOf(kind)} required multi={MULTI.has(kind)} locked={locked || (kind === 'workplace' && account.verification.status === 'pending')} onChanged={reload} />
+              ))}
+            </ul>
+          </section>
 
           {!locked && (
             <section className="panel flex flex-col gap-4">
               <label className="consent"><input type="checkbox" required checked={declaration} onChange={(e) => setDeclaration(e.target.checked)} /><span>{t.declaration}</span></label>
               <label className="consent"><input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>{t.consentAidCheck}</span></label>
               {missing.length > 0 && <p className="pill-wait self-start">{t.missingDocs(missing.length)}</p>}
-              <button className="btn-primary btn-lg self-start" disabled={busy || !chosen.length || missing.length > 0}>
+              <button className="btn-primary btn-lg self-start" disabled={busy || !region || !reason || missing.length > 0}>
                 {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Send aria-hidden className="rtl:-scale-x-100" />} {t.applyAid}
               </button>
             </section>

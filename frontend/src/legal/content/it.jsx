@@ -29,7 +29,7 @@ export default {
           <li><b>Risultati degli esercizi:</b> per ogni sessione, l’esercizio e il lato, il piano in quel momento, l’angolo massimo raggiunto in ogni ripetizione e se ha raggiunto l’obiettivo, il numero di ripetizioni, un punteggio facoltativo del dolore, la data e l’ora.</li>
           <li><b>Dati tecnici:</b> il tuo indirizzo IP viene tenuto brevemente nella memoria del server per limitare quante richieste può fare una connessione. Non viene salvato nel nostro database. I nostri fornitori di hosting possono conservare i propri log.</li>
           <li><b>Fatturazione (solo fisioterapisti e istituzioni):</b> i dati necessari per fatturarti e registrare i tuoi pagamenti. I pagamenti vengono fatti direttamente a noi, fuori dall’app; nell’app non vediamo né conserviamo mai numeri di carta.</li>
-          <li><b>Verifica dei fisioterapisti:</b> le foto o scansioni che carichi del documento d’identità o del passaporto (fronte e retro), un selfie dal vivo con il documento, la tessera OPTL (fronte e retro) e la ricevuta della quota dell’anno, la laurea o l’equipollenza e la prova del luogo di lavoro; facoltativamente l’assicurazione e gli attestati di formazione. Conserviamo anche il numero di telefono, la regione di prezzo, il nome dello studio, le lingue in cui tratti i pazienti e l’esito della verifica.</li>
+          <li><b>Verifica dei fisioterapisti:</b> le foto o scansioni che carichi del documento d’identità o del passaporto (fronte e retro), un selfie dal vivo con il documento, la tessera OPTL (fronte e retro) e la ricevuta della quota dell’anno, la laurea o l’equipollenza e la prova del luogo di lavoro; facoltativamente l’assicurazione e gli attestati di formazione. Conserviamo anche il numero di telefono, la regione in cui eserciti (usata anche per le richieste di aiuto economico), il nome dello studio, le lingue in cui tratti i pazienti e l’esito della verifica.</li>
           <li><b>Aiuto economico (fisioterapisti che lo richiedono):</b> i percorsi scelti e i relativi documenti: dichiarazione e prove di reddito, lettera del comune o del mokhtar, date di laurea, prove di sfollamento, danni o lesioni, lettere di impegno o dello sponsor, e la decisione.</li>
           <li><b>Pagamenti:</b> il piano scelto, il riferimento del trasferimento Whish Money che inserisci, l’importo e fino a quando hai pagato.</li>
           <li><b>Dolore e incidenti:</b> dopo una sessione i pazienti possono valutare il dolore da 0 a 10 e descrivere un problema. Il tuo fisioterapista lo vede insieme alla sessione.</li>
@@ -207,12 +207,10 @@ export default {
         </table>
         <p>I prezzi sono in dollari statunitensi. Ogni parte paga le proprie commissioni bancarie o di trasferimento. Se si applica un’imposta, è indicata in fattura. Un’istituzione paga lo stesso prezzo per ciascuno dei suoi fisioterapisti, salvo diverso accordo scritto.</p>
 
-        <h2>Sconto regionale</h2>
-        <p>Il luogo in cui eserciti determina uno sconto dallo 0 % (Beirut) al 50 % (Akkar), in base ai prezzi tipici degli studi e al bisogno della regione: D = min(50 %, 0,5 × (1 − P / 35) + 0,3 × N), arrotondato al 5 % più vicino, dove P è il prezzo tipico di una seduta nella regione in dollari e N un punteggio di bisogno da 0 a 1. La prova del luogo di lavoro conferma la regione.</p>
-
         <h2>Aiuto economico</h2>
         <ul>
-          <li>Cinque percorsi possono aggiungersi allo sconto regionale: inizio carriera (laurea negli ultimi 24 mesi, una sola volta), difficoltà economiche (in base al reddito netto dall’attività), guerra o sfollamento (studio, casa o attività colpiti), impegno di assistenza alla comunità (sedute gratuite o ridotte per pazienti a basso reddito inviati da altri) e posti sponsorizzati (pagati da una ONG, dal Ministero della Salute Pubblica, dall’OPTL o da un’università).</li>
+          <li>Cinque percorsi possono ridurre il prezzo: inizio carriera (laurea negli ultimi 24 mesi, una sola volta), difficoltà economiche (in base al reddito netto dall’attività), guerra o sfollamento (studio, casa o attività colpiti), impegno di assistenza alla comunità (sedute gratuite o ridotte per pazienti a basso reddito inviati da altri) e posti sponsorizzati (pagati da una ONG, dal Ministero della Salute Pubblica, dall’OPTL o da un’università).</li>
+          <li>Quando fai domanda, confermi dove si trova il tuo studio. I prezzi tipici e il bisogno della tua regione contano nella nostra decisione, anche senza un altro percorso, e la prova del luogo di lavoro conferma la regione.</li>
           <li>Gli sconti hanno un tetto massimo e il prezzo non scende mai sotto i 6 $ al mese, a meno che uno sponsor non paghi il tuo posto.</li>
           <li>Decidiamo entro 5 giorni lavorativi in base ai tuoi documenti. Gli sconti più consistenti sono verificati da due revisori. L’aiuto dura 6 mesi e si rinnova con nuove prove.</li>
         </ul>
@@ -227,7 +225,7 @@ export default {
         <h2>Messa in evidenza</h2>
         <ul>
           <li>Un fisioterapista verificato con il profilo pubblico completo può essere messo in evidenza in cima alla pagina Fisioterapisti, nella propria regione di lavoro, per {P.featureDays} giorni.</li>
-          <li>Il prezzo parte dal prezzo di 1 giorno mostrato nell’app prima di pagare ed è più basso al giorno per periodi più lunghi (3, 7, 14 e 30 giorni); poi si applica il tuo sconto regionale (lo stesso dei piani; l’aiuto finanziario non si applica).</li>
+          <li>Il prezzo parte dal prezzo di 1 giorno mostrato nell’app prima di pagare ed è più basso al giorno per periodi più lunghi (3, 7, 14 e 30 giorni). L’aiuto finanziario non si applica.</li>
           <li>Paghi con trasferimento Whish Money. La messa in evidenza inizia quando confermiamo il pagamento, o alla prima data in cui si libera un posto: solo pochi fisioterapisti (attualmente {P.featureSlots}) sono in evidenza per regione allo stesso tempo. L’app mostra questa data prima del pagamento.</li>
           <li><b>Rimborsi:</b> una messa in evidenza non è rimborsata una volta iniziata. Prima dell’inizio puoi chiedere il rimborso completo. Se non troviamo il tuo pagamento, la messa in evidenza non inizia e ti avvisiamo. Se annulliamo una messa in evidenza in corso senza che tu abbia violato i <Link to="/terms">Termini</Link>, rimborsiamo i giorni non usati.</li>
         </ul>

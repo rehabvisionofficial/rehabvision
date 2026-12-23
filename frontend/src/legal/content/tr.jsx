@@ -29,7 +29,7 @@ export default {
           <li><b>Egzersiz sonuçları:</b> her seans için egzersiz ve taraf, o andaki plan, her tekrarda ulaşılan en yüksek açı ve hedefe ulaşılıp ulaşılmadığı, tekrar sayısı, isteğe bağlı bir ağrı puanı ile tarih ve saat.</li>
           <li><b>Teknik veriler:</b> IP adresiniz, bir bağlantının yapabileceği istek sayısını sınırlamak için sunucunun belleğinde kısa süre tutulur. Veritabanımıza kaydedilmez. Barındırma sağlayıcılarımız kendi sunucu kayıtlarını tutabilir.</li>
           <li><b>Faturalama (yalnızca fizyoterapistler ve kurumlar):</b> size fatura kesmek ve ödemelerinizi kaydetmek için gereken bilgiler. Ödemeler uygulama dışında doğrudan bize yapılır; uygulamada kart numaralarını asla görmeyiz ve saklamayız.</li>
-          <li><b>Fizyoterapist doğrulaması:</b> yüklediğiniz kimlik veya pasaport (ön ve arka yüz) fotoğrafları ya da taramaları, kimliğinizle çekilmiş canlı bir selfie, OPTL kartınız (ön ve arka yüz) ve bu yılın aidat makbuzu, diplomanız veya denklik belgeniz ve iş yeri belgeniz; isteğe bağlı olarak sigorta ve eğitim sertifikaları. Ayrıca telefon numaranızı, fiyat bölgenizi, klinik adınızı, tedavi ettiğiniz dilleri ve inceleme kararını saklarız.</li>
+          <li><b>Fizyoterapist doğrulaması:</b> yüklediğiniz kimlik veya pasaport (ön ve arka yüz) fotoğrafları ya da taramaları, kimliğinizle çekilmiş canlı bir selfie, OPTL kartınız (ön ve arka yüz) ve bu yılın aidat makbuzu, diplomanız veya denklik belgeniz ve iş yeri belgeniz; isteğe bağlı olarak sigorta ve eğitim sertifikaları. Ayrıca telefon numaranızı, çalıştığınız bölgeyi (maddi destek başvuruları için de kullanılır), klinik adınızı, tedavi ettiğiniz dilleri ve inceleme kararını saklarız.</li>
           <li><b>Maddi destek (başvuran fizyoterapistler):</b> seçtiğiniz destek yolları ve belgeleri: gelir beyanı ve kanıtı, belediye veya muhtar yazısı, mezuniyet tarihleri, yerinden edilme, hasar veya yaralanma kanıtları, taahhüt veya sponsor yazıları ve karar.</li>
           <li><b>Ödemeler:</b> seçtiğiniz plan, girdiğiniz Whish Money transfer referansı, tutar ve hangi tarihe kadar ödeme yaptığınız.</li>
           <li><b>Ağrı ve olaylar:</b> bir seanstan sonra hastalar ağrılarını 0’dan 10’a kadar puanlayabilir ve bir sorunu anlatabilir. Fizyoterapistiniz bunu seansla birlikte görür.</li>
@@ -207,12 +207,10 @@ export default {
         </table>
         <p>Fiyatlar ABD doları cinsindendir. Her taraf kendi banka veya transfer ücretlerini öder. Bir vergi uygulanıyorsa faturada gösterilir. Yazılı olarak aksi kararlaştırılmadıkça bir kurum, fizyoterapistlerinin her biri için aynı fiyatı öder.</p>
 
-        <h2>Bölgesel indirim</h2>
-        <p>Çalıştığınız yer, bölgedeki tipik klinik fiyatlarına ve ihtiyaca göre %0 (Beyrut) ile %50 (Akkar) arasında bir indirim belirler: D = min(%50, 0,5 × (1 − P / 35) + 0,3 × N), en yakın %5’e yuvarlanır; burada P, bölgedeki tipik seans fiyatı (dolar), N ise 0 ile 1 arasında bir ihtiyaç puanıdır. İş yeri belgeniz bölgeyi doğrular.</p>
-
         <h2>Maddi destek</h2>
         <ul>
-          <li>Bölgesel indirime beş destek yolu eklenebilir: kariyer başlangıcı (son 24 ay içinde mezun, bir kez), gelir sıkıntısı (net mesleki gelirinize göre), savaş veya yerinden edilme (kliniğiniz, eviniz veya işiniz etkilendi), toplum sağlığı taahhüdü (sevk edilen düşük gelirli hastalara ücretsiz veya indirimli seanslar) ve sponsorlu yerler (bir STK, Halk Sağlığı Bakanlığı, OPTL veya bir üniversite tarafından ödenir).</li>
+          <li>Beş destek yolu fiyatı düşürebilir: kariyer başlangıcı (son 24 ay içinde mezun, bir kez), gelir sıkıntısı (net mesleki gelirinize göre), savaş veya yerinden edilme (kliniğiniz, eviniz veya işiniz etkilendi), toplum sağlığı taahhüdü (sevk edilen düşük gelirli hastalara ücretsiz veya indirimli seanslar) ve sponsorlu yerler (bir STK, Halk Sağlığı Bakanlığı, OPTL veya bir üniversite tarafından ödenir).</li>
+          <li>Başvururken kliniğinizin nerede olduğunu onaylarsınız. Bölgenizdeki tipik fiyatlar ve ihtiyaç, başka bir yol olmasa bile kararımızda dikkate alınır; iş yeri belgeniz bölgeyi doğrular.</li>
           <li>İndirimlerin bir üst sınırı vardır ve bir sponsor yerinizi ödemediği sürece fiyat ayda 6 $’ın altına düşmez.</li>
           <li>Belgelerinize göre 5 iş günü içinde karar veririz. Büyük indirimleri iki inceleyici kontrol eder. Destek 6 ay sürer ve yeni belgelerle yenilenir.</li>
         </ul>
@@ -227,7 +225,7 @@ export default {
         <h2>Öne çıkarma</h2>
         <ul>
           <li>Herkese açık profili tamamlanmış doğrulanmış bir fizyoterapist, kendi çalışma bölgesinde Fizyoterapistler sayfasının en üstünde {P.featureDays} gün boyunca öne çıkarılabilir.</li>
-          <li>Fiyat, ödemeden önce uygulamada gösterilen 1 günlük fiyattan başlar ve daha uzun sürelerde (3, 7, 14 ve 30 gün) günlük olarak daha ucuzdur; ardından bölgesel indiriminiz düşülür (planlardakiyle aynı indirim; finansal yardım uygulanmaz).</li>
+          <li>Fiyat, ödemeden önce uygulamada gösterilen 1 günlük fiyattan başlar ve daha uzun sürelerde (3, 7, 14 ve 30 gün) günlük olarak daha ucuzdur. Finansal yardım uygulanmaz.</li>
           <li>Whish Money havalesiyle ödersiniz. Öne çıkarma, ödemeyi onayladığımızda ya da bir yerin boşaldığı ilk tarihte başlar: her bölgede aynı anda yalnızca birkaç fizyoterapist (şu anda {P.featureSlots}) öne çıkarılır. Uygulama bu tarihi ödemeden önce gösterir.</li>
           <li><b>İadeler:</b> öne çıkarma başladıktan sonra iade edilmez. Başlamadan önce tam iade isteyebilirsiniz. Ödemenizi bulamazsak öne çıkarma başlamaz ve size haber veririz. Siz <Link to="/terms">Koşulları</Link> ihlal etmeden süren bir öne çıkarmayı iptal edersek kullanılmayan günleri iade ederiz.</li>
         </ul>

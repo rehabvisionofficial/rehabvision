@@ -3,7 +3,7 @@
 //   GET  /api/physio/account                 -> profile, verification, aid, billing, price
 //   PUT  /api/physio/profile                 { region, phone, clinic, languages, listed }
 //   POST /api/physio/verification            { consent: true } -> send documents for review
-//   POST /api/physio/aid                     { tracks, declaration, consent } -> apply for aid
+//   POST /api/physio/aid                     { tracks, location, declaration, consent } -> apply for aid
 //   PUT  /api/physio/billing/plan            { plan, annual }
 //   POST /api/physio/billing/payment         { method: 'whish', reference } (Whish only)
 //   POST /api/physio/billing/cancel          { reason? } -> runs to the end of the paid time, then pauses
@@ -14,7 +14,7 @@ import { Router } from 'express'
 import User from '../models/User.js'
 import Document from '../models/Document.js'
 import { currentStage, requireAuth, requireRole } from '../middleware/auth.js'
-import { AID_TRACKS, PLANS, REGIONS, regionalDiscount, suggestedAid } from '../data/pricing.js'
+import { AID_TRACKS, PLANS, REGIONS, locationAid, suggestedAid } from '../data/pricing.js'
 import { currentQuote, isVerified, maxPatients, coveredUntil, isPaused, neverPaid, pausedFrom, whishNumberFor } from '../data/physioStatus.js'
 import { sendBillingEmail } from '../config/billingMail.js'
 
@@ -71,7 +71,7 @@ router.put('/profile', async (req, res, next) => {
       return res.status(400).json({ error: 'Unknown language' })
     }
     const me = req.user
-    // The region sets the price, so it can't change while the verification is being reviewed
+    // The region counts in financial aid, so it can't change while the verification is being reviewed
     if (region !== undefined && region !== me.region && me.verification?.status === 'pending') {
       return res.status(409).json({ error: 'Documents under review cannot be changed' })
     }
@@ -110,6 +110,7 @@ router.post('/verification', async (req, res, next) => {
   }
 })
 
+// null = not valid; {} = none chosen (the clinic location alone can be a reason)
 // tracks: { A: true, B: 'under250', C: 'damaged', D: true, E: 'Sponsor name' }
 function cleanTracks(tracks) {
   if (!tracks || typeof tracks !== 'object') return null
@@ -119,13 +120,13 @@ function cleanTracks(tracks) {
   if (tracks.C) { if (!(tracks.C in AID_TRACKS.C.options)) return null; out.C = tracks.C }
   if (tracks.D === true) out.D = true
   if (tracks.E) { if (typeof tracks.E !== 'string' || tracks.E.length > 120) return null; out.E = tracks.E.trim() }
-  return Object.keys(out).length ? out : null
+  return out
 }
 
 router.post('/aid', async (req, res, next) => {
   try {
     const me = req.user
-    const { tracks, declaration, consent } = req.body ?? {}
+    const { tracks, location, declaration, consent } = req.body ?? {}
     if (me.aid?.bannedUntil && me.aid.bannedUntil > new Date()) {
       return res.status(403).json({ error: 'You cannot apply for aid until the ban ends' })
     }
@@ -133,8 +134,9 @@ router.post('/aid', async (req, res, next) => {
     if (!['pending', 'approved'].includes(me.verification?.status)) {
       return res.status(400).json({ error: 'Send your verification documents first' })
     }
+    if (location !== true || !me.region) return res.status(400).json({ error: 'Confirm your clinic location first' })
     const clean = cleanTracks(tracks)
-    if (!clean) return res.status(400).json({ error: 'Choose at least one aid track' })
+    if (!clean || (!Object.keys(clean).length && !locationAid(me.region))) return res.status(400).json({ error: 'Choose at least one aid track' })
     if (clean.A && me.aid?.tracks?.A && me.aid.status === 'approved') {
       return res.status(400).json({ error: 'Early-career aid can only be given once' })
     }
@@ -142,7 +144,7 @@ router.post('/aid', async (req, res, next) => {
       return res.status(400).json({ error: 'Please confirm the declaration and consent to verification' })
     }
     const kinds = await Document.distinct('kind', { owner: me._id })
-    const needed = [...new Set(Object.keys(clean).flatMap((k) => AID_DOCS[k]))]
+    const needed = [...new Set(['workplace', ...Object.keys(clean).flatMap((k) => AID_DOCS[k])])]
     const missing = needed.filter((k) => !kinds.includes(k))
     if (missing.length) return res.status(400).json({ error: `Missing documents: ${missing.join(', ')}` })
 
@@ -150,7 +152,7 @@ router.post('/aid', async (req, res, next) => {
       ...me.toJSON().aid,
       status: 'pending',
       tracks: clean,
-      suggestedPct: suggestedAid(clean, regionalDiscount(me.region)),
+      suggestedPct: suggestedAid(clean, me.region),
       approvals: [],
       submittedAt: new Date(),
       note: undefined,

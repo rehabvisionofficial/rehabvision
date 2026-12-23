@@ -14,7 +14,7 @@
 //   [[TEAM]]        -> a "message the team" button (it couldn't solve the problem)
 // =============================================================================
 
-import { ANNUAL_MONTHS_PAID, MAX_REGIONAL, MAX_TOTAL, MIN_MONTHLY, PLANS, REGIONS, regionalDiscount } from './pricing.js'
+import { ANNUAL_MONTHS_PAID, MAX_TOTAL, MIN_MONTHLY, PLANS } from './pricing.js'
 import { CATALOG } from './exercises.js'
 import { EXPLORE_DAYS, GRACE_DAYS, PAY_GRACE_DAYS, TRIAL_DAYS, VERIFY_DAYS } from './physioStatus.js'
 import { FEATURE_DAYS } from './directory.js'
@@ -32,21 +32,15 @@ export const SUPPORT_LANGS = {
   es: 'Spanish', de: 'German', it: 'Italian', tr: 'Turkish',
 }
 
-const REGION_NAMES = { // frontend/src/i18n/pro.js (English)
-  beirut: 'Beirut', keserwan_jbeil: 'Keserwan-Jbeil', mount_lebanon: 'Mount Lebanon (rest)', north_koura: 'North: Koura',
-  bekaa: 'Bekaa', north_tripoli: 'North: Tripoli, Danniyeh', south: 'South', nabatieh: 'Nabatieh', baalbek_hermel: 'Baalbek-Hermel', akkar: 'Akkar',
-}
-
 const money = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
 
 function pricingFacts() {
   const plans = Object.entries(PLANS).map(([k, p]) =>
     `- ${k[0].toUpperCase() + k.slice(1)}: ${money(p.price)}/month, up to ${p.maxPatients} active patients, ${p.maxExercises ? `up to ${p.maxExercises} exercises per patient at once` : 'no limit on exercises per patient'}`)
-  const regions = Object.keys(REGIONS).map((r) => `${REGION_NAMES[r] ?? r} ${regionalDiscount(r)}%`).join(', ')
   return [
     ...plans,
-    `- Regional discount (automatic, from the region chosen in the Verification tab, max ${MAX_REGIONAL}%): ${regions}.`,
-    `- Regional discount + approved financial aid is capped at ${MAX_TOTAL}% in total, and a month never costs less than ${money(MIN_MONTHLY)} (a sponsor paying for the seat can go below that).`,
+    `- There is no regional discount: every plan costs the same everywhere. The clinic's location counts inside a financial aid request instead, and the review team decides the percentage (never promise one).`,
+    `- Approved financial aid is capped at ${MAX_TOTAL}%, and a month never costs less than ${money(MIN_MONTHLY)} (a sponsor paying for the seat can go below that).`,
     `- Paying a year ahead: 12 months for the price of ${ANNUAL_MONTHS_PAID} (2 months free).`,
     `- What a physio can open: (1) after sign-up, only the demo, with ${VERIFY_DAYS} days to get their documents approved (our review time doesn't count); after that the demo closes and they can only send documents, nothing is deleted. (2) Once approved, ${EXPLORE_DAYS} days to look around and create exercises and templates, without patients. (3) After that only plans, payment and financial aid open until they pay; exercises they made are kept. (4) After paying: everything.`,
     `- There is no free trial for everyone. Only physios accepted into the pilot get ${TRIAL_DAYS} free days, starting when their documents are approved, then half price for 12 months.`,
@@ -141,15 +135,15 @@ The pages are in a menu at the side (on phones: a bar at the bottom, the rest un
 - Patients see you only when: you're verified, you have a paid plan, you agreed "Show me on the Physiotherapists page", your region is chosen (Verification tab) and your years of experience are filled in. A checklist shows what's missing and a preview shows your card.
 - Add a photo (JPG/PNG/WebP up to 4 MB, cropped in the app), title, area or town (never a street address), optional clinic address and map link (https://), years of experience, up to 5 specialties, a bio up to 400 characters, home visits, online follow-up, and an optional WhatsApp button (needs the phone in Verification). Region, clinic, phone and languages come from the Verification details.
 - Patients' notes: feature up to 3 notes whose writers agreed to featuring.
-- Be featured: appear first, with a gold "Featured" label, for patients browsing your region (and for patients browsing all regions). Choose ${FEATURE_DAYS.join(', ')} days (longer is cheaper per day; your regional discount applies). Only a few physios are featured per region at once: if your region is full the app shows the date a new placement would start. Pay by Whish, enter the receipt reference and send; it starts when the team confirms the payment. A pending request can be withdrawn. No refund once a placement has started.
+- Be featured: appear first, with a gold "Featured" label, for patients browsing your region (and for patients browsing all regions). Choose ${FEATURE_DAYS.join(', ')} days (longer is cheaper per day; financial aid does not apply). Only a few physios are featured per region at once: if your region is full the app shows the date a new placement would start. Pay by Whish, enter the receipt reference and send; it starts when the team confirms the payment. A pending request can be withdrawn. No refund once a placement has started.
 
 ### Plan and billing tab
 ${pricingFacts()}
-- Change plan with "Choose this plan" (a plan that allows fewer patients than you already have can't be chosen). The breakdown shows plan price, regional discount, aid, pilot or sponsor and the monthly price, and "Due now".
+- Change plan with "Choose this plan" (a plan that allows fewer patients than you already have can't be chosen). The breakdown shows plan price, aid, pilot or sponsor and the monthly price, and "Due now".
 - How to pay (Whish only — RehabVision accepts Whish Money transfers and no other payment method): 1) send the amount due by Whish Money to RehabVision, 2) write your public ID (shown on this page, looks like PT-ABC234) in the transfer note, 3) enter the reference number from the Whish receipt and press "I have paid". The team confirms within 1 working day and "Paid until" moves forward. You can pay once your account is verified.
 
 ### Financial aid tab
-- Aid is added on top of the regional discount; choose every track that applies and add the documents; the team decides within 5 working days; aid lasts 6 months, then renew with fresh proof. Send verification documents first.
+- Confirm where your clinic is (the region and workplace proof from your verification; it counts in the decision), choose every track that applies and add the documents; the team decides within 5 working days; aid lasts 6 months, then renew with fresh proof. Send verification documents first.
 - Tracks (criteria only): A Early career (graduated in the last 24 months, given once), B Income hardship (net practice income under $750 a month), C War or displacement (clinic damaged or closed, injured, displaced, lost patients or relocated), D Community care pledge (at least 4 free or reduced sessions a month for referred low-income patients), E Sponsored seat (an NGO, the Ministry of Public Health, the OPTL or a university pays part or all of the seat).
 - The aid percentage for each track is not public: the team decides it when reviewing the file. If asked for percentages, say they are not published and the physio sees their approved aid in the Billing and Financial aid tabs after review.
 - Requires a sworn declaration; documents are verified with issuers and 10% of approved files are audited each quarter. False documents mean aid is removed and a 12-month ban.

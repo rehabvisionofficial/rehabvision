@@ -20,7 +20,7 @@ export const SEO = {
       ['Does it replace a physiotherapist?', 'No. RehabVision supports the exercises your physiotherapist chooses. It does not diagnose or prescribe, and its angle measurements are estimates.'],
     ],
     faqCostTitle: 'How much does RehabVision cost?',
-    faqCost: (p) => `It is free for patients. Physiotherapists pay $${p.starter.price} a month for up to ${p.starter.maxPatients} active patients, $${p.growth.price} for up to ${p.growth.maxPatients} or $${p.practice.price} for up to ${p.practice.maxPatients}. Opening an account and exploring the demo are free. Regional discounts and financial aid can lower the price.`,
+    faqCost: (p) => `It is free for patients. Physiotherapists pay $${p.starter.price} a month for up to ${p.starter.maxPatients} active patients, $${p.growth.price} for up to ${p.growth.maxPatients} or $${p.practice.price} for up to ${p.practice.maxPatients}. Opening an account and exploring the demo are free. Financial aid can lower the price.`,
   },
   fr: {
     metaDesc: 'Faites à domicile les exercices prescrits par votre kinésithérapeute : la caméra de votre téléphone compte les bonnes répétitions et vérifie l’amplitude. Gratuit pour les patients.',
@@ -33,7 +33,7 @@ export const SEO = {
       ['Est-ce que cela remplace un kinésithérapeute ?', 'Non. RehabVision accompagne les exercices choisis par votre kinésithérapeute. Il ne pose pas de diagnostic, ne prescrit rien, et ses mesures d’angles sont des estimations.'],
     ],
     faqCostTitle: 'Combien coûte RehabVision ?',
-    faqCost: (p) => `C’est gratuit pour les patients. Les kinésithérapeutes paient ${p.starter.price} $ par mois jusqu’à ${p.starter.maxPatients} patients actifs, ${p.growth.price} $ jusqu’à ${p.growth.maxPatients} ou ${p.practice.price} $ jusqu’à ${p.practice.maxPatients}. Créer un compte et découvrir la démo est gratuit. Des remises régionales et une aide financière peuvent réduire le prix.`,
+    faqCost: (p) => `C’est gratuit pour les patients. Les kinésithérapeutes paient ${p.starter.price} $ par mois jusqu’à ${p.starter.maxPatients} patients actifs, ${p.growth.price} $ jusqu’à ${p.growth.maxPatients} ou ${p.practice.price} $ jusqu’à ${p.practice.maxPatients}. Créer un compte et découvrir la démo est gratuit. Une aide financière peut réduire le prix.`,
   },
   ar: {
     metaDesc: 'قم بالتمارين المنزلية التي يحدّدها معالجك الفيزيائي، وكاميرا هاتفك تعدّ التكرارات الصحيحة وتتحقّق من مدى الحركة. مجاني للمرضى.',
@@ -46,7 +46,7 @@ export const SEO = {
       ['هل يحلّ محلّ المعالج الفيزيائي؟', 'لا. يدعم RehabVision التمارين التي يختارها معالجك الفيزيائي. وهو لا يشخّص ولا يصف علاجاً، وقياساته للزوايا تقديرية.'],
     ],
     faqCostTitle: 'كم يكلّف RehabVision؟',
-    faqCost: (p) => `هو مجاني للمرضى. يدفع المعالجون الفيزيائيون ${p.starter.price}$ شهرياً لغاية ${p.starter.maxPatients} مرضى نشطين، أو ${p.growth.price}$ لغاية ${p.growth.maxPatients} مريضاً، أو ${p.practice.price}$ لغاية ${p.practice.maxPatients} مريضاً. إنشاء الحساب واستكشاف النسخة التجريبية مجانيان، ويمكن للخصومات المناطقية والمساعدة المالية أن تخفّض السعر.`,
+    faqCost: (p) => `هو مجاني للمرضى. يدفع المعالجون الفيزيائيون ${p.starter.price}$ شهرياً لغاية ${p.starter.maxPatients} مرضى نشطين، أو ${p.growth.price}$ لغاية ${p.growth.maxPatients} مريضاً، أو ${p.practice.price}$ لغاية ${p.practice.maxPatients} مريضاً. إنشاء الحساب واستكشاف النسخة التجريبية مجانيان، ويمكن للمساعدة المالية أن تخفّض السعر.`,
   },
   hyw: {
     metaDesc: 'Տան մէջ ըրէք ձեր ֆիզիոթերափիսթին որոշած վարժութիւնները. հեռաձայնի տեսախցիկը կը համրէ ճիշդ կրկնութիւնները եւ կը ստուգէ շարժումի սահմանը։ Հիւանդներուն համար անվճար։',
@@ -59,7 +59,7 @@ export const SEO = {
       ['Կը փոխարինէ՞ ֆիզիոթերափիսթը', 'Ոչ։ RehabVision-ը կ’օժանդակէ ձեր ֆիզիոթերափիսթին ընտրած վարժութիւններուն։ Ան չի ախտորոշեր եւ դարման չի նշանակեր, իսկ անկիւններու չափումները մօտաւոր են։'],
     ],
     faqCostTitle: 'Ի՞նչ կ’արժէ RehabVision-ը',
-    faqCost: (p) => `Հիւանդներուն համար անվճար է։ Ֆիզիոթերափիսթները ամսական կը վճարեն $${p.starter.price}՝ մինչեւ ${p.starter.maxPatients} գործօն հիւանդի համար, $${p.growth.price}՝ մինչեւ ${p.growth.maxPatients}, կամ $${p.practice.price}՝ մինչեւ ${p.practice.maxPatients}։ Հաշիւ բանալը եւ ցուցադրական տարբերակը փորձելը անվճար են, իսկ շրջանային զեղչերն ու նիւթական օժանդակութիւնը կրնան նուազեցնել գինը։`,
+    faqCost: (p) => `Հիւանդներուն համար անվճար է։ Ֆիզիոթերափիսթները ամսական կը վճարեն $${p.starter.price}՝ մինչեւ ${p.starter.maxPatients} գործօն հիւանդի համար, $${p.growth.price}՝ մինչեւ ${p.growth.maxPatients}, կամ $${p.practice.price}՝ մինչեւ ${p.practice.maxPatients}։ Հաշիւ բանալը եւ ցուցադրական տարբերակը փորձելը անվճար են, իսկ նիւթական օժանդակութիւնը կրնայ նուազեցնել գինը։`,
   },
   es: {
     metaDesc: 'Haz en casa los ejercicios que te asigna tu fisioterapeuta: la cámara del móvil cuenta las repeticiones buenas y comprueba tu rango de movimiento. Gratis para pacientes.',
@@ -72,7 +72,7 @@ export const SEO = {
       ['¿Sustituye a un fisioterapeuta?', 'No. RehabVision apoya los ejercicios que elige tu fisioterapeuta. No diagnostica ni prescribe, y sus medidas de ángulos son estimaciones.'],
     ],
     faqCostTitle: '¿Cuánto cuesta RehabVision?',
-    faqCost: (p) => `Es gratis para los pacientes. Los fisioterapeutas pagan ${p.starter.price} $ al mes por hasta ${p.starter.maxPatients} pacientes activos, ${p.growth.price} $ por hasta ${p.growth.maxPatients} o ${p.practice.price} $ por hasta ${p.practice.maxPatients}. Abrir una cuenta y explorar la demo es gratis. Los descuentos regionales y las ayudas económicas pueden reducir el precio.`,
+    faqCost: (p) => `Es gratis para los pacientes. Los fisioterapeutas pagan ${p.starter.price} $ al mes por hasta ${p.starter.maxPatients} pacientes activos, ${p.growth.price} $ por hasta ${p.growth.maxPatients} o ${p.practice.price} $ por hasta ${p.practice.maxPatients}. Abrir una cuenta y explorar la demo es gratis. Las ayudas económicas pueden reducir el precio.`,
   },
   de: {
     metaDesc: 'Mach die Übungen deiner Physiotherapie zu Hause: Die Handykamera zählt gute Wiederholungen und prüft deinen Bewegungsumfang. Für Patienten kostenlos.',
@@ -85,7 +85,7 @@ export const SEO = {
       ['Ersetzt es die Physiotherapie?', 'Nein. RehabVision unterstützt die Übungen, die deine Physiotherapie auswählt. Es stellt keine Diagnosen und verschreibt nichts, und die Winkelmessungen sind Schätzwerte.'],
     ],
     faqCostTitle: 'Was kostet RehabVision?',
-    faqCost: (p) => `Für Patienten ist es kostenlos. Physiotherapeuten zahlen ${p.starter.price} $ im Monat für bis zu ${p.starter.maxPatients} aktive Patienten, ${p.growth.price} $ für bis zu ${p.growth.maxPatients} oder ${p.practice.price} $ für bis zu ${p.practice.maxPatients}. Ein Konto und die Demo sind kostenlos. Regionale Rabatte und finanzielle Hilfe können den Preis senken.`,
+    faqCost: (p) => `Für Patienten ist es kostenlos. Physiotherapeuten zahlen ${p.starter.price} $ im Monat für bis zu ${p.starter.maxPatients} aktive Patienten, ${p.growth.price} $ für bis zu ${p.growth.maxPatients} oder ${p.practice.price} $ für bis zu ${p.practice.maxPatients}. Ein Konto und die Demo sind kostenlos. Finanzielle Hilfe kann den Preis senken.`,
   },
   it: {
     metaDesc: 'Fai a casa gli esercizi assegnati dal tuo fisioterapista: la fotocamera del telefono conta le ripetizioni corrette e controlla l’ampiezza del movimento. Gratis per i pazienti.',
@@ -98,7 +98,7 @@ export const SEO = {
       ['Sostituisce il fisioterapista?', 'No. RehabVision supporta gli esercizi scelti dal tuo fisioterapista. Non fa diagnosi né prescrizioni, e le misure degli angoli sono stime.'],
     ],
     faqCostTitle: 'Quanto costa RehabVision?',
-    faqCost: (p) => `È gratis per i pazienti. I fisioterapisti pagano ${p.starter.price} $ al mese fino a ${p.starter.maxPatients} pazienti attivi, ${p.growth.price} $ fino a ${p.growth.maxPatients} o ${p.practice.price} $ fino a ${p.practice.maxPatients}. Aprire un account ed esplorare la demo è gratuito. Sconti regionali e aiuti economici possono ridurre il prezzo.`,
+    faqCost: (p) => `È gratis per i pazienti. I fisioterapisti pagano ${p.starter.price} $ al mese fino a ${p.starter.maxPatients} pazienti attivi, ${p.growth.price} $ fino a ${p.growth.maxPatients} o ${p.practice.price} $ fino a ${p.practice.maxPatients}. Aprire un account ed esplorare la demo è gratuito. Gli aiuti economici possono ridurre il prezzo.`,
   },
   tr: {
     metaDesc: 'Fizyoterapistinizin verdiği egzersizleri evde yapın: telefon kameranız doğru tekrarları sayar ve hareket açıklığınızı kontrol eder. Hastalar için ücretsiz.',
@@ -111,6 +111,6 @@ export const SEO = {
       ['Fizyoterapistin yerini alır mı?', 'Hayır. RehabVision, fizyoterapistinizin seçtiği egzersizleri destekler. Teşhis koymaz, tedavi yazmaz ve açı ölçümleri tahminidir.'],
     ],
     faqCostTitle: 'RehabVision ne kadar?',
-    faqCost: (p) => `Hastalar için ücretsizdir. Fizyoterapistler ${p.starter.maxPatients} aktif hastaya kadar ayda ${p.starter.price} $, ${p.growth.maxPatients} hastaya kadar ${p.growth.price} $ veya ${p.practice.maxPatients} hastaya kadar ${p.practice.price} $ öder. Hesap açmak ve demoyu keşfetmek ücretsizdir; bölgesel indirimler ve maddi destek fiyatı düşürebilir.`,
+    faqCost: (p) => `Hastalar için ücretsizdir. Fizyoterapistler ${p.starter.maxPatients} aktif hastaya kadar ayda ${p.starter.price} $, ${p.growth.maxPatients} hastaya kadar ${p.growth.price} $ veya ${p.practice.maxPatients} hastaya kadar ${p.practice.price} $ öder. Hesap açmak ve demoyu keşfetmek ücretsizdir; maddi destek fiyatı düşürebilir.`,
   },
 }

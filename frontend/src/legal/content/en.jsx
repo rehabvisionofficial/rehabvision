@@ -33,7 +33,7 @@ export default {
           <li><b>Exercise results:</b> for each session, the exercise and side, the plan at that time, the furthest angle reached in each repetition and whether it reached the target, the number of repetitions, an optional pain score, and the date and time.</li>
           <li><b>Technical data:</b> your IP address is held briefly in the server&rsquo;s memory to limit how many requests one connection can make. It is not saved in our database. Our hosting providers may keep their own server logs.</li>
           <li><b>Billing (physiotherapists and institutions only):</b> the details needed to invoice you and record your payments. Payments are made directly to us, outside the app; we never see or store card numbers in the app.</li>
-          <li><b>Physiotherapist verification:</b> photos or scans you upload of your ID or passport (front and back), a live selfie holding your ID, your OPTL card (front and back) and current dues receipt, your degree or equivalence, and proof of your workplace; optionally insurance and training certificates. We also store your phone number, pricing region, clinic name, the languages you treat in, and the review decision.</li>
+          <li><b>Physiotherapist verification:</b> photos or scans you upload of your ID or passport (front and back), a live selfie holding your ID, your OPTL card (front and back) and current dues receipt, your degree or equivalence, and proof of your workplace; optionally insurance and training certificates. We also store your phone number, practice region (also used for financial aid requests), clinic name, the languages you treat in, and the review decision.</li>
           <li><b>Financial aid (physiotherapists who apply):</b> the aid tracks you choose and their documents: income declaration and proof, municipality or mokhtar letter, graduation dates, displacement, damage or injury evidence, pledge or sponsor letters, and the decision.</li>
           <li><b>Payments:</b> the plan you choose, the Whish Money transfer reference you enter, the amount, and until when you have paid.</li>
           <li><b>Pain and incidents:</b> after a session, patients can rate their pain from 0 to 10 and describe a problem. Your physiotherapist sees it with the session.</li>
@@ -211,12 +211,10 @@ export default {
         </table>
         <p>Prices are in US dollars. Each party pays its own bank or transfer fees. If a tax applies, it is shown on the invoice. An institution pays the same price for each of its physiotherapists unless we agree otherwise in writing.</p>
 
-        <h2>Regional discount</h2>
-        <p>Where you practice sets a discount from 0% (Beirut) to 50% (Akkar), based on typical clinic prices and need in the region: D = min(50%, 0.5 × (1 − P / 35) + 0.3 × N), rounded to the nearest 5%, where P is the region&rsquo;s typical session price in dollars and N a need score from 0 to 1. Your workplace proof confirms the region.</p>
-
         <h2>Financial aid</h2>
         <ul>
-          <li>Five tracks can add to the regional discount: early career (graduated in the last 24 months, given once), income hardship (based on your net practice income), war or displacement (your clinic, home or practice was affected), a community care pledge (free or reduced sessions for referred low-income patients) and sponsored seats (paid by an NGO, the Ministry of Public Health, the OPTL or a university).</li>
+          <li>Five tracks can lower the price: early career (graduated in the last 24 months, given once), income hardship (based on your net practice income), war or displacement (your clinic, home or practice was affected), a community care pledge (free or reduced sessions for referred low-income patients) and sponsored seats (paid by an NGO, the Ministry of Public Health, the OPTL or a university).</li>
+          <li>When you apply, you confirm where your clinic is. Your region&rsquo;s typical prices and needs count in our decision, even without another track, and your workplace proof confirms the region.</li>
           <li>Discounts are capped, and the price never goes below $6 a month, unless a sponsor pays for your seat.</li>
           <li>We decide within 5 working days, based on your documents. Larger discounts are checked by two reviewers. Aid lasts 6 months and is renewed with fresh proof.</li>
         </ul>
@@ -231,7 +229,7 @@ export default {
         <h2>Featured listing</h2>
         <ul>
           <li>A verified physiotherapist with a complete public profile can be featured at the top of the Physiotherapists page in their own practice region for {P.featureDays} days.</li>
-          <li>The price starts from the price of 1 day shown in the app before you pay, and is lower per day for longer periods (3, 7, 14 and 30 days); then your regional discount comes off (the same discount as the plans; financial aid does not apply).</li>
+          <li>The price starts from the price of 1 day shown in the app before you pay, and is lower per day for longer periods (3, 7, 14 and 30 days). Financial aid does not apply.</li>
           <li>You pay by Whish Money transfer. Featuring starts when we confirm the payment, or on the first date a place is free: only a few physiotherapists (currently {P.featureSlots}) are featured per region at the same time. The app shows that date before you pay.</li>
           <li><b>Refunds:</b> a featured listing is not refunded once it has started. Before it starts you can ask for a full refund. If we cannot find your payment, the listing does not start and we tell you. If we cancel a running listing without you breaking the <Link to="/terms">Terms</Link>, we refund the days not used.</li>
         </ul>
