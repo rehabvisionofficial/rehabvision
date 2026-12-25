@@ -23,7 +23,7 @@ export const ONBOARDING = {
     tourYourTurn: 'Your turn',
     tourPhysio: [
       ['Welcome to RehabVision', 'This guide shows you everything, tab by tab, in about 3 minutes. Skip any time and reopen it from this Guide button.'],
-      ['Your dashboard', 'Each tab is one part of your work: patients, your own exercises, public profile, verification, plan and billing, financial aid and feedback. We’ll visit them in order.'],
+      ['Your dashboard', 'Each tab is one part of your work: patients, your own exercises, public profile, verification, plan and billing, financial aid, help and feedback. We’ll visit them in order.'],
       ['Your public ID', 'It identifies you on RehabVision. Write it in the Whish transfer note when you pay. Patients don’t use it: they join with an invite.'],
       ['Invite your patients', 'Once you are verified, create an invite link or code here and send it to your patient, for example on WhatsApp. Patients never pay.'],
       ['At a glance', 'To review collects what your patients report: pain, a problem, a question, or a planned day without a record. Press a number to open the list behind it.'],
@@ -45,7 +45,8 @@ export const ONBOARDING = {
       ['Your documents', 'Take photos with your phone, use your webcam, or upload files. Each one is saved as you go. Then send them for review: we usually decide within 48 hours, and re-check once a year.'],
       ['Plan and billing', 'Plans differ by how many patients you can have. You pay by Whish with your public ID in the note, and get an invoice by email.'],
       ['Financial aid', 'If the fee is hard for you, apply for a discount here, for example early in your career or after displacement. We decide within 5 working days.'],
-      ['Feedback and help', 'Ask the assistant any question about the app, or message our team. Their replies appear here.'],
+      ['Help', 'Ask the assistant any question about the app, day or night. It guides you step by step.'],
+      ['Feedback', 'Report a problem, suggest an improvement or write to our team. Their replies appear here.'],
       ['You’re all set', 'Reopen this guide any time from here. Start with Verification: patients can find you once you are verified.'],
     ],
     tourPatient: [
@@ -84,7 +85,7 @@ export const ONBOARDING = {
     tourYourTurn: 'À vous',
     tourPhysio: [
       ['Bienvenue sur RehabVision', 'Ce guide vous montre tout, onglet par onglet, en 3 minutes environ. Passez-le quand vous voulez et rouvrez-le avec ce bouton Guide.'],
-      ['Votre tableau de bord', 'Chaque onglet est une partie de votre travail : patients, vos propres exercices, profil public, vérification, formule et paiement, aide financière et retours. Nous les visitons dans l’ordre.'],
+      ['Votre tableau de bord', 'Chaque onglet est une partie de votre travail : patients, vos propres exercices, profil public, vérification, formule et paiement, aide financière, aide et avis. Nous les visitons dans l’ordre.'],
       ['Votre identifiant public', 'Il vous identifie sur RehabVision. Indiquez-le dans la note du virement Whish quand vous payez. Les patients ne l’utilisent pas : ils rejoignent par invitation.'],
       ['Invitez vos patients', 'Une fois vérifié, créez ici un lien ou un code d’invitation et envoyez-le à votre patient, par exemple sur WhatsApp. Les patients ne paient jamais.'],
       ['En un coup d’œil', '« À revoir » rassemble ce que vos patients signalent : douleur, problème, question ou jour prévu sans trace. Appuyez sur un chiffre pour ouvrir la liste.'],
@@ -106,7 +107,8 @@ export const ONBOARDING = {
       ['Vos documents', 'Prenez des photos avec votre téléphone, utilisez votre webcam ou téléversez des fichiers. Chacun est enregistré au fur et à mesure. Envoyez-les ensuite pour vérification : nous décidons en général sous 48 heures, et revérifions chaque année.'],
       ['Formule et paiement', 'Les formules varient selon le nombre de patients. Vous payez par Whish avec votre identifiant public dans la note, et recevez une facture par e-mail.'],
       ['Aide financière', 'Si le tarif est difficile pour vous, demandez une réduction ici, par exemple en début de carrière ou après un déplacement. Nous décidons sous 5 jours ouvrés.'],
-      ['Retours et aide', 'Posez toute question sur l’application à l’assistant, ou écrivez à notre équipe. Ses réponses apparaissent ici.'],
+      ['Aide', 'Posez toute question sur l’application à l’assistant, de jour comme de nuit. Il vous guide pas à pas.'],
+      ['Avis', 'Signalez un problème, proposez une amélioration ou écrivez à notre équipe. Ses réponses apparaissent ici.'],
       ['Tout est prêt', 'Rouvrez ce guide à tout moment ici. Commencez par la Vérification : les patients vous trouvent une fois vérifié.'],
     ],
     tourPatient: [
@@ -145,7 +147,7 @@ export const ONBOARDING = {
     tourYourTurn: 'دورك',
     tourPhysio: [
       ['أهلاً بك في RehabVision', 'يعرض لك هذا الدليل كل شيء، تبويباً تلو الآخر، في نحو 3 دقائق. تخطَّه متى شئت وافتحه مجدداً من زر الدليل هذا.'],
-      ['لوحة التحكم', 'كل تبويب جزء من عملك: المرضى، تمارينك الخاصة، الملف العام، التحقق، الباقة والدفع، المساعدة المالية والملاحظات. سنزورها بالترتيب.'],
+      ['لوحة التحكم', 'كل تبويب جزء من عملك: المرضى، تمارينك الخاصة، الملف العام، التحقق، الباقة والدفع، المساعدة المالية، المساعدة والملاحظات. سنزورها بالترتيب.'],
       ['رمزك التعريفي العام', 'يعرّف بك على RehabVision. اكتبه في ملاحظة تحويل Whish عند الدفع. لا يستخدمه المرضى: ينضمون بدعوة.'],
       ['ادعُ مرضاك', 'بعد التحقق، أنشئ هنا رابط أو رمز دعوة وأرسله إلى مريضك، مثلاً عبر واتساب. المرضى لا يدفعون أبداً.'],
       ['نظرة سريعة', '«للمراجعة» تجمع ما يبلغ عنه مرضاك: ألم أو مشكلة أو سؤال أو يوم مقرّر بلا تسجيل. اضغط على رقم لفتح القائمة الخاصة به.'],
@@ -167,7 +169,8 @@ export const ONBOARDING = {
       ['مستنداتك', 'التقط صوراً بهاتفك، أو استخدم كاميرا الحاسوب، أو ارفع ملفات. يُحفظ كل ملف فوراً. ثم أرسلها للمراجعة: نقرّر عادةً خلال 48 ساعة، ونعيد التحقق سنوياً.'],
       ['الباقة والدفع', 'تختلف الباقات بعدد المرضى. تدفع عبر Whish مع رمزك التعريفي في الملاحظة، وتصلك فاتورة بالبريد الإلكتروني.'],
       ['المساعدة المالية', 'إذا كانت الرسوم صعبة عليك، اطلب خصماً من هنا، مثلاً في بداية مسيرتك أو بعد النزوح. نقرّر خلال 5 أيام عمل.'],
-      ['الملاحظات والمساعدة', 'اسأل المساعد أي سؤال عن التطبيق، أو راسل فريقنا. تظهر الردود هنا.'],
+      ['المساعدة', 'اسأل المساعد أي سؤال عن التطبيق في أي وقت. يرشدك خطوة بخطوة.'],
+      ['الملاحظات', 'أبلغ عن مشكلة، اقترح تحسيناً أو راسل فريقنا. تظهر الردود هنا.'],
       ['كل شيء جاهز', 'افتح هذا الدليل في أي وقت من هنا. ابدأ بالتحقق: يجدك المرضى بعد التحقق منك.'],
     ],
     tourPatient: [
@@ -206,7 +209,7 @@ export const ONBOARDING = {
     tourYourTurn: 'Ձեր հերթն է',
     tourPhysio: [
       ['Բարի եկաք RehabVision', 'Այս ուղեցոյցը ամէն ինչ ցոյց կու տայ, բաժին առ բաժին, մօտ 3 վայրկեանի մէջ։ Ուզած ատեննիդ անցէք եւ այս Ուղեցոյց կոճակով նորէն բացէք։'],
-      ['Ձեր վահանակը', 'Իւրաքանչիւր բաժին ձեր աշխատանքին մէկ մասն է՝ հիւանդներ, ձեր վարժութիւնները, հանրային էջ, վաւերացում, փաթեթ եւ վճարում, նիւթական օժանդակութիւն եւ կարծիքներ։ Կարգով պիտի այցելենք։'],
+      ['Ձեր վահանակը', 'Իւրաքանչիւր բաժին ձեր աշխատանքին մէկ մասն է՝ հիւանդներ, ձեր վարժութիւնները, հանրային էջ, վաւերացում, փաթեթ եւ վճարում, նիւթական օժանդակութիւն, օգնութիւն եւ կարծիք։ Կարգով պիտի այցելենք։'],
       ['Ձեր հանրային ինքնութիւնը', 'Ան ձեզ կ՚ինքնորոշէ RehabVision-ի վրայ։ Վճարելու ատեն գրեցէք զայն Whish փոխանցումի նշումին մէջ։ Հիւանդները չեն գործածեր զայն՝ հրաւէրով կը միանան։'],
       ['Հրաւիրեցէք ձեր հիւանդները', 'Վաւերացուելէ ետք հոս հրաւէրի յղում կամ ծածկագիր մը ստեղծեցէք ու ղրկեցէք ձեր հիւանդին, օրինակ WhatsApp-ով։ Հիւանդները երբեք չեն վճարեր։'],
       ['Մէկ ակնարկով', '«Քննելիք»-ը կը հաւաքէ ձեր հիւանդներուն տեղեկացուցածը՝ ցաւ, խնդիր, հարցում կամ նախատեսուած օր առանց արձանագրութեան։ Սեղմեցէք թիւի մը վրայ՝ ցանկը բանալու համար։'],
@@ -228,7 +231,8 @@ export const ONBOARDING = {
       ['Ձեր փաստաթուղթերը', 'Նկարեցէք ձեր հեռաձայնով, գործածեցէք համակարգիչի տեսախցիկը, կամ նիշքեր վերբեռնեցէք։ Ամէն մէկը անմիջապէս կը պահուի։ Ապա ղրկեցէք զանոնք ստուգման՝ սովորաբար 48 ժամէն կ՚որոշենք եւ տարին անգամ մը կը վերստուգենք։'],
       ['Փաթեթ եւ վճարում', 'Փաթեթները կը տարբերին հիւանդներուն թիւով։ Կը վճարէք Whish-ով՝ նշումին մէջ ձեր հանրային ինքնութեամբ, եւ ելեկտրոնային նամակով հաշիւ կը ստանաք։'],
       ['Նիւթական օժանդակութիւն', 'Եթէ վճարը ձեզի դժուար է, հոս զեղչ խնդրեցէք, օրինակ ասպարէզի սկիզբին կամ տեղահանութենէ ետք։ 5 աշխատանքային օրուան մէջ կ՚որոշենք։'],
-      ['Կարծիքներ եւ օգնութիւն', 'Օգնականին հարցուցէք յայտագիրին մասին որեւէ հարց, կամ գրեցէք մեր խումբին։ Պատասխանները հոս կ՚երեւին։'],
+      ['Օգնութիւն', 'Օգնականին հարցուցէք յայտագիրին մասին որեւէ հարց՝ ցերեկ թէ գիշեր։ Ան քայլ առ քայլ կ՚առաջնորդէ ձեզ։'],
+      ['Կարծիք', 'Զեկուցեցէք խնդիր մը, առաջարկեցէք բարելաւում մը կամ գրեցէք մեր խումբին։ Պատասխանները հոս կ՚երեւին։'],
       ['Ամէն ինչ պատրաստ է', 'Այս ուղեցոյցը ամէն ատեն հոսկէ նորէն բացէք։ Սկսեցէք Վաւերացումէն՝ հիւանդները ձեզ կը գտնեն, երբ վաւերացուիք։'],
     ],
     tourPatient: [
@@ -267,7 +271,7 @@ export const ONBOARDING = {
     tourYourTurn: 'Tu turno',
     tourPhysio: [
       ['Te damos la bienvenida a RehabVision', 'Esta guía te enseña todo, pestaña por pestaña, en unos 3 minutos. Sáltala cuando quieras y vuelve a abrirla con este botón Guía.'],
-      ['Tu panel', 'Cada pestaña es una parte de tu trabajo: pacientes, tus propios ejercicios, perfil público, verificación, plan y facturación, ayuda económica y comentarios. Las visitaremos en orden.'],
+      ['Tu panel', 'Cada pestaña es una parte de tu trabajo: pacientes, tus propios ejercicios, perfil público, verificación, plan y facturación, ayuda económica, ayuda y comentarios. Las visitaremos en orden.'],
       ['Tu ID público', 'Te identifica en RehabVision. Escríbelo en la nota de la transferencia Whish cuando pagues. Los pacientes no lo usan: se unen con una invitación.'],
       ['Invita a tus pacientes', 'Cuando estés verificado, crea aquí un enlace o código de invitación y envíaselo a tu paciente, por ejemplo por WhatsApp. Los pacientes nunca pagan.'],
       ['De un vistazo', '«Por revisar» reúne lo que comunican tus pacientes: dolor, un problema, una pregunta o un día previsto sin registro. Pulsa un número para abrir su lista.'],
@@ -289,7 +293,8 @@ export const ONBOARDING = {
       ['Tus documentos', 'Haz fotos con el móvil, usa la webcam o sube archivos. Cada uno se guarda al momento. Después envíalos a revisión: solemos decidir en 48 horas y revisamos una vez al año.'],
       ['Plan y facturación', 'Los planes cambian según cuántos pacientes puedes tener. Pagas por Whish con tu ID público en la nota y recibes una factura por correo.'],
       ['Ayuda económica', 'Si la cuota te resulta difícil, solicita aquí un descuento, por ejemplo al inicio de tu carrera o tras un desplazamiento. Decidimos en 5 días laborables.'],
-      ['Comentarios y ayuda', 'Pregunta al asistente cualquier duda sobre la aplicación o escribe a nuestro equipo. Sus respuestas aparecen aquí.'],
+      ['Ayuda', 'Pregunta al asistente cualquier duda sobre la aplicación, de día o de noche. Te guía paso a paso.'],
+      ['Comentarios', 'Informa de un problema, sugiere una mejora o escribe a nuestro equipo. Sus respuestas aparecen aquí.'],
       ['Todo listo', 'Vuelve a abrir esta guía cuando quieras desde aquí. Empieza por la Verificación: los pacientes te encuentran cuando estás verificado.'],
     ],
     tourPatient: [
@@ -328,7 +333,7 @@ export const ONBOARDING = {
     tourYourTurn: 'Du bist dran',
     tourPhysio: [
       ['Willkommen bei RehabVision', 'Diese Anleitung zeigt dir alles, Tab für Tab, in etwa 3 Minuten. Überspring sie jederzeit und öffne sie über diesen Anleitung-Button wieder.'],
-      ['Dein Dashboard', 'Jeder Tab ist ein Teil deiner Arbeit: Patienten, eigene Übungen, öffentliches Profil, Verifizierung, Tarif und Abrechnung, finanzielle Hilfe und Feedback. Wir gehen sie der Reihe nach durch.'],
+      ['Dein Dashboard', 'Jeder Tab ist ein Teil deiner Arbeit: Patienten, eigene Übungen, öffentliches Profil, Verifizierung, Tarif und Abrechnung, finanzielle Hilfe, Hilfe und Feedback. Wir gehen sie der Reihe nach durch.'],
       ['Deine öffentliche ID', 'Sie identifiziert dich bei RehabVision. Schreib sie beim Bezahlen in den Verwendungszweck der Whish-Überweisung. Patient/innen brauchen sie nicht: Sie treten per Einladung bei.'],
       ['Lade deine Patienten ein', 'Sobald du verifiziert bist, erstelle hier einen Einladungslink oder -code und schick ihn deinem Patienten, zum Beispiel per WhatsApp. Patient/innen zahlen nie.'],
       ['Auf einen Blick', '„Zu prüfen“ sammelt, was deine Patienten melden: Schmerzen, ein Problem, eine Frage oder ein geplanter Tag ohne Aufzeichnung. Drück auf eine Zahl, um die Liste dahinter zu öffnen.'],
@@ -350,7 +355,8 @@ export const ONBOARDING = {
       ['Deine Dokumente', 'Fotografiere mit dem Handy, nutze deine Webcam oder lade Dateien hoch. Jede wird sofort gespeichert. Dann schick sie zur Prüfung: Wir entscheiden meist innerhalb von 48 Stunden und prüfen einmal im Jahr neu.'],
       ['Tarif und Abrechnung', 'Die Tarife unterscheiden sich nach der Zahl deiner Patient/innen. Du zahlst per Whish mit deiner öffentlichen ID im Verwendungszweck und bekommst eine Rechnung per E-Mail.'],
       ['Finanzielle Hilfe', 'Wenn dir der Beitrag schwerfällt, beantrage hier einen Rabatt, etwa am Anfang deiner Laufbahn oder nach einer Vertreibung. Wir entscheiden innerhalb von 5 Werktagen.'],
-      ['Feedback und Hilfe', 'Stell dem Assistenten jede Frage zur App oder schreib unserem Team. Die Antworten erscheinen hier.'],
+      ['Hilfe', 'Stell dem Assistenten jede Frage zur App, Tag und Nacht. Er führt dich Schritt für Schritt.'],
+      ['Feedback', 'Melde ein Problem, schlage eine Verbesserung vor oder schreib unserem Team. Die Antworten erscheinen hier.'],
       ['Alles bereit', 'Öffne diese Anleitung jederzeit hier wieder. Fang mit der Verifizierung an: Patient/innen finden dich, sobald du verifiziert bist.'],
     ],
     tourPatient: [
@@ -389,7 +395,7 @@ export const ONBOARDING = {
     tourYourTurn: 'Tocca a te',
     tourPhysio: [
       ['Benvenuto su RehabVision', 'Questa guida ti mostra tutto, scheda per scheda, in circa 3 minuti. Saltala quando vuoi e riaprila con questo pulsante Guida.'],
-      ['La tua dashboard', 'Ogni scheda è una parte del tuo lavoro: pazienti, i tuoi esercizi, profilo pubblico, verifica, piano e fatturazione, aiuto economico e feedback. Le visitiamo in ordine.'],
+      ['La tua dashboard', 'Ogni scheda è una parte del tuo lavoro: pazienti, i tuoi esercizi, profilo pubblico, verifica, piano e fatturazione, aiuto economico, aiuto e feedback. Le visitiamo in ordine.'],
       ['Il tuo ID pubblico', 'Ti identifica su RehabVision. Scrivilo nella causale del bonifico Whish quando paghi. I pazienti non lo usano: si uniscono con un invito.'],
       ['Invita i tuoi pazienti', 'Una volta verificato, crea qui un link o codice di invito e invialo al paziente, ad esempio su WhatsApp. I pazienti non pagano mai.'],
       ['In sintesi', '«Da rivedere» raccoglie ciò che segnalano i tuoi pazienti: dolore, un problema, una domanda o un giorno previsto senza registrazioni. Premi un numero per aprire il suo elenco.'],
@@ -411,7 +417,8 @@ export const ONBOARDING = {
       ['I tuoi documenti', 'Scatta foto con il telefono, usa la webcam o carica file. Ognuno viene salvato subito. Poi inviali per la revisione: di solito decidiamo entro 48 ore e ricontrolliamo una volta l’anno.'],
       ['Piano e fatturazione', 'I piani cambiano in base a quanti pazienti puoi avere. Paghi con Whish indicando il tuo ID pubblico nella causale e ricevi la fattura via email.'],
       ['Aiuto economico', 'Se la quota è difficile per te, chiedi qui uno sconto, ad esempio a inizio carriera o dopo uno sfollamento. Decidiamo entro 5 giorni lavorativi.'],
-      ['Feedback e aiuto', 'Chiedi all’assistente qualsiasi cosa sull’app, o scrivi al nostro team. Le risposte compaiono qui.'],
+      ['Aiuto', 'Chiedi all’assistente qualsiasi cosa sull’app, di giorno e di notte. Ti guida passo dopo passo.'],
+      ['Feedback', 'Segnala un problema, suggerisci un miglioramento o scrivi al nostro team. Le risposte compaiono qui.'],
       ['Tutto pronto', 'Riapri questa guida quando vuoi da qui. Inizia dalla Verifica: i pazienti ti trovano una volta verificato.'],
     ],
     tourPatient: [
@@ -450,7 +457,7 @@ export const ONBOARDING = {
     tourYourTurn: 'Sıra sizde',
     tourPhysio: [
       ['RehabVision’a hoş geldiniz', 'Bu rehber size her şeyi, sekme sekme, yaklaşık 3 dakikada gösterir. İstediğiniz zaman geçin ve bu Rehber düğmesiyle yeniden açın.'],
-      ['Paneliniz', 'Her sekme işinizin bir parçasıdır: hastalar, kendi egzersizleriniz, herkese açık profil, doğrulama, plan ve faturalama, maddi destek ve geri bildirim. Sırayla gezeceğiz.'],
+      ['Paneliniz', 'Her sekme işinizin bir parçasıdır: hastalar, kendi egzersizleriniz, herkese açık profil, doğrulama, plan ve faturalama, maddi destek, yardım ve geri bildirim. Sırayla gezeceğiz.'],
       ['Herkese açık kimliğiniz', 'Sizi RehabVision’da tanımlar. Ödeme yaparken Whish havale notuna yazın. Hastalar bunu kullanmaz: davetle katılırlar.'],
       ['Hastalarınızı davet edin', 'Doğrulandıktan sonra burada bir davet bağlantısı veya kodu oluşturup hastanıza gönderin, örneğin WhatsApp’tan. Hastalar asla ödeme yapmaz.'],
       ['Bir bakışta', '“İncelenecek”, hastalarınızın bildirdiklerini toplar: ağrı, sorun, soru veya kaydı olmayan planlı bir gün. Listeyi açmak için bir sayıya basın.'],
@@ -472,7 +479,8 @@ export const ONBOARDING = {
       ['Belgeleriniz', 'Telefonunuzla fotoğraf çekin, web kameranızı kullanın veya dosya yükleyin. Her biri hemen kaydedilir. Sonra incelemeye gönderin: genellikle 48 saat içinde karar verir, yılda bir yeniden kontrol ederiz.'],
       ['Plan ve faturalama', 'Planlar kaç hastanız olabileceğine göre değişir. Notta herkese açık kimliğinizle Whish üzerinden ödersiniz ve faturanız e-postayla gelir.'],
       ['Maddi destek', 'Ücret sizin için zorsa buradan indirim isteyin, örneğin kariyerinizin başında veya yerinden edildikten sonra. 5 iş günü içinde karar veririz.'],
-      ['Geri bildirim ve yardım', 'Uygulamayla ilgili her soruyu asistana sorun veya ekibimize yazın. Yanıtlar burada görünür.'],
+      ['Yardım', 'Uygulamayla ilgili her soruyu gece gündüz asistana sorun. Sizi adım adım yönlendirir.'],
+      ['Geri bildirim', 'Sorun bildirin, iyileştirme önerin veya ekibimize yazın. Yanıtlar burada görünür.'],
       ['Hazırsınız', 'Bu rehberi istediğiniz zaman buradan yeniden açın. Doğrulamayla başlayın: doğrulandığınızda hastalar sizi bulur.'],
     ],
     tourPatient: [

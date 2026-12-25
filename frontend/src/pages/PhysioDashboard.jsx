@@ -2,15 +2,16 @@
 // PhysioDashboard.jsx — the physio's pages. The page is in the address (?tab=…,
 // and ?patient=… for one patient), so links and Back work.
 //   daily work: patients, review, custom (My exercises), templates
-//   account:    profile, verification, billing, aid, reminders, feedback
+//   account:    profile, verification, billing, aid, reminders, help, feedback
 // Large screens: a side bar with everything. Phones: a bar at the bottom with the
 // daily work, and "More" for the rest. (The review team has its own page: /admin.)
 // =============================================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { BadgeCheck, BellRing, CreditCard, Dumbbell, Ellipsis, FlaskConical, HandHeart, IdCard, Inbox, LayoutList, MessagesSquare, ShieldAlert, UsersRound } from 'lucide-react'
+import { BadgeCheck, BellRing, CircleHelp, CreditCard, Dumbbell, Ellipsis, FlaskConical, HandHeart, IdCard, Inbox, LayoutList, MessagesSquare, ShieldAlert, UsersRound } from 'lucide-react'
 import FeedbackPanel from '../components/FeedbackPanel'
+import HelpPanel from '../components/HelpPanel'
 import Reminders from '../care/Reminders'
 import PatientList from './physio/PatientList'
 import ReviewInbox from './physio/ReviewInbox'
@@ -36,6 +37,7 @@ export default function PhysioDashboard() {
   const [account, setAccount] = useState(null)
   const [error, setError] = useState('')
   const [reviews, setReviews] = useState(0) // open items, for the badge
+  const [question, setQuestion] = useState(null) // from the assistant (Help), for the Feedback form
   const more = useRef(null)
 
   const reload = useCallback(async () => {
@@ -66,6 +68,7 @@ export default function PhysioDashboard() {
     ['billing', t.tabBilling, CreditCard],
     ['aid', t.tabAid, HandHeart],
     ['reminders', c.reminders, BellRing],
+    ['help', t.helpTitle, CircleHelp],
     ['feedback', t.fbTitle, MessagesSquare],
   ].filter(open)
   const all = [...work, ...own]
@@ -73,6 +76,7 @@ export default function PhysioDashboard() {
   const patient = tab === 'patients' ? params.get('patient') : null
   const go = (key, extra = {}) => {
     more.current?.removeAttribute('open')
+    setQuestion(null)
     setParams({ ...(key === (allowed?.[0] ?? 'patients') ? {} : { tab: key }), ...extra })
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -157,7 +161,8 @@ export default function PhysioDashboard() {
         {tab === 'templates' && <Templates />}
         {tab === 'profile' && <PublicProfilePanel reload={reload} />}
         {tab === 'reminders' && <Reminders />}
-        {tab === 'feedback' && <FeedbackPanel />}
+        {tab === 'help' && <HelpPanel onTeam={(q) => { go('feedback'); setQuestion(q) }} />}
+        {tab === 'feedback' && <FeedbackPanel question={question} />}
         {['verification', 'billing', 'aid'].includes(tab) && (account
           ? tab === 'verification' ? <VerificationPanel account={account} reload={reload} />
             : tab === 'billing' ? <BillingPanel account={account} reload={reload} />

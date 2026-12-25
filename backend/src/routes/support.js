@@ -1,5 +1,5 @@
 // =============================================================================
-// support.js — the AI support assistant in the Feedback area (patients and
+// support.js — the AI support assistant in the Help tab (patients and
 // physios). The model knows the website from data/supportKnowledge.js.
 //   GET  /api/support/status  -> { enabled } (off when OPENROUTER_KEY isn't set)
 //   POST /api/support/chat    { messages: [{ role: 'user'|'assistant', content }], lang }

@@ -1,5 +1,5 @@
 // =============================================================================
-// SupportChat.jsx — the AI support assistant in the Feedback area, for
+// SupportChat.jsx — the AI support assistant in the Help tab, for
 // patients and physios: a 24/7 chat that answers questions about the app and
 // guides step by step. Its answers can carry buttons that open the right tab
 // or page, and a "Message the team" button when it can't help (onHandoff

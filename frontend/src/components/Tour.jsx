@@ -64,6 +64,7 @@ const PHYSIO = [
   { t: ['[data-tour="docs"]'], tab: 'verification' },
   { t: tabOf('billing'), tab: 'billing' },
   { t: tabOf('aid'), tab: 'aid' },
+  { t: tabOf('help'), tab: 'help' },
   { t: tabOf('feedback'), tab: 'feedback' },
   { t: ['[data-tour="guide"]'], section: 'none' },
 ]
@@ -230,7 +231,7 @@ export default function Tour({ open, onClose }) {
   const sectionName = (c) => {
     if (!isPhysio || c.section === 'none') return null
     if (c.section === 'overview') return t.tourOpen
-    return { patients: t.tabPatients, custom: t.tabCustom, profile: t.tabProfile, verification: t.tabVerification, billing: t.tabBilling, aid: t.tabAid, feedback: t.fbTitle }[c.tab]
+    return { patients: t.tabPatients, custom: t.tabCustom, profile: t.tabProfile, verification: t.tabVerification, billing: t.tabBilling, aid: t.tabAid, help: t.helpTitle, feedback: t.fbTitle }[c.tab]
   }
 
   const card = (children) => (

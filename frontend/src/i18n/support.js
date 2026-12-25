@@ -1,5 +1,5 @@
 // =============================================================================
-// support.js — text of the AI support assistant in the Feedback area
+// support.js — text of the AI support assistant in the Help tab
 // (components/SupportChat.jsx), in all 8 app languages. Merged into the app
 // strings by ui.js; `err` holds the server's messages (matched in errors.js).
 // Every language must have every key (directory.test.js checks).
@@ -7,8 +7,8 @@
 
 export const SUPPORT = {
   en: {
-    aiTab: 'Ask the assistant',
-    teamTab: 'Message the team',
+    helpTitle: 'Help',
+    helpIntro: 'Ask our AI assistant how to use RehabVision, day or night. If it can’t help, pass your question to our team.',
     aiTitle: 'RehabVision assistant',
     aiStatus: 'Online 24/7',
     aiHello: (name) => `Hi${name ? ` ${name}` : ''}! I’m the RehabVision assistant. Ask me anything about using the app and I’ll guide you step by step.`,
@@ -26,7 +26,7 @@ export const SUPPORT = {
     aiNewChat: 'New conversation',
     aiRetry: 'Try again',
     aiHandoffTitle: 'Need a person?',
-    aiHandoffText: 'Pass your question to the RehabVision team. They reply here, in the Feedback area.',
+    aiHandoffText: 'Pass your question to the RehabVision team. They reply under Feedback.',
     aiHandoffBtn: 'Message the team',
     aiHuman: 'Prefer a person? Message the team',
     aiPrefill: 'I asked the assistant:',
@@ -40,8 +40,8 @@ export const SUPPORT = {
   },
 
   fr: {
-    aiTab: 'Demander à l’assistant',
-    teamTab: 'Écrire à l’équipe',
+    helpTitle: 'Aide',
+    helpIntro: 'Demandez à notre assistant IA comment utiliser RehabVision, de jour comme de nuit. S’il ne peut pas vous aider, transmettez votre question à notre équipe.',
     aiTitle: 'Assistant RehabVision',
     aiStatus: 'En ligne 24 h/24, 7 j/7',
     aiHello: (name) => `Bonjour${name ? ` ${name}` : ''} ! Je suis l’assistant RehabVision. Posez-moi toutes vos questions sur l’application, je vous guide pas à pas.`,
@@ -59,7 +59,7 @@ export const SUPPORT = {
     aiNewChat: 'Nouvelle conversation',
     aiRetry: 'Réessayer',
     aiHandoffTitle: 'Besoin d’une personne ?',
-    aiHandoffText: 'Transmettez votre question à l’équipe RehabVision. Elle vous répond ici, dans l’espace « Avis ».',
+    aiHandoffText: 'Transmettez votre question à l’équipe RehabVision. Elle vous répond dans « Avis ».',
     aiHandoffBtn: 'Écrire à l’équipe',
     aiHuman: 'Vous préférez une personne ? Écrivez à l’équipe',
     aiPrefill: 'J’ai demandé à l’assistant :',
@@ -73,8 +73,8 @@ export const SUPPORT = {
   },
 
   ar: {
-    aiTab: 'اسأل المساعد',
-    teamTab: 'راسل الفريق',
+    helpTitle: 'المساعدة',
+    helpIntro: 'اسأل مساعدنا الذكي عن كيفية استخدام RehabVision في أي وقت. وإذا لم يستطع مساعدتك، أرسل سؤالك إلى فريقنا.',
     aiTitle: 'مساعد RehabVision',
     aiStatus: 'متاح على مدار الساعة',
     aiHello: (name) => `مرحباً${name ? ` ${name}` : ''}! أنا مساعد RehabVision. اسألني أي شيء عن استخدام التطبيق وسأرشدك خطوة بخطوة.`,
@@ -92,7 +92,7 @@ export const SUPPORT = {
     aiNewChat: 'محادثة جديدة',
     aiRetry: 'حاول مجدداً',
     aiHandoffTitle: 'تحتاج إلى شخص؟',
-    aiHandoffText: 'أرسل سؤالك إلى فريق RehabVision. يردّ عليك هنا، في قسم الملاحظات.',
+    aiHandoffText: 'أرسل سؤالك إلى فريق RehabVision. يردّ عليك في قسم الملاحظات.',
     aiHandoffBtn: 'راسل الفريق',
     aiHuman: 'تفضّل التحدث إلى شخص؟ راسل الفريق',
     aiPrefill: 'سألتُ المساعد:',
@@ -106,8 +106,8 @@ export const SUPPORT = {
   },
 
   hyw: {
-    aiTab: 'Հարցուցէք օգնականին',
-    teamTab: 'Գրեցէք խմբակին',
+    helpTitle: 'Օգնութիւն',
+    helpIntro: 'Հարցուցէք մեր արհեստական բանականութեան օգնականին, թէ ինչպէս գործածել RehabVision-ը՝ ցերեկ թէ գիշեր։ Եթէ չկրնայ օգնել, ձեր հարցումը փոխանցեցէք մեր խումբին։',
     aiTitle: 'RehabVision-ի օգնական',
     aiStatus: 'Առցանց՝ 24/7',
     aiHello: (name) => `Բարեւ${name ? ` ${name}` : ''}։ Ես RehabVision-ի օգնականն եմ։ Հարցուցէք ինծի ինչ որ կ’ուզէք ծրագիրը գործածելու մասին, եւ քայլ առ քայլ պիտի առաջնորդեմ ձեզ։`,
@@ -125,7 +125,7 @@ export const SUPPORT = {
     aiNewChat: 'Նոր զրոյց',
     aiRetry: 'Կրկին փորձել',
     aiHandoffTitle: 'Մարդու մը պէ՞տք ունիք',
-    aiHandoffText: 'Ձեր հարցումը փոխանցեցէք RehabVision-ի խմբակին։ Անոնք կը պատասխանեն հոս՝ «Կարծիք» բաժնին մէջ։',
+    aiHandoffText: 'Ձեր հարցումը փոխանցեցէք RehabVision-ի խմբակին։ Անոնք կը պատասխանեն «Կարծիք» բաժնին մէջ։',
     aiHandoffBtn: 'Գրեցէք խմբակին',
     aiHuman: 'Մարդու մը հետ խօսիլ կը նախընտրէ՞ք։ Գրեցէք խմբակին',
     aiPrefill: 'Օգնականին հարցուցի՝',
@@ -139,8 +139,8 @@ export const SUPPORT = {
   },
 
   es: {
-    aiTab: 'Preguntar al asistente',
-    teamTab: 'Escribir al equipo',
+    helpTitle: 'Ayuda',
+    helpIntro: 'Pregunta a nuestro asistente de IA cómo usar RehabVision, de día o de noche. Si no puede ayudarte, envía tu pregunta a nuestro equipo.',
     aiTitle: 'Asistente de RehabVision',
     aiStatus: 'En línea 24/7',
     aiHello: (name) => `¡Hola${name ? `, ${name}` : ''}! Soy el asistente de RehabVision. Pregúntame lo que quieras sobre cómo usar la aplicación y te guiaré paso a paso.`,
@@ -158,7 +158,7 @@ export const SUPPORT = {
     aiNewChat: 'Nueva conversación',
     aiRetry: 'Reintentar',
     aiHandoffTitle: '¿Necesitas a una persona?',
-    aiHandoffText: 'Envía tu pregunta al equipo de RehabVision. Te responderá aquí, en el área de Comentarios.',
+    aiHandoffText: 'Envía tu pregunta al equipo de RehabVision. Te responderá en Comentarios.',
     aiHandoffBtn: 'Escribir al equipo',
     aiHuman: '¿Prefieres a una persona? Escribe al equipo',
     aiPrefill: 'Pregunté al asistente:',
@@ -172,8 +172,8 @@ export const SUPPORT = {
   },
 
   de: {
-    aiTab: 'Assistent fragen',
-    teamTab: 'Dem Team schreiben',
+    helpTitle: 'Hilfe',
+    helpIntro: 'Frag unseren KI-Assistenten Tag und Nacht, wie du RehabVision nutzt. Wenn er nicht weiterhelfen kann, gib deine Frage an unser Team weiter.',
     aiTitle: 'RehabVision-Assistent',
     aiStatus: 'Rund um die Uhr online',
     aiHello: (name) => `Hallo${name ? ` ${name}` : ''}! Ich bin der RehabVision-Assistent. Frag mich alles zur Nutzung der App, ich führe dich Schritt für Schritt.`,
@@ -191,7 +191,7 @@ export const SUPPORT = {
     aiNewChat: 'Neue Unterhaltung',
     aiRetry: 'Erneut versuchen',
     aiHandoffTitle: 'Lieber mit einem Menschen?',
-    aiHandoffText: 'Gib deine Frage an das RehabVision-Team weiter. Es antwortet dir hier im Bereich Feedback.',
+    aiHandoffText: 'Gib deine Frage an das RehabVision-Team weiter. Es antwortet dir unter Feedback.',
     aiHandoffBtn: 'Dem Team schreiben',
     aiHuman: 'Lieber ein Mensch? Schreib dem Team',
     aiPrefill: 'Ich habe den Assistenten gefragt:',
@@ -205,8 +205,8 @@ export const SUPPORT = {
   },
 
   it: {
-    aiTab: 'Chiedi all’assistente',
-    teamTab: 'Scrivi al team',
+    helpTitle: 'Aiuto',
+    helpIntro: 'Chiedi al nostro assistente IA come usare RehabVision, di giorno e di notte. Se non può aiutarti, inoltra la tua domanda al nostro team.',
     aiTitle: 'Assistente RehabVision',
     aiStatus: 'Online 24 ore su 24',
     aiHello: (name) => `Ciao${name ? ` ${name}` : ''}! Sono l’assistente di RehabVision. Chiedimi qualsiasi cosa sull’uso dell’app e ti guiderò passo dopo passo.`,
@@ -224,7 +224,7 @@ export const SUPPORT = {
     aiNewChat: 'Nuova conversazione',
     aiRetry: 'Riprova',
     aiHandoffTitle: 'Serve una persona?',
-    aiHandoffText: 'Inoltra la tua domanda al team di RehabVision. Ti risponderà qui, nell’area Feedback.',
+    aiHandoffText: 'Inoltra la tua domanda al team di RehabVision. Ti risponderà in Feedback.',
     aiHandoffBtn: 'Scrivi al team',
     aiHuman: 'Preferisci una persona? Scrivi al team',
     aiPrefill: 'Ho chiesto all’assistente:',
@@ -238,8 +238,8 @@ export const SUPPORT = {
   },
 
   tr: {
-    aiTab: 'Asistana sor',
-    teamTab: 'Ekibe yaz',
+    helpTitle: 'Yardım',
+    helpIntro: 'RehabVision’ı nasıl kullanacağınızı yapay zekâ asistanımıza gece gündüz sorun. Yardımcı olamazsa sorunuzu ekibimize iletin.',
     aiTitle: 'RehabVision asistanı',
     aiStatus: '7/24 çevrimiçi',
     aiHello: (name) => `Merhaba${name ? ` ${name}` : ''}! Ben RehabVision asistanıyım. Uygulamayı kullanmakla ilgili her şeyi bana sorabilirsiniz; size adım adım yol göstereceğim.`,
@@ -257,7 +257,7 @@ export const SUPPORT = {
     aiNewChat: 'Yeni konuşma',
     aiRetry: 'Tekrar dene',
     aiHandoffTitle: 'Bir kişiyle mi görüşmek istiyorsunuz?',
-    aiHandoffText: 'Sorunuzu RehabVision ekibine iletin. Ekip size burada, Geri bildirim alanında yanıt verir.',
+    aiHandoffText: 'Sorunuzu RehabVision ekibine iletin. Ekip size Geri bildirim bölümünde yanıt verir.',
     aiHandoffBtn: 'Ekibe yaz',
     aiHuman: 'Bir kişiyi mi tercih edersiniz? Ekibe yazın',
     aiPrefill: 'Asistana şunu sordum:',

@@ -1,12 +1,9 @@
 // =============================================================================
-// FeedbackPanel.jsx — "Feedback" for patients and physios. Two parts:
-//  - Ask the assistant: the 24/7 AI support chat (SupportChat.jsx), shown first
-//    when the server has it switched on;
-//  - Message the team: report an issue, give feedback, suggest an improvement
-//    or ask for help. Messages go to the admin page's Feedback tab and are
-//    emailed to the team; the team's replies show here. The assistant's
-//    "Message the team" button opens this form with the question filled in.
-// Server: backend/src/routes/feedback.js and routes/support.js.
+// FeedbackPanel.jsx — "Feedback" for patients and physios: report an issue, give
+// feedback, suggest an improvement or ask for help. Messages go to the admin
+// page's Feedback tab and are emailed to the team; the team's replies show here.
+// question: passed on from the assistant (HelpPanel.jsx), already filled in.
+// Server: backend/src/routes/feedback.js.
 // =============================================================================
 
 import { useEffect, useRef, useState } from 'react'
@@ -14,46 +11,30 @@ import { toast } from 'react-hot-toast'
 import { Bot, Bug, CircleCheck, HelpCircle, Lightbulb, LoaderCircle, MessageSquareHeart, MessagesSquare, Send } from 'lucide-react'
 import { api } from '../api'
 import { useLang } from '../i18n/AppLanguage'
-import SupportChat from './SupportChat'
 
 export const KINDS = [['issue', Bug], ['feedback', MessageSquareHeart], ['idea', Lightbulb], ['help', HelpCircle]]
 
-export default function FeedbackPanel() {
+export default function FeedbackPanel({ question }) {
   const { t, tr, locale } = useLang()
-  const [kind, setKind] = useState('feedback')
-  const [message, setMessage] = useState('')
+  const [kind, setKind] = useState(question == null ? 'feedback' : 'help')
+  const [message, setMessage] = useState(question?.slice(0, 2000) ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(null)
   const [formKey, setFormKey] = useState(0) // new form after sending: no red 'empty' state
   const [justSent, setJustSent] = useState(false)
   const date = (d) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(d))
-  const [assistant, setAssistant] = useState(false) // is the AI assistant switched on (server)?
-  const [mode, setMode] = useState('ai')            // 'ai' (chat) or 'team' (the form)
-  const [fromAssistant, setFromAssistant] = useState(false)
+  const [fromAssistant, setFromAssistant] = useState(!!question)
   const messageRef = useRef(null)
 
+  // Opened from the assistant: go straight to the message
   useEffect(() => {
-    let on = true
-    api('/support/status').then((d) => { if (on) setAssistant(!!d.enabled) }).catch(() => {})
-    return () => { on = false }
-  }, [])
-
-  // From the chat: open the form as a help request, with the questions filled in
-  const toTeam = (prefill) => {
-    setMode('team')
-    setKind('help')
-    setFromAssistant(true)
-    if (prefill) setMessage(prefill.slice(0, 2000))
-    setTimeout(() => {
-      const el = messageRef.current
-      if (!el) return
-      el.focus()
-      el.setSelectionRange(el.value.length, el.value.length)
-      el.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-    }, 0)
-  }
-  const showForm = !assistant || mode === 'team'
+    const el = messageRef.current
+    if (question == null || !el) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+    el.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [question])
 
   const load = () => api('/feedback/mine').then((d) => setSent(d.feedback)).catch(() => setSent([]))
   useEffect(() => { load() }, [])
@@ -84,18 +65,6 @@ export default function FeedbackPanel() {
         <h2 className="text-xl font-semibold">{t.fbTitle}</h2>
         <p className="text-sm text-muted">{t.fbIntro}</p>
       </div>
-      {assistant && (
-        <fieldset>
-          <legend className="sr-only">{t.fbTitle}</legend>
-          <div className="segmented max-w-md">
-            <span className="segmented-indicator" aria-hidden />
-            <label><input className="sr-only" type="radio" name="fb-mode" checked={mode === 'ai'} onChange={() => setMode('ai')} /><Bot aria-hidden className="me-1.5 h-4 w-4 shrink-0" />{t.aiTab}</label>
-            <label><input className="sr-only" type="radio" name="fb-mode" checked={mode === 'team'} onChange={() => setMode('team')} /><MessagesSquare aria-hidden className="me-1.5 h-4 w-4 shrink-0" />{t.teamTab}</label>
-          </div>
-        </fieldset>
-      )}
-      {assistant && mode === 'ai' && <SupportChat onHandoff={toTeam} />}
-      {showForm && <>
       <p className="flex items-center gap-2 rounded-2xl bg-accent-tint px-3 py-2 text-sm font-medium text-accent-hover"><MessagesSquare aria-hidden className="h-4 w-4 shrink-0" /> {t.fbWhereReplies}</p>
       {fromAssistant && message && <p role="status" className="notice bg-amber-tint text-sm text-amber-ink"><Bot aria-hidden /> {t.aiFromChat}</p>}
       {justSent && <p role="status" className="fb-sent flex items-center gap-2 rounded-2xl bg-accent px-4 py-3 font-semibold text-white"><CircleCheck aria-hidden /> {t.fbSent}</p>}
@@ -119,7 +88,6 @@ export default function FeedbackPanel() {
           {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Send aria-hidden className="rtl:-scale-x-100" />} {t.fbSend}
         </button>
       </form>
-      </>}
 
       {sent?.length > 0 && (
         <details className="text-sm" open={sent.some((f) => f.reply) || undefined}>

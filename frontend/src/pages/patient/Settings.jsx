@@ -1,4 +1,4 @@
-// Settings.jsx — how the app looks and speaks for this patient, reminders, feedback.
+// Settings.jsx — how the app looks and speaks for this patient, reminders, help, feedback.
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'react-hot-toast'
@@ -9,12 +9,14 @@ import { LANGUAGES, loadLang, saveLang } from '../../i18n/messages'
 import { Choices } from '../../care/FeelForm'
 import { Switch } from '../../care/Reminders'
 import FeedbackPanel from '../../components/FeedbackPanel'
+import HelpPanel from '../../components/HelpPanel'
 
 export default function Settings() {
   const { t, tr, lang } = useLang()
   const c = t.care
   const { plan, saveCare } = usePlan()
   const [coachLang, setCoachLang] = useState(() => loadLang() ?? lang)
+  const [asked, setAsked] = useState({ n: 0 }) // question passed on from the assistant; n: a new form each time
   const save = (change) => saveCare(change).catch((e) => toast.error(tr(e.message)))
   const care = plan?.care
   return (
@@ -36,7 +38,8 @@ export default function Settings() {
           </>
         )}
       </section>
-      <FeedbackPanel />
+      <HelpPanel onTeam={(question) => setAsked(({ n }) => ({ n: n + 1, question }))} />
+      <FeedbackPanel key={asked.n} question={asked.question} />
     </div>
   )
 }

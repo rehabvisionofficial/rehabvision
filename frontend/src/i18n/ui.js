@@ -597,7 +597,7 @@ import { PRO as PRO_BASE } from './pro'
 import { CUSTOM } from './custom' // physio-made exercises, all 8 languages
 import { ADMIN } from './admin'   // the review team's admin page, all 8 languages
 import { DIRECTORY } from './directory' // Physiotherapists page, public profiles, ratings, featuring, all 8 languages
-import { SUPPORT } from './support'     // AI support assistant in the Feedback area, all 8 languages
+import { SUPPORT } from './support'     // Help tab: the AI support assistant, all 8 languages
 import { HISTORY } from './history'     // session summary + the patient's session history, all 8 languages
 import { DEMO } from './demo'           // demo (/demo), its tips, demo access, home page live demo, 3D body model, all 8 languages
 import { ONBOARDING } from './onboarding' // first-login guide + email check, all 8 languages

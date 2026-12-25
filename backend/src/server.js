@@ -108,7 +108,7 @@ app.use('/api/directory', directoryRoutes) // patient: Physiotherapists page, ra
 app.use('/api/photos', photosRoutes)      // physio profile photos (random keys, cached)
 app.use('/api/docs', docsRoutes)          // physio: verification and aid documents
 app.use('/api/feedback', feedbackRoutes)  // patients and physios write to the team
-app.use('/api/support', supportRoutes)    // AI support assistant in the Feedback area
+app.use('/api/support', supportRoutes)    // AI support assistant in the Help tab
 app.use('/api/resources', resourceRoutes) // physio: videos, photos, PDFs and links on exercises
 app.use('/api/demo', demoRoutes)          // physio: ask for demo access (/demo)
 app.use('/api/admin', adminRoutes)        // review team: verification, aid, payments

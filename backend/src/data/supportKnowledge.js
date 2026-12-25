@@ -1,5 +1,5 @@
 // =============================================================================
-// supportKnowledge.js — what the AI support assistant (Feedback area) knows
+// supportKnowledge.js — what the AI support assistant (Help tab) knows
 // about RehabVision, and how its answers are read back.
 //
 // supportSystemPrompt() builds the system prompt: the whole website, written
@@ -55,7 +55,7 @@ function exerciseList() {
 
 const PATIENT_GUIDE = `
 ## For patients (the person asking is a PATIENT)
-Pages (a bar at the bottom on phones, tabs at the top on computers): "Today" (home page, place "exercises"), "Progress" (place "progress"), "Messages" (place "messages"), "Care team" (place "care") and "Settings" (place "settings"). The public list of physiotherapists is place "physios", also linked from Care team. The Feedback area (this chat and the form to message the team) is under Settings.
+Pages (a bar at the bottom on phones, tabs at the top on computers): "Today" (home page, place "exercises"), "Progress" (place "progress"), "Messages" (place "messages"), "Care team" (place "care") and "Settings" (place "settings"). The public list of physiotherapists is place "physios", also linked from Care team. Under Settings are also Help (this chat) and Feedback (the form to message the team).
 
 ### Linking to a physiotherapist
 - A patient needs a physiotherapist on RehabVision; the physio chooses the exercises. Patients can't add a physio themselves: the physio sends them a personal invite.
@@ -99,7 +99,7 @@ Pages (a bar at the bottom on phones, tabs at the top on computers): "Today" (ho
 
 const PHYSIO_GUIDE = `
 ## For physiotherapists (the person asking is a PHYSIOTHERAPIST)
-The pages are in a menu at the side (on phones: a bar at the bottom, the rest under "More"): Patients ("patients"), Review ("review"), My exercises ("custom"), Programs ("templates"), and for the account Public profile ("profile"), Verification ("verification"), Plan and billing ("billing"), Financial aid ("aid"), Reminders ("reminders") and Feedback (this chat). The page is in the address (?tab=...).
+The pages are in a menu at the side (on phones: a bar at the bottom, the rest under "More"): Patients ("patients"), Review ("review"), My exercises ("custom"), Programs ("templates"), and for the account Public profile ("profile"), Verification ("verification"), Plan and billing ("billing"), Financial aid ("aid"), Reminders ("reminders"), Help (this chat) and Feedback (the form to message the team). The page is in the address (?tab=...).
 
 ### Getting started
 1. Create an account as "Physiotherapist" (optional: the referral ID of the physio who invited you; you both get one free month once you're verified).
@@ -158,7 +158,7 @@ const ALL_GUIDE = `
 - Too many login attempts locks logins for a few minutes; just wait and try again.
 - Privacy: no cookies or tracking; the camera image never leaves the device; what is stored and shared with the patient's own physiotherapist is the results (angles, repetitions, times, the program followed) and what the patient chooses to report or write. Policies: Privacy (/privacy, place "privacy"), Terms (/terms, "terms"), Pricing, cancellation and refunds (/pricing, "pricing"), Cookies and storage ("cookies"), Accessibility ("accessibility"). The app respects "reduce motion" and works with screen readers.
 - RehabVision does not replace a physiotherapist or doctor. Healthy range-of-motion values are references, not prescriptions. Measurements are estimates, not clinical goniometry.
-- The team: rehabvisionofficial@gmail.com. Messages sent with the Feedback form go to the team; their replies appear in this Feedback area under the list of sent messages.
+- The team: rehabvisionofficial@gmail.com. Messages sent with the Feedback form go to the team; their replies appear there, in Feedback, under the list of sent messages.
 `
 
 const RULES = `
@@ -188,7 +188,7 @@ export function supportSystemPrompt({ role, name, lang = 'en' }) {
     .replaceAll('{LANG}', SUPPORT_LANGS[lang] ?? SUPPORT_LANGS.en)
     .replace('{PLACES}', (SUPPORT_PLACES[role] ?? SUPPORT_PLACES.patient).join(', '))
   return [
-    `You are the 24/7 customer support assistant inside RehabVision. You are talking with ${who}${first ? ` named ${first}` : ''}, in the Feedback area of the app.`,
+    `You are the 24/7 customer support assistant inside RehabVision. You are talking with ${who}${first ? ` named ${first}` : ''}, in the Help area of the app.`,
     '# RehabVision documentation',
     role === 'physio' ? PHYSIO_GUIDE : PATIENT_GUIDE,
     role === 'physio' ? '(Patients use "Today" to do exercises, "Messages" to write to their physio and "Physiotherapists" to find one; a physio sends them a one-time invite link or code to link them.)' : '(Physiotherapists have their own dashboard: they assign exercises, get verified, and pay a monthly plan; patients never pay.)',
