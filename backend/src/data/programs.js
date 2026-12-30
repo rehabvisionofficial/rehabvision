@@ -51,7 +51,7 @@ export async function currentProgram(patient, programs, now = new Date()) {
   }
   return program
 }
-const MIRRORED = ['exerciseId', 'side', 'startAngle', 'targetAngle', 'permittedMin', 'permittedMax', 'reps', 'sets', 'restSec', 'instructions', 'allowSelfReport', 'stopCriteria', 'clinicalClearance']
+const MIRRORED = ['exerciseId', 'side', 'rhythm', 'startAngle', 'targetAngle', 'permittedMin', 'permittedMax', 'reps', 'sets', 'restSec', 'instructions', 'allowSelfReport', 'recognition', 'stopCriteria', 'clinicalClearance']
 const mirror = (a) => Object.fromEntries(MIRRORED.filter((k) => a[k] !== undefined && a[k] !== null).map((k) => [k, a[k]]))
 
 // The exercise as it is written today, kept with the version
@@ -62,6 +62,7 @@ function snapshot(a, custom, media) {
     return {
       ...a, name: c.name, lang: c.lang, movement: c.movement, position: c.position, setup: c.setup, steps: [...c.steps],
       camera: c.camera || null, equipment: c.equipment || null, holdSeconds: c.holdSeconds || 0, media: files,
+      ...(c.motion ? { motion: c.motion, madeSide: c.side } : {}),
     }
   }
   const e = EXERCISES_BY_ID[a.exerciseId]
@@ -83,12 +84,13 @@ export async function draftProgram(physio, patient, body, { keepDetails = false,
     const old = new Map(last.exercises.map((a) => [exerciseKey(a), a]))
     input = input.map((a) => {
       const b = a && typeof a === 'object' ? old.get(exerciseKey(a)) : null
-      return b ? { ...Object.fromEntries(['sets', 'restSec', 'instructions', 'allowSelfReport'].filter((k) => b[k] !== undefined).map((k) => [k, b[k]])), ...a } : a
+      return b ? { ...Object.fromEntries(['rhythm', 'sets', 'restSec', 'instructions', 'allowSelfReport', 'recognition'].filter((k) => b[k] !== undefined).map((k) => [k, b[k]])), ...a } : a
     })
   }
   const checked = checkAssignments(input, {
     limit: Math.min(maxExercises(physio) ?? Infinity, MAX_EXERCISES_PER_PATIENT),
     isKnown: (id) => isValidExerciseId(id) || custom.has(id),
+    movementOf: (id) => custom.get(id)?.movement,
     clearance,
   })
   if (checked.error) return { error: checked.error }

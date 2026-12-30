@@ -46,7 +46,7 @@ test('invites connect once; strangers see nothing', async () => {
 
 test('both sides read the same published program; clearance is required', async () => {
   const { physio, patient, publish, ex } = await pair()
-  const a = ex({ sets: 3, restSec: 45, instructions: 'Slowly.' })
+  const a = ex({ sets: 3, restSec: 45, instructions: 'Slowly.', recognition: { strictness: 'lenient', holdSec: 2 } })
   assert.equal((await publish([{ ...a, clinicalClearance: false }])).status, 400)
   const { status, body } = await publish([a], { schedule: { type: 'days', days: [1, 3, 5] } })
   assert.equal(status, 201)
@@ -58,6 +58,8 @@ test('both sides read the same published program; clearance is required', async 
   assert.equal(body.program.version, 1)
   const me = (await patient.api('GET', '/auth/me')).body.user // what older app versions read
   assert.equal(me.exercises[0].sets, 3)
+  assert.deepEqual(me.exercises[0].recognition, { strictness: 'lenient', holdSec: 2 })
+  assert.deepEqual(plan.programs[0].exercises[0].recognition, { strictness: 'lenient', holdSec: 2 })
   assert.equal(me.exercises[0].targetAngle, 90)
 })
 
@@ -425,4 +427,42 @@ test('“seen” covers what was on the screen; the digest leaves out patients w
   assert.equal((await loadState(me)).reviews, 1)
   await patient.api('DELETE', '/patient/physio')
   assert.equal((await loadState(me)).reviews, 0)
+})
+
+test('a jumping jack made from several joints: assigned, done with both sides, and kept in the result', async () => {
+  const { physio, patient, publish } = await pair()
+  const joints = ['right', 'left'].flatMap((side) => [{ movement: 'shoulder_elevation', side, start: 22, end: 160, how: 'line' }, { movement: 'hip_abduction', side, start: 5, end: 25, how: 'line' }])
+  const custom = { name: 'Jumping jack', movement: 'shoulder_elevation', source: 'mannequin', position: 'standing', side: 'both', startAngle: 22, endAngle: 160, setup: 'Stand', steps: ['Jump'], camera: '', equipment: '', holdSeconds: 0, defaultReps: 5, lang: 'en', motion: { joints },
+    pose: { view: 'front', side: 'r', frames: [{ rShoulderAbd: 10, lShoulderAbd: 10 }, { rShoulderAbd: 150, lShoulderAbd: 150 }], times: { move: [0, 0.5], hold: [0, 0], back: 0.5 } } }
+  const made = await physio.api('POST', '/custom-exercises', custom)
+  assert.equal(made.status, 201, JSON.stringify(made.body))
+  assert.deepEqual(made.body.exercise.motion, { joints })
+  assert.deepEqual(made.body.exercise.pose.times, custom.pose.times)
+  for (const bad of [{ motion: { joints: joints.slice(0, 2) } }, { motion: { joints: 'x' } }, { side: 'middle' }, { pose: { ...custom.pose, times: { move: [0], hold: [0, 0], back: 0.5 } } }]) assert.equal((await physio.api('POST', '/custom-exercises', { ...custom, ...bad })).status, 400, JSON.stringify(bad))
+  const a = knee({ exerciseId: made.body.exercise.id, side: 'both', startAngle: 22, targetAngle: 150, permittedMax: 175 })
+  assert.equal((await publish([a])).status, 201)
+  const item = (await patient.api('GET', '/patient/plan')).body.programs[0].exercises[0]
+  assert.deepEqual([item.side, item.rhythm, item.motion, item.madeSide], ['both', undefined, { joints }, 'both'])
+  assert.deepEqual((await patient.api('GET', '/custom-exercises')).body.exercises[0].motion, { joints })
+  const two = reps(4, 4, 150).map((r) => ({ ...r, sides: { left: 150, right: 158 } }))
+  assert.equal((await patient.api('POST', '/sessions', result(a, { programVersion: 1, reps: two }))).status, 201)
+  const saved = (await physio.api('GET', `/physio/patients/${patient.id}/workspace`)).body.sessions[0]
+  assert.equal(saved.side, 'both')
+  assert.deepEqual(saved.reps[0].sides, { left: 150, right: 158 })
+  assert.equal((await patient.api('POST', '/sessions', result(a, { programVersion: 1, reps: two.map((r) => ({ ...r, sides: { left: 999, right: 1 } })) }))).status, 400)
+})
+
+test('right and left in turns: kept in the plan, the older copy and the result; one side alone as before', async () => {
+  const { patient, publish } = await pair()
+  const curl = (o) => knee({ exerciseId: 'standing_bicep_curl', ...o })
+  assert.equal((await publish([curl({ side: 'both', rhythm: 'alternating' }), knee({ exerciseId: 'mini_squat', side: 'left', targetAngle: 60 })])).status, 201)
+  const items = (await patient.api('GET', '/patient/plan')).body.programs[0].exercises
+  assert.deepEqual(items.map((x) => [x.side, x.rhythm]), [['both', 'alternating'], ['left', undefined]])
+  const me = (await patient.api('GET', '/auth/me')).body.user.exercises
+  assert.deepEqual(me.map((x) => [x.side, x.rhythm]), [['both', 'alternating'], ['left', undefined]])
+  assert.equal((await publish([knee({ exerciseId: 'mini_squat', side: 'both', rhythm: 'alternating' })], { baseVersion: 1 })).status, 400)
+  const sent = await patient.api('POST', '/sessions', result(curl({ side: 'both' }), { programVersion: 1, rhythm: 'alternating' }))
+  assert.equal(sent.status, 201)
+  assert.equal(sent.body.session.rhythm, 'alternating')
+  assert.equal((await patient.api('POST', '/sessions', result(curl({ side: 'left' }), { programVersion: 1, rhythm: 'alternating' }))).status, 400)
 })

@@ -75,12 +75,13 @@ Pages (a bar at the bottom on phones, tabs at the top on computers): "Today" (ho
 - A personal goal can be added; only the patient sees it.
 
 ### Doing exercises
-- Each exercise has a side, sets, repetitions, rest, a start and target angle, and "When to stop" (e.g. sharp pain). Follow the physio's instructions; "When to stop" always wins.
+- Each exercise has a side (left, right, both sides together, or both sides in turns; in turns, one repetition is right and left once each), sets, repetitions, rest, a start and target angle, and "When to stop" (e.g. sharp pain). Follow the physio's instructions; "When to stop" always wins.
 - "Get set up" shows how to do it and what the camera must see. The camera stays off until the patient turns it on. Then: camera check > "I'm ready" > counting > rest between sets > a summary. "Pause" and "Stop" are always there. Counting also pauses when the camera loses sight of the patient; that is not a missed repetition.
 - The session ends at the number of repetitions planned. More than planned is not needed.
 - If the physio allowed it for that exercise, it can be logged without the camera; then no angles are recorded.
 - The camera tracks the body in the browser (Google MediaPipe pose model). The video never leaves the device. What is saved: angles, repetitions and times, the program followed, and what the patient chooses to report. Allow camera access when the browser asks. If the camera is blocked: browser settings -> site permissions -> camera -> allow, then reload.
 - A voice coach speaks in the chosen coach language (Settings; voice on/off on the exercise screen). Everything it says is also shown on screen. It counts reps, says when to go further, and warns if the movement goes past the safe range.
+- A moving figure shows the exercise before it starts. Some exercises have no figure, because too little is known about the movement; then the written instructions apply. If the figure differs from what the physio said, the physio's word counts.
 - Tips for tracking: good light, the whole moving limb (ideally the whole body) in view, stand 2–3 m from the camera, phone or laptop stable at about hip height, camera placed as the exercise's "Camera position" says (side view or front view), tight-ish clothes help.
 - After an exercise the app asks how it was: pain 0 to 10, how hard it was, a problem, a note or question. Everything is optional and nothing is filled in beforehand. Strong pain: stop and contact the physiotherapist. The physio sees the answers and can reply.
 - No internet? The result and the answers are kept on the device ("Not sent yet") and sent when it is online again. Clearing the browser's data before that loses them.
@@ -100,7 +101,8 @@ Pages (a bar at the bottom on phones, tabs at the top on computers): "Today" (ho
 
 const PHYSIO_GUIDE = `
 ## For physiotherapists (the person asking is a PHYSIOTHERAPIST)
-The pages are in a menu at the side (on phones: a bar at the bottom, the rest under "More"): Patients ("patients"), Review ("review"), My exercises ("custom"), Programs ("templates"), and for the account Public profile ("profile"), Verification ("verification"), Plan and billing ("billing"), Financial aid ("aid"), Reminders ("reminders"), Help (this chat) and Feedback (the form to message the team). The page is in the address (?tab=...).
+Pages show the essentials; less used options open from a line with a small arrow (such as "More options" or "Filter and sort") or from a "More" (three dots) button.
+The pages are in a menu at the side (on phones: a bar at the bottom, the rest under "More"): Patients ("patients"), Review ("review"), My exercises ("custom"), Programs ("templates"), and, after pressing "Account" in the side menu, Public profile ("profile"), Verification ("verification"), Plan and billing ("billing"), Financial aid ("aid"), Reminders ("reminders"), Help (this chat) and Feedback (the form to message the team). The page is in the address (?tab=...).
 
 ### Getting started
 1. Create an account as "Physiotherapist" (optional: the referral ID of the physio who invited you; you both get one free month once you're verified).
@@ -108,18 +110,18 @@ The pages are in a menu at the side (on phones: a bar at the bottom, the rest un
 3. Patients can only link to you with an invite: on the Patients page, "Invite a patient", optionally write a reminder (e.g. their name), press "Create invite", then copy the link or send it on WhatsApp. Each invite works once and expires after 14 days; cancel unused ones there. Only verified physios who have paid (or are in the pilot's free days) can create invites.
 
 ### Patients page
-- "At a glance" shows the number of patients, items to review and recent sessions. Below it: search, sort, filter, and one card per patient. Patients appear after they join with an invite.
-- Open a patient for: Overview, Program, Timeline, Results, Messages and Private notes. Private notes can be read only by the physio who wrote them and are never shown, printed or sent to the patient.
-- "Edit program": start from the current program, an earlier version, a template or empty. For each exercise: side, start and target angle, safe minimum and maximum (0–180°, 0° = neutral, e.g. straight knee; the suggested angles are a starting point, not a prescription), sets, repetitions, rest, "when to stop" (required), extra instructions, whether it may be logged without the camera, and the confirmation of clinical clearance, which the app never ticks by itself. Start and target must be inside the safe range and far enough apart. The number of exercises per patient depends on the plan.
+- At the top is the number of items to review. Below it: search, "Filter and sort" (filter, order, refresh, recent sessions, and "Details" for email, exercises and next session), and one line per patient. The three dots on a line edit the program or remove the patient. Patients appear after they join with an invite.
+- Open a patient for: Overview, Program, Results and Messages; Timeline and Private notes are under "More". Private notes can be read only by the physio who wrote them and are never shown, printed or sent to the patient.
+- "Edit program": start from the current program, an earlier version, a template or empty. For each exercise: side (left, right, and where it fits both sides together or in turns), a moving figure that shows the exercise as the patient will see it, start and target angle, safe minimum and maximum (0–180°, 0° = neutral, e.g. straight knee; the suggested angles are a starting point, not a prescription), sets, repetitions, rest, "when to stop" (required) and the confirmation of clinical clearance, which the app never ticks by itself. Under "More options": extra instructions, whether it may be logged without the camera, movement recognition and videos. The three dots on an exercise move it up or down or remove it. Start and target must be inside the safe range and far enough apart. The number of exercises per patient depends on the plan.
 - Then the schedule: no set days, fixed days, or times a week, from a date and optionally until a date. "Check and publish" shows what changes for the patient before it is published. Past results keep the program they were done with. A draft stays in that browser tab until it is published or discarded.
-- "Take a break" pauses a program: no planned and no missed days meanwhile.
-- "Print program" and "Progress report" can be printed or saved as PDF. Private notes are never included.
+- "Take a break" (under "More" on Overview and Program) pauses a program: no planned and no missed days meanwhile.
+- "Print program" (Program > More) and "Progress report" can be printed or saved as PDF. Private notes are never included.
 - Results: from the time the patient is connected, all of them; from before that, only those among the patient's 50 most recent.
 - "Remove patient" ends their exercises; the physio no longer sees their data.
 
 ### Review page
 - Collects what needs a look: a reported problem, pain of 7 or more out of 10, an early stop, discomfort, a question, unclear instructions, camera or equipment trouble, few repetitions reaching the target, camera sessions without repetitions, and planned days without a record. With no schedule, only a week without any record is listed. A missing record is not proof that nothing was done.
-- Each item can be marked as seen or handled, reopened, answered, or lead to a program change. It keeps a short history. It is not an emergency service.
+- What patients reported comes first; items that only miss records are together under "Missing records". Each item can be marked as handled or answered; "More" opens the session, changes the program or marks it as seen. Handled items can be reopened. It keeps a short history. It is not an emergency service.
 
 ### Programs page (templates)
 - Reusable exercise settings and schedule. They hold no patient details and no clinical clearance; changing a template changes no patient's program.
@@ -129,7 +131,7 @@ The pages are in a menu at the side (on phones: a bar at the bottom, the rest un
 - Create your own exercise "From a movement template" (pick a movement the camera measures: elbow bend, arm raise, hip forward/back, leg out to the side, knee bend; body position; start/end angles) or "Record on the body model" (a 3D figure: drag the background to turn it, drag the coloured dots to move joints, or use the front/side/top buttons; add positions in order; the movement and angles are detected).
 - Write the name, starting position, steps (up to 8), optional camera position, equipment and hold time, in the language you write in (patients see the text as written). Optionally add a model video (YouTube link or an MP4/WebM/MOV clip up to 15 MB).
 - "Try it with my camera" tests it without saving, and the draft is kept. Saved exercises are private and can be added to a patient's program right away. Only the joint and movement named on the page are measured; the rest of the pose is shown but not measured. An AI draft is a suggestion to check.
-- "Suggest for the catalog" sends it to the team, who check it, translate it into all 8 languages and add it for everyone.
+- "Suggest for the catalog" (under "More" on an exercise) sends it to the team, who check it, translate it into all 8 languages and add it for everyone.
 - Demo (/demo): physios can ask for demo access from the demo card on their first page; once the RehabVision team approves it (no verification or documents needed), the demo shows the dashboard with made-up sample patients, a "Patient view" to try exercises with the camera, and tips the first time each button is pressed. Nothing done in the demo is saved to the account or sent to anyone; "Reset sample data" starts it again.
 
 ### Public profile tab (the Physiotherapists page)

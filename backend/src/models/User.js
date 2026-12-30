@@ -8,6 +8,7 @@
 
 import mongoose from 'mongoose'
 import { MAX_EXERCISES_PER_PATIENT } from '../data/exercises.js'
+import { SIDES } from '../shared/motion.js'
 
 // One exercise the physio prescribed for a patient. All angles are in degrees,
 // using the clinical convention from the exercise catalog (0° = neutral,
@@ -15,7 +16,8 @@ import { MAX_EXERCISES_PER_PATIENT } from '../data/exercises.js'
 const assignmentSchema = new mongoose.Schema(
   {
     exerciseId: { type: String, required: true },          // id from the catalog JSON
-    side: { type: String, enum: ['left', 'right'], required: true },
+    side: { type: String, enum: SIDES, required: true },
+    rhythm: { type: String, enum: ['alternating'] },                  // side 'both' in turns; missing = together
     startAngle: { type: Number, required: true, min: 0, max: 180 },   // resting position
     targetAngle: { type: Number, required: true, min: 0, max: 180 },  // goal of each rep
     permittedMin: { type: Number, required: true, min: 0, max: 180 }, // safe range, low end
@@ -25,6 +27,7 @@ const assignmentSchema = new mongoose.Schema(
     restSec: { type: Number, min: 0, max: 600 },                      // rest between sets
     instructions: { type: String, maxlength: 500 },                   // extra instructions for this patient
     allowSelfReport: Boolean,                                         // may be logged without the camera
+    recognition: mongoose.Schema.Types.Mixed,                         // how the camera counts for this patient (checked in shared/program.js)
     stopCriteria: { type: String, required: true, maxlength: 500 },   // when to stop (pain etc.)
     clinicalClearance: { type: Boolean, required: true },             // physio confirmed it's safe
   },

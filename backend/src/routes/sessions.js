@@ -25,6 +25,7 @@ router.use(requireAuth, requireRole('patient'))
 
 const MAX_REPS_PER_SESSION = 1000
 const isAngle = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 180
+const validSides = (s, side) => s === undefined || (side === 'both' && s && typeof s === 'object' && isAngle(s.left) && isAngle(s.right))
 
 // What a patient can report with a result, right away or a moment later.
 // Returns { error } or { set } with only the fields that were sent.
@@ -59,7 +60,7 @@ const count = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : undef
 
 // POST /api/sessions
 // Body: { exerciseId, side, plan: {startAngle, targetAngle, permittedMin, permittedMax, reps, sets?},
-//         reps: [{ peakAngle, reachedTarget, t }], performedAt?, + the report (parseReport),
+//         reps: [{ peakAngle, reachedTarget, t, sides? }], rhythm?, performedAt?, + the report (parseReport),
 //         clientId?, programVersion?, startedAt?, source?, endReason?, method?, trackingGaps?, lostMs? }
 // The patient is taken from the login token, never from the body, so nobody
 // can save sessions for someone else. Sending the same clientId again returns
@@ -79,7 +80,8 @@ router.post('/', async (req, res, next) => {
     const saved = await again()
     if (saved) return res.json({ session: saved, repeated: true })
 
-    if (!SIDES.includes(side)) return res.status(400).json({ error: 'side must be left or right' })
+    if (!SIDES.includes(side)) return res.status(400).json({ error: 'side must be left, right or both' })
+    if (body.rhythm !== undefined && !(side === 'both' && body.rhythm === 'alternating')) return res.status(400).json({ error: 'Invalid session' })
     // The program version the phone says it followed (only this patient's own)
     const program = Number.isInteger(body.programVersion) && body.programVersion > 0
       ? await Program.findOne({ patient: req.user._id, version: body.programVersion }).lean()
@@ -118,7 +120,7 @@ router.post('/', async (req, res, next) => {
     }
     for (const r of reps) {
       if (!r || !isAngle(r.peakAngle) || typeof r.reachedTarget !== 'boolean' ||
-          typeof r.t !== 'number' || !Number.isFinite(r.t)) {
+          typeof r.t !== 'number' || !Number.isFinite(r.t) || !validSides(r.sides, side)) {
         return res.status(400).json({ error: 'Invalid reps' })
       }
     }
@@ -138,7 +140,7 @@ router.post('/', async (req, res, next) => {
     const startedAt = !Number.isNaN(began.getTime()) && began <= when && when - began < 12 * 3600 * 1000 ? began : when
     const timeZone = program?.timeZone ?? zoneOf(await loadPrograms(req.user))
 
-    const cleanReps = reps.map((r) => ({ peakAngle: r.peakAngle, reachedTarget: r.reachedTarget, t: r.t }))
+    const cleanReps = reps.map((r) => ({ peakAngle: r.peakAngle, reachedTarget: r.reachedTarget, t: r.t, ...(r.sides ? { sides: { left: r.sides.left, right: r.sides.right } } : {}) }))
     let session
     try {
       session = await Session.create({
@@ -146,7 +148,7 @@ router.post('/', async (req, res, next) => {
         // Sent later, after changing physio: it belongs to the physio whose plan it was
         physio: program?.physio ?? req.user.physio ?? null,
         exerciseId,
-        side,
+        side, rhythm: body.rhythm,
         ...await nameForRecord(exerciseId, program, side),
         plan: {
           startAngle: plan.startAngle,

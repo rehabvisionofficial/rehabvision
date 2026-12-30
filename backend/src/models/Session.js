@@ -7,6 +7,7 @@
 // =============================================================================
 
 import mongoose from 'mongoose'
+import { SIDES } from '../shared/motion.js'
 import { BARRIERS } from '../shared/review.js'
 
 // One repetition inside a session
@@ -15,6 +16,7 @@ const repSchema = new mongoose.Schema(
     peakAngle: Number,      // furthest the joint moved towards the target (degrees)
     reachedTarget: Boolean, // got close enough to the physio's target?
     t: Number,              // when the rep finished (timestamp in ms)
+    sides: { type: { left: Number, right: Number, _id: false }, default: undefined }, // both sides: how far each came; peakAngle is the one that came less far
   },
   { _id: false },
 )
@@ -38,7 +40,8 @@ const sessionSchema = new mongoose.Schema(
     patient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     physio: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
     exerciseId: { type: String, required: true }, // id from the catalog JSON
-    side: { type: String, enum: ['left', 'right'], required: true },
+    side: { type: String, enum: SIDES, required: true },
+    rhythm: { type: String, enum: ['alternating'] }, // side 'both' in turns; missing = together
     plan: planSnapshotSchema,
     reps: [repSchema],
     totalReps: Number, // calculated by the server from reps

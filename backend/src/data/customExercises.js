@@ -14,7 +14,7 @@
 // =============================================================================
 
 import { MOVEMENTS, isMovement } from './movements.js'
-import { SIDES } from './exercises.js'
+import { SIDES, checkMotion } from '../shared/motion.js'
 
 export const CUSTOM_PREFIX = 'custom:'
 export const MAX_CUSTOM_PER_PHYSIO = 100
@@ -33,16 +33,19 @@ const text = (v, max, required = true) =>
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi
 const angle = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 180
 
-// A recording: { view, side, frames: [2–8 poses] }. Older ones: { view, start, end, otherSide }.
+// A recording: { view, side, frames: [2–8 poses], times? }. times: { move: [s per frame], hold: [s per frame], back: s }. Older ones: { view, start, end, otherSide }.
 // Every joint is optional (missing = 0) and must be a number from -90 to 180.
 const validJoints = (p) => p && typeof p === 'object' && !Array.isArray(p) &&
   Object.entries(p).every(([j, v]) => POSE_KEYS.includes(j) && typeof v === 'number' && Number.isFinite(v) && v >= -90 && v <= 180)
+const secs = (v, hi) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= hi
+const validTimes = (x, n) => x && typeof x === 'object' && Object.keys(x).every((k) => ['move', 'hold', 'back'].includes(k)) && [x.move, x.hold].every((l) => Array.isArray(l) && l.length === n && l.every((v) => secs(v, 60))) && secs(x.back, 20) && x.back >= 0.1 && x.move.slice(1).every((v) => v >= 0.1)
 function validPose(pose) {
   if (pose === undefined || pose === null) return true
   if (typeof pose !== 'object' || !['front', 'side'].includes(pose.view)) return false
   if (pose.frames !== undefined) {
-    return Object.keys(pose).every((k) => ['view', 'side', 'frames'].includes(k)) && ['r', 'l', undefined].includes(pose.side) &&
-      Array.isArray(pose.frames) && pose.frames.length >= 2 && pose.frames.length <= MAX_FRAMES && pose.frames.every(validJoints)
+    return Object.keys(pose).every((k) => ['view', 'side', 'frames', 'times'].includes(k)) && ['r', 'l', undefined].includes(pose.side) &&
+      Array.isArray(pose.frames) && pose.frames.length >= 2 && pose.frames.length <= MAX_FRAMES && pose.frames.every(validJoints) &&
+      (pose.times === undefined || validTimes(pose.times, pose.frames.length))
   }
   if (!Object.keys(pose).every((k) => ['view', 'start', 'end', 'otherSide'].includes(k))) return false
   if (pose.otherSide !== undefined && !['relaxed', 'same'].includes(pose.otherSide)) return false
@@ -69,6 +72,8 @@ export function validateCustom(b) {
   if (!int(b.holdSeconds ?? 0, 0, 60) || !int(b.defaultReps ?? 10, 1, 100)) return { error: 'Invalid exercise details' }
   if (!APP_LANGS.includes(b.lang)) return { error: 'Invalid exercise details' }
   if (!validPose(b.pose)) return { error: 'Invalid exercise details' }
+  const motion = checkMotion(b.motion, { movement: b.movement, side: b.side, isMovement })
+  if (motion === undefined || (b.side === 'both' && b.movement === 'finger_flexion')) return { error: 'Invalid exercise details' }
   return {
     value: {
       name: b.name.trim(), movement: b.movement, source: b.source, position: b.position, side: b.side,
@@ -76,7 +81,7 @@ export function validateCustom(b) {
       setup: b.setup.trim(), steps: b.steps.map((s) => s.trim()),
       camera: (b.camera ?? '').trim(), equipment: (b.equipment ?? '').trim(),
       holdSeconds: b.holdSeconds ?? 0, defaultReps: b.defaultReps ?? 10, lang: b.lang,
-      pose: b.pose ?? null,
+      pose: b.pose ?? null, motion,
     },
   }
 }
@@ -102,6 +107,7 @@ export function toCatalogEntry(doc) {
     illustrative_motion_deg: { start: doc.startAngle, end: doc.endAngle, label: 'set by the physiotherapist who created this exercise' },
     measurement: { joint: m.joint, mediapipe_ids: m.ids, preferred_camera_view: doc.camera || null },
     pose: doc.pose ?? null,
+    motion: doc.motion ?? null,
     catalogRequest: doc.catalogRequest?.status ?? 'none',
   }
 }

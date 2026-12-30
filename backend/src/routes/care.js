@@ -252,8 +252,8 @@ router.delete('/notes/:id', wrap(async (req, res) => {
 async function checkTemplate(physio, body) {
   const name = cleanText(body?.name, 80)
   if (!name) return { error: 'Give the template a name (max 80 characters)' }
-  const custom = new Set((await CustomExercise.find({ owner: physio._id }).select('_id').lean()).map(customId))
-  const a = checkAssignments(body.exercises, { limit: MAX_EXERCISES_PER_PATIENT, isKnown: (id) => isValidExerciseId(id) || custom.has(id), clearance: false })
+  const custom = new Map((await CustomExercise.find({ owner: physio._id }).select('movement').lean()).map((c) => [customId(c), c.movement]))
+  const a = checkAssignments(body.exercises, { limit: MAX_EXERCISES_PER_PATIENT, isKnown: (id) => isValidExerciseId(id) || custom.has(id), movementOf: (id) => custom.get(id), clearance: false })
   if (a.error) return a
   if (!a.exercises.length) return { error: 'Add at least one exercise' }
   // End dates belong to one patient's plan

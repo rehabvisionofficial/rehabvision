@@ -20,7 +20,8 @@ const programSchema = new mongoose.Schema(
     endedOn: { type: String, default: undefined },   // disconnected: not in effect from this day
     timeZone: { type: String, required: true },
     // Checked by shared/program.js, plus a snapshot of the exercise as it was
-    // written then: { name, lang, movement, setup, steps, camera, equipment, holdSeconds, media }
+    // written then: { name, lang, movement, setup, steps, camera, equipment, holdSeconds, media,
+    // and for physio-made ones motion, madeSide }
     exercises: { type: [Mixed], default: [] },
     schedule: { type: Mixed, default: { type: 'none' } },
     changes: { type: [Mixed], default: [] },     // programChanges() against the version before

@@ -6,6 +6,7 @@
 
 import mongoose from 'mongoose'
 import { MOVEMENTS } from '../data/movements.js'
+import { SIDES } from '../shared/motion.js'
 import { APP_LANGS, POSITIONS } from '../data/customExercises.js'
 
 const customExerciseSchema = new mongoose.Schema(
@@ -15,7 +16,8 @@ const customExerciseSchema = new mongoose.Schema(
     movement: { type: String, enum: Object.keys(MOVEMENTS), required: true },
     source: { type: String, enum: ['template', 'mannequin', 'ai'], required: true }, // 'template': older ones only
     position: { type: String, enum: POSITIONS, required: true },
-    side: { type: String, enum: ['left', 'right'], required: true }, // default side when assigning
+    side: { type: String, enum: SIDES, required: true }, // default side when assigning
+    motion: { type: mongoose.Schema.Types.Mixed, default: null }, // several joints as one movement (shared/motion.js)
     startAngle: { type: Number, min: 0, max: 180, required: true },
     endAngle: { type: Number, min: 0, max: 180, required: true },
     setup: { type: String, required: true, maxlength: 400 },

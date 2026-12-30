@@ -21,7 +21,7 @@ export const EXERCISES_BY_ID = Object.fromEntries(
   CATALOG.exercises.map((ex) => [ex.id, ex]),
 )
 
-export const SIDES = ['left', 'right']
+export { SIDES } from '../shared/motion.js' // left, right, both
 
 // The plan sets how many exercises one patient can have (3, 6 or no limit:
 // see PLANS in pricing.js). This is only the technical ceiling behind "no

@@ -13,7 +13,8 @@
 
 import { MOVEMENTS } from './movements.js'
 import { APP_LANGS, POSITIONS } from './customExercises.js'
-import { SIDES } from './exercises.js'
+
+const SIDES = ['left', 'right'] // a described exercise is drafted for one side; the physio can make it two-sided
 
 export const MAX_DESCRIPTION = 1000
 export const MAX_CORRECTION = 500

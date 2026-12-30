@@ -16,7 +16,7 @@ const v1 = { version: 1, effectiveFrom: '2026-12-14', exercises: [knee], schedul
 const done = (day, o = {}) => ({ exerciseId: 'heel_slide', side: 'left', totalReps: 10, goodReps: 8, occurrence: day, performedAt: `${day}T15:00:00Z`, programVersion: 1, ...o })
 
 test('the shared rules are the same file on the website and the server', () => {
-  for (const f of ['schedule.js', 'program.js', 'review.js']) {
+  for (const f of ['schedule.js', 'program.js', 'review.js', 'motion.js']) {
     const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
     assert.equal(read(`./${f}`), read(`../../../frontend/src/shared/${f}`), f)
   }
@@ -142,6 +142,14 @@ test('sets, rest and schedules must make sense', () => {
   assert.ok(checkSchedule({ type: 'days', days: [1], endDate: '2026-12-01' }, '2026-12-14').error)
   assert.ok(checkSchedule({ type: 'weekly', perWeek: 8 }).error)
 })
+test('movement recognition settings: optional, limited, never silently fixed, and a change is named', () => {
+  const check = (recognition) => checkAssignments([{ ...knee, clinicalClearance: true, stopCriteria: 'Pain', recognition }], { isKnown: known })
+  assert.equal('recognition' in check(undefined).exercises[0], false); assert.equal('recognition' in check({}).exercises[0], false)
+  assert.deepEqual(check({ holdSec: 3, strictness: 'lenient', targetAngle: 140, other: 1 }).exercises[0].recognition, { strictness: 'lenient', holdSec: 3 })
+  for (const bad of [{ holdSec: 999 }, { minRomPct: 5 }, { tremor: '8' }, { strictness: 'x' }, { compensation: { $gt: '' } }, [], 'x']) assert.match(check(bad).error, /recognition/)
+  const after = { exercises: [{ ...knee, recognition: { holdSec: 3 } }], schedule: mwf }
+  assert.deepEqual(programChanges(v1, after).map((c) => c.field), ['recognition']); assert.deepEqual(programChanges(after, after), [])
+})
 test('changes name the field; another side is a removal and an addition', () => {
   const after = { exercises: [{ ...knee, targetAngle: 85 }], schedule: mwf }
   assert.deepEqual(programChanges(v1, after), [{ type: 'changed', exerciseId: 'heel_slide', side: 'left', field: 'targetAngle', from: 90, to: 85 }])
@@ -166,4 +174,21 @@ test('missed days need a schedule; silence without one is only "quiet"', () => {
   const free = periodSignals({ ...base, programs: [{ ...v1, schedule: { type: 'none' } }], sessions: [] })
   assert.deepEqual(free.map((x) => x.reason), ['quiet'])
   assert.deepEqual(periodSignals({ ...base, programs: [{ ...v1, schedule: { type: 'none' } }], sessions: [done('2026-12-14'), done('2026-12-16')] }), [])
+})
+
+test('both sides: together or in turns, only where the exercise allows it; old plans stay as they were', () => {
+  const ex = (o) => ({ exerciseId: 'standing_bicep_curl', side: 'right', startAngle: 0, targetAngle: 90, permittedMin: 0, permittedMax: 130, reps: 10, sets: 2, stopCriteria: 'Stop with pain', ...o })
+  const check = (o, movement) => checkAssignments([ex(o)], { isKnown: () => true, movementOf: () => movement, clearance: false })
+  assert.equal(check({}).error, undefined)
+  assert.ok(!('rhythm' in check({}).exercises[0]))
+  assert.equal(check({ side: 'both' }).exercises[0].side, 'both')
+  assert.ok(!('rhythm' in check({ side: 'both' }).exercises[0]))
+  assert.equal(check({ side: 'both', rhythm: 'alternating' }).exercises[0].rhythm, 'alternating')
+  assert.ok(!('rhythm' in check({ side: 'left', rhythm: 'alternating' }).exercises[0]), 'one side has no turns')
+  assert.ok(check({ side: 'middle' }).error)
+  assert.ok(check({ exerciseId: 'mini_squat', side: 'both', rhythm: 'alternating' }).error, 'a squat has no turns')
+  assert.ok(check({ exerciseId: 'custom:a', side: 'both' }, 'finger_flexion').error, 'the hand model sees one hand')
+  const day = (o) => ({ exercises: [ex(o)], schedule: { type: 'none' } })
+  const changes = programChanges(day({ side: 'both' }), day({ side: 'both', rhythm: 'alternating' }))
+  assert.deepEqual(changes.filter((c) => c.field).map((c) => [c.field, c.from, c.to]), [['rhythm', 'both', 'alternating']])
 })
