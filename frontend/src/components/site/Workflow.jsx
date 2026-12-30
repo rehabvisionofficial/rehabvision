@@ -5,7 +5,6 @@
 
 import { useSite } from '../../i18n/site'
 import { useLang } from '../../i18n/AppLanguage'
-import { SquatPhoto } from './HeroVisual'
 import { SAMPLE_PATIENTS } from './siteLogic'
 import { getStrings } from '../../i18n/messages'
 
@@ -33,8 +32,9 @@ export default function Workflow() {
       </dl>
     </div>,
     <div key="coach" className="site-shot relative">
-      <SquatPhoto className="h-full min-h-[13rem]" />
-      <p className="absolute bottom-3 right-3 rounded-lg bg-ink/90 px-3 py-2 text-sm font-semibold text-white">{site.hero.estimate}</p>
+      {/* the body points and the 53° are part of this picture, so nothing is drawn over it */}
+      <img src="/site/curl-960.webp" alt="" width="960" height="600" loading="lazy" decoding="async" className="h-full min-h-[13rem] w-full object-cover object-[40%_50%]" />
+      <p className="absolute bottom-3 right-3 rounded-lg bg-ink/90 px-3 py-2 text-xs font-semibold text-white lg:text-sm">{site.hero.estimate}</p>
     </div>,
     <div key="results" className="site-shot flex flex-col gap-3 p-5 text-sm">
       <p className="text-base font-semibold"><bdi>Maya H.</bdi></p>
@@ -57,7 +57,7 @@ export default function Workflow() {
         <ol className="mt-10 grid gap-x-8 gap-y-10 md:grid-cols-3">
           {s.stages.map(([title, text], i) => (
             <li key={title} className="flex flex-col">
-              {/* on phones the photo is left out: the hero just showed it */}
+              {/* on phones the photo is left out, to keep the page short */}
               <div className={`mb-6 md:h-[15rem] [&>*]:h-full ${i === 1 ? 'max-md:hidden' : ''}`}>{pictures[i]}</div>
               <h3 className="flex items-baseline gap-3 text-xl font-semibold"><span aria-hidden className="tabular-nums text-accent">{i + 1}</span> {title}</h3>
               <p className="mt-2 text-muted">{text}</p>
