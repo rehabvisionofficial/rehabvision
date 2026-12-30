@@ -6,6 +6,11 @@
 // =============================================================================
 
 const PATTERNS = [
+  [/^Choose your region to join the waitlist$/, 'wlRegion'],
+  [/^You already have a physiotherapist$/, 'wlHasPhysio'],
+  [/^This link is not valid$/, 'wlLink'],
+  [/^No physiotherapist in this region has room right now$/, 'wlNoRoom'],
+  [/^The emails could not be sent/, 'wlSend'],
   [/^Invite codes look like/, 'invFormat'],
   [/^This invite code is not valid/, 'invBad'],
   [/^Get verified to invite patients$/, 'invNeedVerified'],

@@ -20,6 +20,7 @@ import WeekStrip from '../../care/WeekStrip'
 import RateCard from '../../components/physios/RateCard'
 import { BARRIERS } from '../../shared/review.js'
 import JoinPhysio from './JoinPhysio'
+import Waitlist from './Waitlist'
 
 const WELCOMED = 'welcomedBack' // this tab only
 
@@ -90,6 +91,7 @@ export default function Today({ onStart }) {
         {s === 'skipped' && <button className="btn-ghost -ms-3 self-start px-3" onClick={async () => { await api('/patient/skip', { method: 'DELETE' }).catch((e) => toast.error(tr(e.message))); reload() }}>{c.undo}</button>}
         {skipping && s === 'due' && <Skip onClose={() => setSkipping(false)} onDone={() => { setSkipping(false); reload() }} />}
       </section>
+      {s === 'unlinked' && <Waitlist />}
 
       {plan.unread > 0 && ['paused', 'ended', 'changed'].includes(s) && (
         <p className="notice flex-wrap items-center"><MessageSquare aria-hidden /> <span className="me-auto">{w.replyTitle(names.physio)}</span> <button className="btn-secondary" onClick={() => go('messages')}>{w.replyGo}</button></p>

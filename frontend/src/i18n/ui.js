@@ -601,6 +601,7 @@ import { SUPPORT } from './support'     // Help tab: the AI support assistant, a
 import { HISTORY } from './history'     // session summary + the patient's session history, all 8 languages
 import { DEMO } from './demo'           // demo (/demo), its tips, demo access, home page live demo, 3D body model, all 8 languages
 import { ONBOARDING } from './onboarding' // first-login guide + email check, all 8 languages
+import { WAITLIST } from './waitlist'     // patient waitlist: public page, status, admin tab, all 8 languages
 import { PUBLIC } from './public'         // public website: menu, footer, page titles, sign-up panels, all 8 languages
 import { SEO } from './seo' // home page search description + general questions, all 8 languages
 import { CARE } from './care' // programs, routine, reminders, messages, review list, reports, all 8 languages
@@ -629,11 +630,12 @@ export const uiStrings = (lang) => {
   const dm = DEMO[lang] ?? DEMO.en
   const onb = ONBOARDING[lang] ?? ONBOARDING.en
   const pub = PUBLIC[lang] ?? PUBLIC.en
+  const wait = WAITLIST[lang] ?? WAITLIST.en
   const seo = SEO[lang] ?? SEO.en
   const care = CARE[lang] ?? CARE.en
   return {
-    ...en, ...PRO.en, ...SEO.en, ...CUSTOM.en, ...ADMIN.en, ...DIRECTORY.en, ...SUPPORT.en, ...HISTORY.en, ...DEMO.en, ...ONBOARDING.en, ...chosen, ...pro, ...cx, ...ad, ...dir, ...sup, ...his, ...dm, ...onb, ...seo, pub: pub.pub, care,
-    titles: { ...en.titles, ...PRO.en.titlesPro, ...ADMIN.en.titles, ...DIRECTORY.en.titles, ...DEMO.en.titles, ...chosen.titles, ...pro.titlesPro, ...ad.titles, ...dir.titles, ...dm.titles, ...pub.titles },
-    err: { ...en.err, ...PRO.en.errPro, ...CUSTOM.en.err, ...ADMIN.en.err, ...DIRECTORY.en.err, ...SUPPORT.en.err, ...HISTORY.en.err, ...DEMO.en.err, ...ONBOARDING.en.err, ...chosen.err, ...pro.errPro, ...cx.err, ...ad.err, ...dir.err, ...sup.err, ...his.err, ...dm.err, ...onb.err, ...care.err },
+    ...en, ...PRO.en, ...SEO.en, ...CUSTOM.en, ...ADMIN.en, ...DIRECTORY.en, ...SUPPORT.en, ...HISTORY.en, ...DEMO.en, ...ONBOARDING.en, ...chosen, ...pro, ...cx, ...ad, ...dir, ...sup, ...his, ...dm, ...onb, ...seo, pub: pub.pub, wl: wait.wl, care,
+    titles: { ...en.titles, ...PRO.en.titlesPro, ...ADMIN.en.titles, ...DIRECTORY.en.titles, ...DEMO.en.titles, ...chosen.titles, ...pro.titlesPro, ...ad.titles, ...dir.titles, ...dm.titles, ...pub.titles, ...wait.titles },
+    err: { ...en.err, ...PRO.en.errPro, ...CUSTOM.en.err, ...ADMIN.en.err, ...DIRECTORY.en.err, ...SUPPORT.en.err, ...HISTORY.en.err, ...DEMO.en.err, ...ONBOARDING.en.err, ...chosen.err, ...pro.errPro, ...cx.err, ...ad.err, ...dir.err, ...sup.err, ...his.err, ...dm.err, ...onb.err, ...care.err, ...wait.err },
   }
 }

@@ -3,6 +3,8 @@
 //   GET    /api/patient/invite/:code      -> who sent this invite (shows their name)
 //   PUT    /api/patient/physio  { code }  -> link to that physio (uses the invite up)
 //   DELETE /api/patient/physio            -> unlink from current physio
+//   PUT    /api/patient/waitlist { region } -> wait for a physio in that region
+//   DELETE /api/patient/waitlist          -> stop waiting
 // Patients can only link with a one-time invite from the physio (data/invites.js),
 // so a physio never gets patients they didn't agree to. Finding physios (search,
 // profiles, contact details): routes/directory.js.
@@ -16,6 +18,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js'
 import { endPrograms } from '../data/programs.js'
 import { publicUser } from './auth.js'
 import { isPaused, isVerified, maxPatients } from '../data/physioStatus.js'
+import { isRegion, REGION_NEEDED } from '../data/waitlist.js'
 import { inviteState, normalizeInvite } from '../data/invites.js'
 
 const router = Router()
@@ -69,6 +72,7 @@ router.put('/physio', async (req, res, next) => {
     await endPrograms(patient)
     patient.physio = physio._id
     patient.linkedAt = new Date()
+    patient.waitlist = undefined
     await patient.save()
     res.json({ user: await publicUser(patient) })
   } catch (e) {
@@ -82,6 +86,31 @@ router.delete('/physio', async (req, res, next) => {
     await endPrograms(patient) // the plan belonged to that physio
     await patient.save()
     res.json({ user: await publicUser(patient) })
+  } catch (e) {
+    next(e)
+  }
+})
+
+router.put('/waitlist', async (req, res, next) => {
+  try {
+    const patient = req.user
+    const { region } = req.body ?? {}
+    if (!isRegion(region)) return res.status(400).json({ error: REGION_NEEDED })
+    if (patient.physio) return res.status(409).json({ error: 'You already have a physiotherapist' })
+    patient.region = region
+    if (!patient.waitlist?.joinedAt) patient.waitlist = { joinedAt: new Date() }
+    await patient.save()
+    res.json({ user: await publicUser(patient) })
+  } catch (e) {
+    next(e)
+  }
+})
+
+router.delete('/waitlist', async (req, res, next) => {
+  try {
+    req.user.waitlist = undefined
+    await req.user.save()
+    res.json({ user: await publicUser(req.user) })
   } catch (e) {
     next(e)
   }

@@ -37,7 +37,8 @@ export default {
           <li><b>Financial aid (physiotherapists who apply):</b> the aid tracks you choose and their documents: income declaration and proof, municipality or mokhtar letter, graduation dates, displacement, damage or injury evidence, pledge or sponsor letters, and the decision.</li>
           <li><b>Payments:</b> the plan you choose, the Whish Money transfer reference you enter, the amount, and until when you have paid.</li>
           <li><b>Pain and incidents:</b> after a session, patients can rate their pain from 0 to 10 and describe a problem. Your physiotherapist sees it with the session.</li>
-          <li><b>Your region (patients, optional):</b> when signing up, a patient can choose their region. We use it only to show that region first on the Physiotherapists page; physiotherapists do not see it. To change or remove it, email {mailto(B.privacyEmail)}.</li>
+          <li><b>Your region (patients, optional):</b> when signing up, a patient can choose their region. We use it to show that region first on the Physiotherapists page; physiotherapists do not see it. To change or remove it, email {mailto(B.privacyEmail)}.</li>
+          <li><b>Waitlist (patients, optional):</b> if you join the waitlist, we keep the date you joined and when we last emailed you, and we use your region and email address to tell you when a physiotherapist there is taking new patients. We may tell physiotherapists how many people are waiting in each region, never who they are. You leave the list when you connect with a physiotherapist, or at any time in the app or with the link in our email.</li>
         </ul>
         <p>Exercise plans and results are <b>health data</b>. We only use them to run the service for you and your physiotherapist.</p>
 

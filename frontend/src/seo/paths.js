@@ -21,6 +21,7 @@ export const hreflang = (code) => (code === 'hyw' ? 'hy' : code)
 export const SITE_PAGES = {
   '/try': ['Try the live demo · RehabVision', 'See how RehabVision estimates movement and counts repetitions, with your own camera or a sample session. No account needed.'],
   '/for-physiotherapists': ['For physiotherapists · RehabVision', 'Set home exercise plans, review results between visits and see who may need you. Explore a sample workspace without an account.'],
+  '/waitlist': ['Patient waitlist: find a physiotherapist in Lebanon · RehabVision', 'Looking for a physiotherapist in Lebanon who follows your home exercises? Join the free waitlist for your region and we email you when one is taking new patients.'],
 }
 
 // Policy pages: search title and description (English, like the page crawlers see)

@@ -3,6 +3,7 @@
 //   /          -> logged in: the patient or physio home page; visitors: the public website
 //   /try       -> the public demo: own camera, or a sample session without one
 //   /for-physiotherapists -> the page patients share with their physiotherapist
+//   /waitlist  -> patients without a physio: join the waitlist (or leave it, from our email)
 //   /ar, /fr, … -> the public website in that language (seo/paths.js)
 // A new address must also be added to vercel.json, or it is a 404 (seo/seo.test.js checks).
 //   /login     -> log in
@@ -32,7 +33,7 @@ import StorageNotice from './components/StorageNotice'
 import { useLang } from './i18n/AppLanguage'
 import { loadSite } from './i18n/site'
 import { HOME_LANGS, homePath, langOfPath, SITE_PAGES } from './seo/paths'
-import { ForPhysiosPage, LandingPage, TryPage } from './pages/publicPages'
+import { ForPhysiosPage, LandingPage, TryPage, WaitlistPage } from './pages/publicPages'
 
 // The logged-in app: visitors of the public website don't download it
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -54,8 +55,11 @@ const App = () => {
   useEffect(() => { if (user) import('./care/push').then((m) => m.checkIn()) }, [user?._id]) // eslint-disable-line react-hooks/exhaustive-deps -- once per person
   const { pathname, search, hash } = useLocation()
   // "/login?next=demo" (from a demo link): a physio lands on the demo after logging in or signing up.
-  // Only this one place is allowed, so the address can't send people anywhere else.
-  const afterAuth = new URLSearchParams(search).get('next') === 'demo' && user?.role === 'physio' ? '/demo' : '/'
+  // "/login?next=physios&region=…" (from the waitlist email): a patient lands on that region's physios.
+  // Only these two places are allowed, so the address can't send people anywhere else.
+  const asked = new URLSearchParams(search)
+  const afterAuth = asked.get('next') === 'demo' && user?.role === 'physio' ? '/demo'
+    : asked.get('next') === 'physios' && user?.role === 'patient' ? `/physios?region=${encodeURIComponent(asked.get('region') ?? '')}` : '/'
   const { t, lang } = useLang()
   // Fetch the public website's text at the same time as its page, not after it (cached)
   const onHome = pathname === '/' || Boolean(langOfPath(pathname))
@@ -96,11 +100,12 @@ const App = () => {
           <Route key={l} path={homePath(l)} element={user ? <Navigate to="/" replace /> : <LandingPage />} />
         ))}
         {/* Patients: the Physiotherapists page and each physio's own profile page */}
-        <Route path="/physios" element={!user ? <Navigate to="/login" replace /> : user.role === 'patient' ? <HomePage section="physios" /> : <Navigate to="/" replace />} />
+        <Route path="/physios" element={!user ? <Navigate to={`/login?next=physios&${search.slice(1)}`} replace /> : user.role === 'patient' ? <HomePage section="physios" /> : <Navigate to="/" replace />} />
         <Route path="/physios/:publicId" element={!user ? <Navigate to="/login" replace /> : user.role === 'patient' ? <HomePage section="physio" /> : <Navigate to="/" replace />} />
         <Route path="/demo" element={!user ? <Navigate to="/login?next=demo" replace /> : user.role !== 'physio' ? <Navigate to="/" replace /> : user.emailVerified === false ? <CheckEmailScreen /> : <DemoPage />} />
         <Route path="/try" element={<TryPage />} />
         <Route path="/for-physiotherapists" element={<ForPhysiosPage />} />
+        <Route path="/waitlist" element={<WaitlistPage />} />
         <Route path="/join/:code" element={<JoinInvite />} />
         <Route path="/login" element={user ? <Navigate to={afterAuth} replace /> : <LoginPage />} />
         <Route path="/register" element={user ? <Navigate to={afterAuth} replace /> : <RegisterPage />} />

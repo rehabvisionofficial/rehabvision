@@ -3,11 +3,13 @@
 
 import { useId, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useLang } from '../../i18n/AppLanguage'
 import { useSite } from '../../i18n/site'
 import ShareWithPhysio from './ShareWithPhysio'
 import { cleanInvite } from './siteLogic'
 
 export default function PatientsSection() {
+  const { t } = useLang()
   const s = useSite().patients
   const navigate = useNavigate()
   const id = useId()
@@ -39,6 +41,7 @@ export default function PatientsSection() {
             </div>
             {bad && <p id={`${id}e`} className="field-error mt-2">{s.codeError}</p>}
             <p className="mt-6 text-sm text-muted">{s.noInvite} <Link to="/register?role=patient" className="link inline-block py-1">{s.create}</Link></p>
+            <p className="mt-2 text-sm text-muted">{t.wl.cardTitle} <Link to="/waitlist" className="link inline-block py-1">{t.wl.join}</Link></p>
           </form>
         </div>
         <ShareWithPhysio />

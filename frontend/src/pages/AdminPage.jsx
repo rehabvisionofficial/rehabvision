@@ -10,12 +10,13 @@
 
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { BadgeCheck, ClipboardList, CreditCard, Dumbbell, Flag, FlaskConical, Gift, HandHeart, LoaderCircle, LogOut, Megaphone, MessagesSquare, ShieldCheck, UsersRound } from 'lucide-react'
+import { BadgeCheck, ClipboardList, CreditCard, Dumbbell, Flag, FlaskConical, Gift, HandHeart, Hourglass, LoaderCircle, LogOut, Megaphone, MessagesSquare, ShieldCheck, UsersRound } from 'lucide-react'
 import AuthLayout from '../components/AuthLayout'
 import PasswordField from '../components/PasswordField'
 import ReviewPanel from './physio/ReviewPanel'
 import DirectoryAdmin from './admin/DirectoryAdmin'
 import DemoAdmin from './admin/DemoAdmin'
+import WaitlistAdmin from './admin/WaitlistAdmin'
 import Tabs from '../components/Tabs'
 import { api, getAdminToken, setAdminMode, setAdminToken } from '../api'
 import { LanguagePicker, useLang } from '../i18n/AppLanguage'
@@ -80,6 +81,7 @@ const TABS = [
   ['featuring', 'featuring', Megaphone, 'adFeatTitle'], // Physiotherapists page: placements, payments to confirm
   ['reports', 'reports', Flag, 'adModTitle'],            // reported patient notes, profile photos
   ['demo', 'demo', FlaskConical, 'adDemoTitle'],          // physios asking to try /demo with sample patients
+  ['waitlist', null, Hourglass, 'wl'],                   // patients waiting for a physio, by region
   ['physios', null, UsersRound, 'allPhysios'],
 ]
 
@@ -146,12 +148,13 @@ export default function AdminPage() {
           {error && <p role="alert" className="alert-error">{tr(error)}</p>}
           {/* Each area in its own tab; the badge is how many are waiting there */}
           <Tabs label={t.adminTitle} idPrefix="admin-tab" value={tab} onChange={go} prevLabel={t.tabsPrev} nextLabel={t.tabsNext}
-            tabs={TABS.map(([key, count, Icon, label]) => [key, t[label], Icon, count ? summary?.waiting[count] : 0])} />
+            tabs={TABS.map(([key, count, Icon, label]) => [key, key === 'waitlist' ? t.wl.admin : t[label], Icon, count ? summary?.waiting[count] : 0])} />
           {summary && total === 0 && <p className="text-sm text-muted">{t.adminAllClear}</p>}
         </section>
 
         <div id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`} key={tab} className="animate-fade-up">
           {tab === 'demo' ? <DemoAdmin onChanged={load} />
+            : tab === 'waitlist' ? <WaitlistAdmin />
             : tab === 'featuring' || tab === 'reports'
             ? <DirectoryAdmin tab={tab} onChanged={load} />
             : <ReviewPanel tab={tab} onChanged={load} />}

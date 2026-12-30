@@ -61,6 +61,7 @@ Pages (a bar at the bottom on phones, tabs at the top on computers): "Today" (ho
 - A patient needs a physiotherapist on RehabVision; the physio chooses the exercises. Patients can't add a physio themselves: the physio sends them a personal invite.
   1. To find one, browse "Physiotherapists", open a profile and contact them (WhatsApp button or clinic details on the profile), and ask for an invite. The list itself does not connect anyone.
   2. Open the invite link the physio sent (it opens RehabVision and fills in the code; sign up first if needed), or type the invite code (looks like K7QM-29XH) on "Today" or "Care team", check the name, then confirm.
+- No physiotherapist yet: a patient can join the waitlist for their region (rehabvision.org/waitlist, or "Today" / "Care team" when logged in). We email them when a physiotherapist there can take new patients. There is no promised date and no reserved place, and they can leave the list at any time.
 - Each invite works once and expires after 14 days; if it says the code is not valid, ask the physio for a new one.
 - A patient has one physiotherapist at a time. Adding another replaces the current one and ends the current program. To disconnect, open Care team > "Disconnect": the exercises end today, the physio can no longer see anything, and you can no longer write to each other. Past sessions and messages stay in the patient's own history.
 - If a physio "can't take new patients right now", their plan is full or their account is paused: choose another physio or ask them.

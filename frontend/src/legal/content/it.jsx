@@ -33,7 +33,8 @@ export default {
           <li><b>Aiuto economico (fisioterapisti che lo richiedono):</b> i percorsi scelti e i relativi documenti: dichiarazione e prove di reddito, lettera del comune o del mokhtar, date di laurea, prove di sfollamento, danni o lesioni, lettere di impegno o dello sponsor, e la decisione.</li>
           <li><b>Pagamenti:</b> il piano scelto, il riferimento del trasferimento Whish Money che inserisci, l’importo e fino a quando hai pagato.</li>
           <li><b>Dolore e incidenti:</b> dopo una sessione i pazienti possono valutare il dolore da 0 a 10 e descrivere un problema. Il tuo fisioterapista lo vede insieme alla sessione.</li>
-          <li><b>La tua regione (pazienti, facoltativa):</b> alla registrazione un paziente può scegliere la propria regione. La usiamo solo per mostrare prima quella regione nella pagina Fisioterapisti; i fisioterapisti non la vedono. Per modificarla o cancellarla, scrivi a {mailto(B.privacyEmail)}.</li>
+          <li><b>La tua regione (pazienti, facoltativa):</b> alla registrazione un paziente può scegliere la propria regione. La usiamo per mostrare prima quella regione nella pagina Fisioterapisti; i fisioterapisti non la vedono. Per modificarla o cancellarla, scrivi a {mailto(B.privacyEmail)}.</li>
+          <li><b>Lista d’attesa (pazienti, facoltativa):</b> se entri nella lista d’attesa, conserviamo la data di iscrizione e quella della nostra ultima email, e usiamo la tua regione e il tuo indirizzo email per avvisarti quando un fisioterapista della zona accetta nuovi pazienti. Possiamo dire ai fisioterapisti quante persone aspettano in ogni regione, mai chi sono. Esci dalla lista quando ti colleghi a un fisioterapista, o in qualsiasi momento nell’app o con il link nella nostra email.</li>
         </ul>
         <p>I piani e i risultati degli esercizi sono <b>dati sanitari</b>. Li usiamo solo per fornire il servizio a te e al tuo fisioterapista.</p>
 

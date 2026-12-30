@@ -30,6 +30,8 @@ const RegisterPage = () => {
   const { t, tr } = useLang()
   const [params, setParams] = useSearchParams()
   const role = ROLES.find((r) => r === params.get('role')) // undefined: not chosen yet
+  // From /waitlist: the same patient account, but the region is needed
+  const waitlist = role === 'patient' && params.get('waitlist') === '1'
   const [form, setForm] = useState({ name: '', email: '', password: '', referralId: '', region: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -42,7 +44,7 @@ const RegisterPage = () => {
     setError('')
     setBusy(true)
     try {
-      await register({ ...form, role }) // App.jsx then sends the user to "/" (or the demo)
+      await register({ ...form, role, waitlist }) // App.jsx then sends the user to "/" (or the demo)
     } catch (err) {
       setError(err.message)
       setBusy(false)
@@ -55,9 +57,9 @@ const RegisterPage = () => {
   )
 
   return (
-    <AuthLayout aside={role && <NextSteps role={role} />}>
+    <AuthLayout aside={role && <NextSteps role={role} waitlist={waitlist} />}>
       <main className="auth-card">
-        <h1 className="mb-7 text-3xl font-semibold">{!role ? t.titles['/register'] : role === 'physio' ? t.pub.newPhysio : t.pub.newPatient}</h1>
+        <h1 className="mb-7 text-3xl font-semibold">{!role ? t.titles['/register'] : role === 'physio' ? t.pub.newPhysio : waitlist ? t.wl.join : t.pub.newPatient}</h1>
         {role !== 'physio' && invited() && <p role="note" className="-mt-3 mb-6 rounded-2xl bg-accent-tint px-4 py-3 text-sm text-accent-hover">{t.pub.invited}</p>}
         {!role && (
           <>
@@ -118,12 +120,12 @@ const RegisterPage = () => {
 
           {role === 'patient' && (
             <>
-              <label className="form-label" htmlFor="reg-region">{t.regRegion}</label>
-              <select id="reg-region" className="field" value={form.region} onChange={update('region')} aria-describedby="reg-region-help">
-                <option value="">{t.regRegionSkip}</option>
+              <label className="form-label" htmlFor="reg-region">{waitlist ? t.wl.region : t.regRegion}</label>
+              <select id="reg-region" className="field" value={form.region} onChange={update('region')} aria-describedby="reg-region-help" required={waitlist}>
+                <option value="">{waitlist ? t.wl.regionPick : t.regRegionSkip}</option>
                 {Object.keys(REGIONS).map((r) => <option key={r} value={r}>{t.regions[r]}</option>)}
               </select>
-              <p id="reg-region-help" className="-mt-1 text-xs text-muted">{t.regRegionHelp}</p>
+              <p id="reg-region-help" className="-mt-1 text-xs text-muted">{waitlist ? t.wl.regionHelp : t.regRegionHelp}</p>
             </>
           )}
 
@@ -140,7 +142,7 @@ const RegisterPage = () => {
 
           {error && <p role="alert" className="alert-error">{tr(error)}</p>}
           <button className="btn-primary btn-lg mt-2 w-full" disabled={busy}>
-            {busy ? <><LoaderCircle aria-hidden className="animate-spin" /> {t.creating}</> : t.createAccount}
+            {busy ? <><LoaderCircle aria-hidden className="animate-spin" /> {t.creating}</> : waitlist ? t.wl.join : t.createAccount}
           </button>
         </form>}
         <p className="mt-6 text-center text-sm text-muted">{t.haveAccount} <Link className="link" to={params.get('next') === 'demo' ? '/login?next=demo' : '/login'}>{t.logIn}</Link></p>
@@ -150,7 +152,7 @@ const RegisterPage = () => {
 }
 
 // What happens after signing up, so the first steps (and the trial) are no surprise
-function NextSteps({ role }) {
+function NextSteps({ role, waitlist }) {
   const { t, lang } = useLang()
   const physio = role === 'physio'
   const maya = SAMPLE_PATIENTS[0]
@@ -169,7 +171,7 @@ function NextSteps({ role }) {
       <div className="p-6 sm:p-8">
         <h2 className="text-xl font-semibold text-white">{t.pub.nextTitle}</h2>
         <ol className="mt-4 flex flex-col gap-3">
-          {(physio ? t.pub.nextPhysio : t.pub.nextPatient).map((x, i) => (
+          {(physio ? t.pub.nextPhysio : waitlist ? t.wl.steps : t.pub.nextPatient).map((x, i) => (
             <li key={x} className="flex gap-3 text-sm"><span aria-hidden className="w-4 shrink-0 font-semibold tabular-nums text-amber">{i + 1}</span><span className="text-white/90">{x}</span></li>
           ))}
         </ol>

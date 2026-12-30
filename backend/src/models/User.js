@@ -162,6 +162,8 @@ const userSchema = new mongoose.Schema(
     },
     // (exercises above is a copy of the Program version in effect, see models/Program.js)
     linkedAt: Date,                    // when they joined their current physio
+    // Waiting for a physio in their region (data/waitlist.js); gone once they have one
+    waitlist: { type: { _id: false, joinedAt: Date, notifiedAt: Date }, default: undefined },
     planSeen: Number,                  // newest program version they opened
     // Breaks set by the physio: [{ from, until|null }] in YYYY-MM-DD
     programPauses: { type: [{ _id: false, from: String, until: { type: String, default: null }, at: Date }], default: undefined },

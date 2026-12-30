@@ -8,6 +8,7 @@
 //   PUT  /api/auth/lang      { lang } (logged in)             -> the app language, for emails
 //   POST /api/auth/verify-email        { token }               -> { ok }  (link from the sign-up email)
 //   POST /api/auth/resend-verification (logged in)            -> { ok }  a new confirmation email
+//   POST /api/auth/leave-waitlist      { token }               -> { ok }  (link from the waitlist email)
 //   PUT  /api/auth/tour-done           (logged in)            -> { ok }  first-login guide finished
 // register and login also take { lang }, the app language in use.
 // =============================================================================
@@ -21,7 +22,7 @@ import { authLimiter, resetLimiter, verifyEmailLimiter } from '../middleware/rat
 import { sendPasswordResetEmail } from '../config/mailer.js'
 import { sendVerifyEmail } from '../config/verifyMail.js'
 import { clientUrl } from '../config/deploy.js'
-import { REGIONS } from '../data/pricing.js'
+import { isRegion, leaveWaitlist, readLeaveToken, REGION_NEEDED } from '../data/waitlist.js'
 import { currentProgram, loadPrograms, zoneOf } from '../data/programs.js'
 import { isPausedOn, localDate } from '../shared/schedule.js'
 
@@ -75,7 +76,7 @@ export async function publicUser(user) {
 
 router.post('/register', authLimiter, async (req, res, next) => {
   try {
-    const { name, email, password, role, referralId, lang, region } = req.body ?? {}
+    const { name, email, password, role, referralId, lang, region, waitlist } = req.body ?? {}
 
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 100) {
       return res.status(400).json({ error: 'Please enter your name (max 100 characters)' })
@@ -91,6 +92,9 @@ router.post('/register', authLimiter, async (req, res, next) => {
       return res.status(400).json({ error: 'Role must be "patient" or "physio"' })
     }
 
+    const joining = role === 'patient' && waitlist === true
+    if (joining && !isRegion(region)) return res.status(400).json({ error: REGION_NEEDED })
+
     const normalizedEmail = email.trim().toLowerCase()
     if (await User.exists({ email: normalizedEmail })) {
       return res.status(409).json({ error: 'An account with this email already exists' })
@@ -104,7 +108,8 @@ router.post('/register', authLimiter, async (req, res, next) => {
     }
     if (role === 'patient') base.exercises = []
     // optional: pre-selects their region on the Physiotherapists page
-    if (role === 'patient' && typeof region === 'string' && Object.hasOwn(REGIONS, region)) base.region = region
+    if (role === 'patient' && isRegion(region)) base.region = region
+    if (joining) base.waitlist = { joinedAt: new Date() }
     // Physio-to-physio referral: both get a free month once the new physio is verified
     if (role === 'physio' && typeof referralId === 'string' && referralId.trim()) {
       const referrer = await User.findOne({ publicId: referralId.trim().toUpperCase(), role: 'physio' }, '_id')
@@ -256,6 +261,18 @@ router.post('/verify-email', authLimiter, async (req, res, next) => {
     user.emailTokenHash = undefined
     user.emailTokenExpires = undefined
     await user.save()
+    res.json({ ok: true })
+  } catch (e) {
+    next(e)
+  }
+})
+
+// The link in the waitlist email, so leaving needs no login
+router.post('/leave-waitlist', async (req, res, next) => {
+  try {
+    const id = readLeaveToken(req.body?.token)
+    if (!id) return res.status(400).json({ error: 'This link is not valid' })
+    await leaveWaitlist(id)
     res.json({ ok: true })
   } catch (e) {
     next(e)

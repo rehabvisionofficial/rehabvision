@@ -33,7 +33,8 @@ export default {
           <li><b>Maddi destek (başvuran fizyoterapistler):</b> seçtiğiniz destek yolları ve belgeleri: gelir beyanı ve kanıtı, belediye veya muhtar yazısı, mezuniyet tarihleri, yerinden edilme, hasar veya yaralanma kanıtları, taahhüt veya sponsor yazıları ve karar.</li>
           <li><b>Ödemeler:</b> seçtiğiniz plan, girdiğiniz Whish Money transfer referansı, tutar ve hangi tarihe kadar ödeme yaptığınız.</li>
           <li><b>Ağrı ve olaylar:</b> bir seanstan sonra hastalar ağrılarını 0’dan 10’a kadar puanlayabilir ve bir sorunu anlatabilir. Fizyoterapistiniz bunu seansla birlikte görür.</li>
-          <li><b>Bölgeniz (hastalar, isteğe bağlı):</b> kayıt olurken hasta bölgesini seçebilir. Bunu yalnızca Fizyoterapistler sayfasında o bölgeyi önce göstermek için kullanırız; fizyoterapistler bunu görmez. Değiştirmek veya silmek için {mailto(B.privacyEmail)} adresine yazın.</li>
+          <li><b>Bölgeniz (hastalar, isteğe bağlı):</b> kayıt olurken hasta bölgesini seçebilir. Bunu Fizyoterapistler sayfasında o bölgeyi önce göstermek için kullanırız; fizyoterapistler bunu görmez. Değiştirmek veya silmek için {mailto(B.privacyEmail)} adresine yazın.</li>
+          <li><b>Bekleme listesi (hastalar, isteğe bağlı):</b> bekleme listesine katılırsanız katılma tarihinizi ve size son yazdığımız tarihi saklarız; bölgenizi ve e-posta adresinizi, orada bir fizyoterapist yeni hasta kabul ettiğinde size haber vermek için kullanırız. Fizyoterapistlere her bölgede kaç kişinin beklediğini söyleyebiliriz, kim olduklarını asla söylemeyiz. Bir fizyoterapiste bağlandığınızda ya da istediğiniz zaman uygulamadan veya e-postamızdaki bağlantıyla listeden çıkarsınız.</li>
         </ul>
         <p>Egzersiz planları ve sonuçları <b>sağlık verisidir</b>. Bunları yalnızca size ve fizyoterapistinize hizmet sunmak için kullanırız.</p>
 

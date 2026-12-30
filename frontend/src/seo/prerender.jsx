@@ -16,11 +16,12 @@ import { loadSite } from '../i18n/site'
 import ForPhysiosPage from '../pages/ForPhysiosPage'
 import LandingPage from '../pages/LandingPage'
 import TryPage from '../pages/TryPage'
+import WaitlistPage from '../pages/WaitlistPage'
 import { llmsTxt, structuredData } from './facts'
 import { homePath, hreflang, POLICY_PAGES, SITE, SITE_PAGES } from './paths'
 
 const COMPONENTS = {
-  '/try': TryPage, '/for-physiotherapists': ForPhysiosPage,
+  '/try': TryPage, '/for-physiotherapists': ForPhysiosPage, '/waitlist': WaitlistPage,
   '/pricing': Legal.PricingPage, '/privacy': Legal.PrivacyPage, '/terms': Legal.TermsPage,
   '/cookies': Legal.CookiesPage, '/accessibility': Legal.AccessibilityPage,
 }

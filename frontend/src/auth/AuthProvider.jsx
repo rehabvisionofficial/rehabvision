@@ -46,8 +46,8 @@ export default function AuthProvider({ children }) {
     return data.user;
   }, [lang]);
 
-  const register = useCallback(async ({ name, email, password, role, referralId, region }) => {
-    const data = await api("/auth/register", { method: "POST", body: { name, email, password, role, referralId: referralId || undefined, region: region || undefined, lang } });
+  const register = useCallback(async ({ name, email, password, role, referralId, region, waitlist }) => {
+    const data = await api("/auth/register", { method: "POST", body: { name, email, password, role, referralId: referralId || undefined, region: region || undefined, waitlist, lang } });
     setToken(data.token);
     setUser(data.user);
     return data.user;

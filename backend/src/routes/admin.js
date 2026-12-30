@@ -15,6 +15,7 @@
 //   GET  /api/admin/demo-requests            -> physios asking for demo access, and those who have it
 //   POST /api/admin/demo-requests/:id        { decision: 'approve'|'reject'|'revoke', note }
 //   ...and the Physiotherapists page tools (featuring, reported notes, photos): routes/adminDirectory.js
+//   ...and the patient waitlist: routes/adminWaitlist.js
 // =============================================================================
 
 import { Router } from 'express'
@@ -35,6 +36,7 @@ import Rating from '../models/Rating.js'
 import { sendBillingEmail } from '../config/billingMail.js'
 import Invoice, { nextInvoiceNumber } from '../models/Invoice.js'
 import directoryAdminRoutes from './adminDirectory.js'
+import waitlistAdminRoutes from './adminWaitlist.js'
 import Session from '../models/Session.js'
 import { decide as decideDemo } from '../data/demo.js'
 
@@ -517,5 +519,6 @@ router.post('/feedback/:id', async (req, res, next) => {
 
 // Physiotherapists page: featuring, ratings moderation, profile photos (routes/adminDirectory.js)
 router.use(directoryAdminRoutes)
+router.use(waitlistAdminRoutes)
 
 export default router

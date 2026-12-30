@@ -18,7 +18,7 @@ export default function PublicFooter() {
   const legal = [['/privacy', t.linkPrivacy], ['/terms', t.linkTerms], ['/pricing', t.linkPricing], ['/cookies', t.linkCookies], ['/accessibility', t.linkAccessibility]]
   // Logged in, "/" is the app itself, so links into the home page's sections would lead nowhere
   const groups = user ? [[p.footSupport, legal]] : [
-    [p.footProduct, [[`${home}#how`, p.how], ['/try', p.demo], ['/for-physiotherapists', p.preview], [`${home}#pricing`, p.pricing]]],
+    [p.footProduct, [[`${home}#how`, p.how], ['/try', p.demo], ['/for-physiotherapists', p.preview], ['/waitlist', t.wl.admin], [`${home}#pricing`, p.pricing]]],
     [p.footCompany, [[`${home}#about`, p.about], [`${home}#pilot`, p.pilot]]],
     [p.footSupport, [[`${home}#faq`, p.faq], ...legal]],
   ]

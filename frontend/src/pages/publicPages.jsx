@@ -23,10 +23,11 @@ function page(load) {
 export const [LandingPage, loadLanding] = page(() => import('./LandingPage'))
 export const [TryPage, loadTry] = page(() => import('./TryPage'))
 export const [ForPhysiosPage, loadForPhysios] = page(() => import('./ForPhysiosPage'))
+export const [WaitlistPage, loadWaitlist] = page(() => import('./WaitlistPage'))
 
 // "/" and the pages without a language address are ready-made in English only
 export function loadPublic(path) {
   if (path in POLICY_PAGES) return loadLegal()
-  const load = { '/try': loadTry, '/for-physiotherapists': loadForPhysios }[path] ?? loadLanding
+  const load = { '/try': loadTry, '/for-physiotherapists': loadForPhysios, '/waitlist': loadWaitlist }[path] ?? loadLanding
   return Promise.all([load(), loadSite(langOfPath(path) ?? 'en')])
 }

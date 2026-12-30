@@ -11,6 +11,7 @@ import { longDay } from '../../care/text'
 import { isPausedOn } from '../../shared/schedule.js'
 import useConfirm from '../../components/useConfirm'
 import JoinPhysio from './JoinPhysio'
+import Waitlist from './Waitlist'
 
 export default function CareTeam() {
   const { user, setUser, logout } = useAuth()
@@ -45,6 +46,7 @@ export default function CareTeam() {
       ) : (
         <section className="hero-card"><h3 className="text-xl font-semibold">{c.today.unlinkedTitle}</h3><p>{c.today.unlinkedText}</p><JoinPhysio /></section>
       )}
+      {!user.physio && <Waitlist />}
       <Link to="/physios" className="card card-hover flex items-center gap-4 p-5" data-tour="physios">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent-tint text-accent"><UsersRound aria-hidden className="h-6 w-6" /></span>
         <span className="min-w-0 flex-1"><span className="block text-lg font-semibold text-ink">{c.findOthers}</span><span className="block text-sm text-muted">{c.findOthersHelp}</span></span>
