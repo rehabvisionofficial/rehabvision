@@ -65,8 +65,8 @@ export default function TherapistPreview({ intro = true }) {
                         className={`flex h-full w-full flex-col items-start gap-0.5 rounded-xl px-3 py-2.5 text-start transition ${p.id === id ? 'bg-white shadow-soft ring-2 ring-accent' : 'hover:bg-white'}`}>
                         <span className="font-semibold"><bdi>{p.name}</bdi></span>
                         <span className="text-sm leading-snug text-muted max-sm:hidden">{names[p.plan.exerciseId]}</span>
-                        <span className={`mt-1 flex items-center gap-1.5 text-start text-sm font-semibold leading-snug ${flagged ? 'text-amber-ink' : 'text-accent-hover'}`}>
-                          {flagged && <TriangleAlert aria-hidden className="h-4 w-4" />}{flagged ? s.attention : s.onTrack}
+                        <span className={`mt-1 flex items-center max-w-full gap-1.5 text-start text-sm font-semibold leading-snug ${flagged ? 'text-amber-ink' : 'text-accent-hover'}`}>
+                          {flagged && <TriangleAlert aria-hidden className="h-4 w-4 shrink-0" />}<span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{flagged ? s.attention : s.onTrack}</span>
                         </span>
                       </button>
                     </li>

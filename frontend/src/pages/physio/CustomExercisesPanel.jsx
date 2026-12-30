@@ -12,29 +12,45 @@
 // translated (i18n/custom.js).
 // =============================================================================
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { Camera, LoaderCircle, Pencil, PersonStanding, Send, Sparkles, Trash2, X } from 'lucide-react'
 import { api } from '../../api'
 import { useLang, APP_LANGS } from '../../i18n/AppLanguage'
 import useConfirm from '../../components/useConfirm'
+import { Menu, More } from '../../components/More'
+import { reveal } from '../../components/reveal'
 import Mannequin from '../../components/Mannequin'
 import ExerciseCoach from '../../pose/ExerciseCoach'
+import ExerciseDemo from '../../show/ExerciseDemo'
 import { ResourcePicker } from '../../components/ExerciseResources'
 import { MOVEMENTS, registerCustomExercises } from '../../pose/angles'
 import { detectMovement, recordingFor, upgradeRecording } from '../../pose/mannequin'
+import { fromRecording, toRecording } from '../../body/motion'
+import { fromDemonstration, motionOf, partsFor, proposeParts } from '../../body/parts'
+import { choiceOf, fromChoice, sideChoices } from '../../shared/motion'
 
 const POSITIONS = ['standing', 'sitting', 'lying_back', 'lying_front', 'lying_side']
 const DRAFT_ID = 'custom:draft' // try-out of an unsaved exercise
+// The new 3D body editor, for comparing. Only in the development server: a release build leaves it out.
+const BodyEditor = import.meta.env.DEV ? lazy(() => import('../../body/BodyEditor')) : null
+const Demonstrate = import.meta.env.DEV ? lazy(() => import('../../demonstrate/Demonstrate')) : null // English only until the team decides
+
+// The positions as text, to see whether they were changed by hand since the angles were set
+const posed = (rec) => (rec.frames.length < 2 ? null : JSON.stringify(toRecording(fromRecording(rec)).frames))
 
 const emptyDraft = (lang) => ({
   aiMade: false, aiRound: 0, name: '', movement: 'knee_flexion', side: 'right', position: 'standing',
   startAngle: '0', endAngle: '90', setup: '', stepsText: '', camera: '', equipment: '',
   holdSeconds: '0', defaultReps: '10', lang,
-  recording: { view: 'side', side: 'r', frames: [] },
+  recording: { view: 'side', side: 'r', frames: [] }, parts: [], kept: null,
 })
 
-const fromEntry = (e) => ({
+const fromEntry = (e) => { const x = readEntry(e), on = e.motion?.joints ?? []
+  // what was saved stays as it was until the pose is changed; other joints that move are offered
+  const more = proposeParts(x.recording, { movement: e.movement, side: e.side === 'both' ? on[0]?.side ?? 'right' : e.side }).parts.filter((p) => !on.some((j) => j.movement === p.movement && j.side === p.side))
+  return { ...x, kept: posed(x.recording), rhythm: e.side === 'both' ? e.motion?.rhythm : undefined, parts: [...on.map((j) => ({ ...j, on: true })), ...more.map((p) => ({ ...p, on: false }))] } }
+const readEntry = (e) => ({
   id: e.id.slice('custom:'.length), aiMade: e.source === 'ai', aiRound: 0, name: e.name, movement: e.movement, side: e.side, position: e.position,
   startAngle: String(e.illustrative_motion_deg.start), endAngle: String(e.illustrative_motion_deg.end),
   setup: e.setup, stepsText: e.ideal_form.join('\n'), camera: e.measurement.preferred_camera_view ?? '',
@@ -147,27 +163,36 @@ function Editor({ initial, onCancel, onSaved, onTry }) {
   const found = useMemo(() => detectMovement(d.recording), [d.recording])
   const heelRaise = d.movement === 'heel_raise' && found?.movement === 'ankle_plantarflexion'
   const detected = found && heelRaise ? { ...found, movement: 'heel_raise' } : found
+  // Joints on both sides that move as one are proposed together (body/parts.js); each can be taken out.
   useEffect(() => {
-    if (found) setD((x) => ({ ...x, movement: x.movement === 'heel_raise' && found.movement === 'ankle_plantarflexion' ? 'heel_raise' : found.movement,
-      side: found.side, startAngle: String(found.startAngle), endAngle: String(found.endAngle) }))
+    if (found) setD((x) => {
+      if (x.kept && posed(x.recording) === x.kept) return x // as it was saved or demonstrated
+      const movement = x.movement === 'heel_raise' && found.movement === 'ankle_plantarflexion' ? 'heel_raise' : found.movement, { choice, parts } = proposeParts(x.recording, { ...found, movement })
+      return { ...x, kept: null, movement, ...fromChoice(choice), parts, startAngle: String(found.startAngle), endAngle: String(found.endAngle) }
+    })
   }, [found])
+  const choices = sideChoices('', d.movement), choice = choiceOf(d)
+  const pickMovement = (movement) => { const fits = sideChoices('', movement).includes(choice); set({ movement, ...(fits ? {} : { side: 'right', rhythm: undefined }) }) }
+  const others = d.parts.filter((p) => p.movement !== d.movement)
 
   // a new draft: fresh body model (aiRound) showing the AI's end pose
   const fromAi = (x) => setD((y) => ({
-    ...y, aiMade: true, aiRound: y.aiRound + 1, name: x.name, movement: x.movement, position: x.position, side: x.side,
+    ...y, aiMade: true, kept: null, rhythm: undefined, parts: [], aiRound: y.aiRound + 1, name: x.name, movement: x.movement, position: x.position, side: x.side,
     startAngle: String(x.startAngle), endAngle: String(x.endAngle), setup: x.setup, stepsText: x.steps.join('\n'),
     camera: x.camera, equipment: x.equipment, holdSeconds: String(x.holdSeconds), defaultReps: String(x.defaultReps),
     recording: recordingFor(x),
   }))
 
+  const angles = () => ({ startAngle: Math.round(Number(d.startAngle)), endAngle: Math.round(Number(d.endAngle)) })
+  const times = d.recording.times?.move.length === d.recording.frames.length ? { times: d.recording.times } : {}
   const body = () => ({
     name: d.name, movement: d.movement, source: d.aiMade ? 'ai' : 'mannequin', position: d.position, side: d.side,
-    startAngle: Math.round(Number(d.startAngle)), endAngle: Math.round(Number(d.endAngle)),
+    ...angles(), motion: motionOf(d.parts, { movement: d.movement, side: d.side, rhythm: d.rhythm, ...angles() }),
     setup: d.setup, steps: d.stepsText.split('\n').map((s) => s.trim()).filter(Boolean),
     camera: d.camera, equipment: d.equipment, holdSeconds: Math.round(Number(d.holdSeconds) || 0),
     defaultReps: Math.round(Number(d.defaultReps) || 10), lang: d.lang,
     pose: d.recording.frames.length >= 2
-      ? { view: d.recording.view, side: d.recording.side, frames: d.recording.frames } : null,
+      ? { view: d.recording.view, side: d.recording.side, frames: d.recording.frames, ...times } : null,
   })
 
   const save = async (e) => {
@@ -186,12 +211,15 @@ function Editor({ initial, onCancel, onSaved, onTry }) {
   }
 
   const movementLabel = (m) => t[`cxMove_${m}`]
+  // Values changed by hand stay readable while that part is closed
+  const adjusted = detected && d.side !== 'both' && !d.kept && [[d.movement, detected.movement], [d.side, detected.side], [d.startAngle, detected.startAngle], [d.endAngle, detected.endAngle]].some(([a, b]) => String(a) !== String(b))
   const cameraHint = MOVEMENTS[d.movement]?.view === 'front' ? t.cxCameraFront : t.cxCameraSide
   const c = t.care
 
   // Five steps on one form. All stay in the page (hidden), so nothing typed or posed is lost.
-  const [stage, setStage] = useState(d.id ? 1 : 0)
+  const [stage, setStage] = useState(d.id ? 1 : d.kept ? 2 : 0)
   const top = useRef(null)
+  const [newBody, setNewBody] = useState(Boolean(BodyEditor))
   const show = (i) => { setStage(i); requestAnimationFrame(() => { top.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); top.current?.focus({ preventScroll: true }) }) }
   const part = (i) => ({ hidden: stage !== i, 'data-stage': i })
   // Saving or trying: go to the first field that still needs something
@@ -199,7 +227,7 @@ function Editor({ initial, onCancel, onSaved, onTry }) {
     const bad = form.querySelector(':invalid:not(fieldset)')
     if (!bad) return true
     setStage(Number(bad.closest('[data-stage]').dataset.stage))
-    requestAnimationFrame(() => { bad.focus(); bad.reportValidity() })
+    reveal(bad, () => bad.reportValidity()) // it may be in a closed part
     return false
   }
 
@@ -222,24 +250,45 @@ function Editor({ initial, onCancel, onSaved, onTry }) {
 
       <section {...part(1)} className="flex flex-col gap-3">
         <h4 className="font-semibold">{t.cxRecTitle}</h4>
-        <Mannequin key={d.aiRound} recording={d.recording} onChange={(recording) => set({ recording })} />
+        {BodyEditor && (
+          <div className="segmented max-w-md text-sm font-semibold" lang="en" dir="ltr">
+            <span className="segmented-indicator" aria-hidden />
+            {[[true, 'New body (preview)'], [false, 'Current editor']].map(([v, label]) => <label key={label}><input className="sr-only" type="radio" name="body-editor" checked={newBody === v} onChange={() => setNewBody(v)} />{label}</label>)}
+          </div>
+        )}
+        {newBody
+          ? <Suspense fallback={<div className="skeleton h-96" aria-label={t.loading} />}><BodyEditor key={d.aiRound} recording={d.recording} onChange={(recording) => set({ recording })} /></Suspense>
+          : <Mannequin key={d.aiRound} recording={d.recording} onChange={(recording) => set({ recording })} />}
       </section>
 
       <section {...part(2)} className="grid gap-4 sm:grid-cols-2">
         <p className={`sm:col-span-2 ${detected ? 'alert-success text-sm' : 'well text-sm text-muted'}`} aria-live="polite" data-tour="cx-detected">
           {detected
-            ? t.cxDetected(movementLabel(detected.movement), detected.side === 'right' ? t.right : t.left, detected.startAngle, detected.endAngle)
+            ? d.side === 'both' || d.kept ? <bdi>{movementLabel(d.movement)} · {t[choice]} · {d.startAngle}° → {d.endAngle}°</bdi> : t.cxDetected(movementLabel(detected.movement), t[choice], detected.startAngle, detected.endAngle)
             : d.recording.frames.length >= 2 ? t.cxNoMovement : t.cxRecordFirst}
         </p>
+        {others.length > 0 && (
+          <fieldset className="flex flex-col gap-2 sm:col-span-2" data-parts>
+            <legend className="pb-1 text-sm font-semibold text-ink">{c.cx.joints}</legend>
+            {others.map((p) => (
+              <label key={p.movement + p.side} className="flex items-center gap-2 text-sm text-body"><input type="checkbox" className="h-5 w-5" checked={p.on} onChange={(e) => set({ parts: d.parts.map((x) => (x === p ? { ...x, on: e.target.checked } : x)) })} />
+                <bdi>{movementLabel(p.movement)} · {t[p.side]} · {p.start}° → {p.end}°</bdi></label>
+            ))}
+          </fieldset>
+        )}
+        <p className="notice sm:col-span-2">{c.cx.limit}</p>
+        {['wrist', 'hand'].includes(MOVEMENTS[d.movement]?.joint) && <p className="well text-sm sm:col-span-2">{t.cxHandNote}</p>}
+        {/* filled in from the poses; open when nothing was recognised */}
+        <More className="sm:col-span-2" label={c.simple.adjust} open={!detected} hint={adjusted && `${movementLabel(d.movement)} · ${t[choice]} · ${d.startAngle}° → ${d.endAngle}°`}>
+        <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t.cxMovement} help={t.cxMovementDetectedHelp}>
-          <select className="field" value={d.movement} onChange={(e) => set({ movement: e.target.value })}>
+          <select className="field" value={d.movement} onChange={(e) => pickMovement(e.target.value)}>
             {Object.keys(MOVEMENTS).map((m) => <option key={m} value={m}>{movementLabel(m)}</option>)}
           </select>
         </Field>
         <Field label={t.side}>
-          <select className="field" value={d.side} onChange={(e) => set({ side: e.target.value })}>
-            <option value="left">{t.left}</option>
-            <option value="right">{t.right}</option>
+          <select className="field" value={choice} onChange={(e) => set({ ...fromChoice(e.target.value), parts: partsFor(d.parts, d.movement, e.target.value) })}>
+            {choices.map((v) => <option key={v} value={v}>{t[v]}</option>)}
           </select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
@@ -251,18 +300,13 @@ function Editor({ initial, onCancel, onSaved, onTry }) {
             {POSITIONS.map((p) => <option key={p} value={p}>{t[`cxPos_${p}`]}</option>)}
           </select>
         </Field>
-        <p className="notice sm:col-span-2">{c.cx.limit}</p>
-        {['wrist', 'hand'].includes(MOVEMENTS[d.movement]?.joint) && <p className="well text-sm sm:col-span-2">{t.cxHandNote}</p>}
+        </div>
+        </More>
       </section>
 
       <section {...part(3)} className="grid gap-4 sm:grid-cols-2" data-tour="cx-text">
         <Field label={t.cxName} help={t.cxNameHelp} wide>
           <input className="field" required maxLength={80} value={d.name} onChange={(e) => set({ name: e.target.value })} dir="auto" lang={d.lang} />
-        </Field>
-        <Field label={t.cxWriteLang} help={t.cxWriteLangHelp} wide>
-          <select className="field" value={d.lang} onChange={(e) => set({ lang: e.target.value })}>
-            {APP_LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
-          </select>
         </Field>
         <Field label={t.cxSetup} wide>
           <textarea className="field min-h-[5rem]" required maxLength={400} value={d.setup} placeholder={t.cxSetupPh}
@@ -271,6 +315,13 @@ function Editor({ initial, onCancel, onSaved, onTry }) {
         <Field label={t.cxSteps} help={t.cxStepsHelp} wide>
           <textarea className="field min-h-[8rem]" required value={d.stepsText} placeholder={t.cxStepsPh}
             onChange={(e) => set({ stepsText: e.target.value })} dir="auto" lang={d.lang} />
+        </Field>
+        <More className="sm:col-span-2" label={c.simple.options} hint={[d.lang !== lang && APP_LANGS.find((l) => l.code === d.lang)?.label, d.camera.trim() && t.cxCamera, d.equipment.trim(), Number(d.holdSeconds) > 0 && c.holdFor(d.holdSeconds)].filter(Boolean).join(' · ')}>
+        <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t.cxWriteLang} help={t.cxWriteLangHelp} wide>
+          <select className="field" value={d.lang} onChange={(e) => set({ lang: e.target.value })}>
+            {APP_LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
+          </select>
         </Field>
         <Field label={t.cxCamera} wide>
           <input className="field" maxLength={200} value={d.camera} placeholder={cameraHint} onChange={(e) => set({ camera: e.target.value })} dir="auto" lang={d.lang} />
@@ -282,12 +333,15 @@ function Editor({ initial, onCancel, onSaved, onTry }) {
           <Field label={t.cxHold}><input className="field" type="number" min="0" max="60" value={d.holdSeconds} onChange={(e) => set({ holdSeconds: e.target.value })} /></Field>
           <Field label={t.cxReps}><input className="field" type="number" min="1" max="100" value={d.defaultReps} onChange={(e) => set({ defaultReps: e.target.value })} /></Field>
         </div>
+        </div>
+        </More>
       </section>
 
       <section {...part(4)} className="flex flex-col gap-4">
         <div className="card flex flex-col gap-2 p-5" lang={d.lang}>
           <p className="text-lg font-bold text-ink" dir="auto">{d.name || t.cxUntitled}</p>
-          <p className="text-sm" lang={lang}><bdi>{movementLabel(d.movement)} · {d.side === 'left' ? t.left : t.right} · {d.startAngle}° → {d.endAngle}°</bdi></p>
+          <p className="text-sm" lang={lang}><bdi>{movementLabel(d.movement)} · {t[choice]} · {d.startAngle}° → {d.endAngle}°</bdi></p>
+          {others.some((p) => p.on) && <p className="text-sm" lang={lang}>{others.filter((p) => p.on).map((p) => `${movementLabel(p.movement)} (${t[p.side]})`).join(', ')}</p>}
           {d.setup && <p dir="auto">{d.setup}</p>}
           <ol className="list-decimal ps-5">{d.stepsText.split('\n').filter((x) => x.trim()).map((x, i) => <li key={i} dir="auto">{x}</li>)}</ol>
         </div>
@@ -313,6 +367,8 @@ export default function CustomExercisesPanel() {
   const { t, tr, lang } = useLang()
   const [list, setList] = useState(null)
   const [editing, setEditing] = useState(null) // a draft, or null
+  const [showing, setShowing] = useState(false) // "Create by demonstration"
+  const useDemo = (x) => { const made = fromDemonstration(x); setShowing(false); setEditing({ ...emptyDraft(lang), ...made, kept: posed(made.recording) }) }
   const [trying, setTrying] = useState(null)   // { assignment, name } for the camera try-out
   const [error, setError] = useState('')
   const [confirm, confirmDialog] = useConfirm()
@@ -331,12 +387,12 @@ export default function CustomExercisesPanel() {
 
   // Try it with the camera: the real coach, nothing saved
   const tryOut = (b, id = DRAFT_ID) => {
-    registerCustomExercises([{ id, movement: b.movement }])
+    registerCustomExercises([{ id, movement: b.movement, side: b.side, motion: b.motion, pose: b.pose ?? null }])
     const lo = Math.min(b.startAngle, b.endAngle)
     const hi = Math.max(b.startAngle, b.endAngle)
     setTrying({
-      name: b.name || t.cxUntitled,
-      assignment: { _id: 'try', exerciseId: id, side: b.side, startAngle: b.startAngle, targetAngle: b.endAngle,
+      name: b.name || t.cxUntitled, entry: b,
+      assignment: { _id: 'try', exerciseId: id, side: b.side, rhythm: b.side === 'both' ? b.motion?.rhythm : undefined, startAngle: b.startAngle, targetAngle: b.endAngle,
         permittedMin: lo, permittedMax: hi, reps: b.defaultReps || 10, stopCriteria: '' },
     })
   }
@@ -369,7 +425,7 @@ export default function CustomExercisesPanel() {
       {trying && (
       <div className="flex flex-col gap-3">
         <p className="well text-sm">{t.cxTryNote}</p>
-        <ExerciseCoach key={trying.assignment.exerciseId + trying.name} assignment={trying.assignment} name={trying.name} lang={lang}
+        <ExerciseCoach key={trying.assignment.exerciseId + trying.name} assignment={trying.assignment} name={trying.name} lang={lang} demo={<ExerciseDemo item={{ ...trying.assignment, name: trying.name }} entry={trying.entry} />}
           onFinish={() => { setTrying(null); toast.success(t.cxTryDone) }} onCancel={() => setTrying(null)} />
       </div>
       )}
@@ -378,7 +434,13 @@ export default function CustomExercisesPanel() {
       <section className="flex flex-col gap-4">
         <h2 className="section-title mb-0">{t.tabCustom}</h2>
         <p className="max-w-2xl text-sm text-muted">{t.cxIntro}</p>
-        {!editing && (
+        {Demonstrate && !editing && (
+          <div lang="en" dir="ltr" className="flex flex-col gap-3">
+            <button type="button" className="btn-secondary self-start" aria-expanded={showing} onClick={() => setShowing(!showing)} data-demo><Camera aria-hidden /> {showing ? 'Close the demonstration' : 'Create by demonstration (experiment)'}</button>
+            {showing && <Suspense fallback={<div className="skeleton h-96" />}><Demonstrate onUse={useDemo} /></Suspense>}
+          </div>
+        )}
+        {!editing && !showing && (
           <button className="card card-hover flex max-w-xl items-start gap-4 p-5 text-start" onClick={() => setEditing(emptyDraft(lang))} data-tour="cx-record">
             <PersonStanding aria-hidden className="h-8 w-8 shrink-0 text-accent" />
             <span><span className="block font-semibold">{t.cxCreate}</span><span className="text-sm text-muted">{t.cxCreateHelp}</span></span>
@@ -406,7 +468,7 @@ export default function CustomExercisesPanel() {
                   <div>
                     <h3 className="text-lg font-semibold" lang={e.lang} dir="auto">{e.name}</h3>
                     <p className="text-sm text-muted">
-                      {t[`cxMove_${e.movement}`]} · {e.side === 'left' ? t.left : t.right} · {e.illustrative_motion_deg.start}° → {e.illustrative_motion_deg.end}°
+                      {t[`cxMove_${e.movement}`]} · {t[choiceOf({ side: e.side, rhythm: e.motion?.rhythm })]} · {e.illustrative_motion_deg.start}° → {e.illustrative_motion_deg.end}°
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -419,10 +481,10 @@ export default function CustomExercisesPanel() {
                   <button className="btn-secondary" onClick={() => tryOut({ ...e, movement: e.movement, side: e.side, startAngle: e.illustrative_motion_deg.start, endAngle: e.illustrative_motion_deg.end, defaultReps: e.default_reps }, e.id)}>
                     <Camera aria-hidden /> {t.cxTry}
                   </button>
-                  {['none', 'rejected'].includes(e.catalogRequest) && (
-                    <button className="btn-secondary" title={t.cxRequestHelp} onClick={() => request(e)}><Send aria-hidden className="rtl:-scale-x-100" /> {t.cxRequest}</button>
-                  )}
-                  <button className="btn-danger ms-auto" onClick={() => remove(e)}><Trash2 aria-hidden /> {t.cxDelete}</button>
+                  <Menu text={t.care.navMore} label={`${t.care.actions}: ${e.name}`} items={[
+                    ['none', 'rejected'].includes(e.catalogRequest) && { label: t.cxRequest, Icon: Send, note: t.cxRequestHelp, onClick: () => request(e) },
+                    { label: t.cxDelete, Icon: Trash2, danger: true, onClick: () => remove(e) },
+                  ]} />
                 </div>
                 <ResourcePicker exerciseId={e.id} />
               </li>
@@ -430,7 +492,6 @@ export default function CustomExercisesPanel() {
           </ul>
         )}
       </section>
-      <p className="text-xs text-muted">{t.cxRequestHelp}</p>
     </div>
     </>
   )

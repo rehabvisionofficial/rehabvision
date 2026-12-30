@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { Check, CircleSlash, Clock, Gift, LoaderCircle, Wallet } from 'lucide-react'
 import { api } from '../../api'
+import { More } from '../../components/More'
 import { useAuth } from '../../auth/authContext'
 import { useLang } from '../../i18n/AppLanguage'
 import { PLANS } from '../../billing/pricing'
@@ -75,6 +76,31 @@ export default function BillingPanel({ account, reload }) {
     toast.success(t.subResumed)
   })
 
+  // Once paid, only the plan in use; the others open below it
+  const planCard = ([key, p]) => {
+    const current = billing.plan === key
+    const tooSmall = patientCount > p.maxPatients
+    return (
+      <li key={key} className={`card flex flex-col gap-2 p-6 transition duration-300 ${current ? 'ring-2 ring-accent' : ''}`}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">{t.plans[key]}</h2>
+          {current && <span className="pill-ok text-xs"><Check aria-hidden /> {t.currentPlan}</span>}
+        </div>
+        <p className="text-3xl font-semibold tabular-nums">${p.price}<span className="text-base font-medium text-muted">{t.perMonth}</span></p>
+        <p className="text-sm text-muted">{t.upToPatients(p.maxPatients)}</p>
+        <p className="text-sm text-muted">{t.exercisesPerPatient(p.maxExercises)}</p>
+        {current
+          ? <p className="mt-auto pt-2 text-sm font-semibold text-accent">{t.patientsUsed(patientCount, p.maxPatients)}</p>
+          : (
+            <button className="btn-secondary mt-auto" disabled={!!busy || tooSmall} onClick={() => choose(key)}>
+              {busy === key && <LoaderCircle aria-hidden className="animate-spin" />} {t.choosePlan}
+            </button>
+          )}
+      </li>
+    )
+  }
+  const plans = Object.entries(PLANS)
+
   const row = (label, value, strong) => (
     <div className={`flex items-baseline justify-between gap-4 py-2 ${strong ? 'text-lg font-semibold' : 'text-sm'}`}>
       <dt className={strong ? '' : 'text-muted'}>{label}</dt>
@@ -87,30 +113,10 @@ export default function BillingPanel({ account, reload }) {
       <p className="text-muted">{t.billingIntro}</p>
       {error && <p role="alert" className="alert-error">{tr(error)}</p>}
 
-      <ul className="grid gap-4 md:grid-cols-3">
-        {Object.entries(PLANS).map(([key, p]) => {
-          const current = billing.plan === key
-          const tooSmall = patientCount > p.maxPatients
-          return (
-            <li key={key} className={`card flex flex-col gap-2 p-6 transition duration-300 ${current ? 'ring-2 ring-accent' : ''}`}>
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">{t.plans[key]}</h2>
-                {current && <span className="pill-ok text-xs"><Check aria-hidden /> {t.currentPlan}</span>}
-              </div>
-              <p className="text-3xl font-semibold tabular-nums">${p.price}<span className="text-base font-medium text-muted">{t.perMonth}</span></p>
-              <p className="text-sm text-muted">{t.upToPatients(p.maxPatients)}</p>
-              <p className="text-sm text-muted">{t.exercisesPerPatient(p.maxExercises)}</p>
-              {current
-                ? <p className="mt-auto pt-2 text-sm font-semibold text-accent">{t.patientsUsed(patientCount, p.maxPatients)}</p>
-                : (
-                  <button className="btn-secondary mt-auto" disabled={!!busy || tooSmall} onClick={() => choose(key)}>
-                    {busy === key && <LoaderCircle aria-hidden className="animate-spin" />} {t.choosePlan}
-                  </button>
-                )}
-            </li>
-          )
-        })}
-      </ul>
+      <div>
+        <ul className="grid gap-4 md:grid-cols-3">{plans.filter(([key]) => !paidActive || key === billing.plan).map(planCard)}</ul>
+        {paidActive && <More className="mt-3" label={t.care.simple.plans}><ul className="grid gap-4 md:grid-cols-3">{plans.filter(([key]) => key !== billing.plan).map(planCard)}</ul></More>}
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="panel">
@@ -168,8 +174,7 @@ export default function BillingPanel({ account, reload }) {
       </div>
 
       {/* nothing to cancel before the first payment */}
-      {billing.paidUntil && <section className="panel flex flex-col gap-3">
-        <h2 className="section-title mb-0">{t.cancelTitle}</h2>
+      {billing.paidUntil && <section className="panel py-3 sm:py-4"><More label={t.cancelTitle} open={cancelled}>
         {cancelled ? (
           <>
             <p className="notice bg-amber-tint text-amber-ink" role="status">
@@ -201,7 +206,7 @@ export default function BillingPanel({ account, reload }) {
             </div>
           </form>
         )}
-      </section>}
+      </More></section>}
     </div>
   )
 }

@@ -1,20 +1,23 @@
-// =============================================================================
-// ProgramFields.jsx — the editable part of a program: exercises (compact rows that
+// ======================================================================// ProgramFields.jsx — the editable part of a program: exercises (compact rows that
 // open one at a time and can be moved by keyboard, buttons or dragging) and the
 // schedule. Used for a patient's program and for templates (clearance={false}).
 // Errors that need filling in are only shown after the first try (tried).
-// =============================================================================
-
+// Always on screen: what every exercise needs (side, angles, amount, safe range, when
+// to stop, clearance). The rest is under "More options", which names what is in use.
+// ======================================================================
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { useLang } from '../../i18n/AppLanguage'
 import { ResourcePicker } from '../../components/ExerciseResources'
 import ExercisePicker from '../../components/ExercisePicker'
+import { Menu, More } from '../../components/More'
+import ExerciseDemo from '../../show/ExerciseDemo'
 import { Choices } from '../../care/FeelForm'
 import { exerciseName } from '../../care/names'
-import { weekdayLabel } from '../../care/text'
-import { MAX_INSTRUCTIONS } from '../../shared/program.js'
-import { ANGLES, changeRow, defaultsFor, newRow, rowErrors, rowNotes, toNumber } from './programRows'
+import { mediumDay, weekdayLabel } from '../../care/text'
+import { COMPENSATION, MAX_INSTRUCTIONS, RECOGNITION, STRICTNESS } from '../../shared/program.js'
+import { choiceOf, fromChoice } from '../../shared/motion.js'
+import { ANGLES, changeRow, choicesFor, defaultsFor, newRow, sidesFor, rowErrors, rowNotes, toNumber } from './programRows'
 
 export default function ProgramFields({ rows, setRows, open, setOpen, catalog, limit, tried, clearance = true }) {
   const { t, lang } = useLang()
@@ -45,7 +48,7 @@ export default function ProgramFields({ rows, setRows, open, setOpen, catalog, l
       <ol className="flex flex-col gap-2">
         {rows.map((r, i) => {
           const all = rowErrors(r, rows, t, { clearance })
-          const err = tried ? all : Object.fromEntries(Object.entries(all).filter(([f]) => [...ANGLES, 'reps', 'sets', 'restSec', 'side'].includes(f)))
+          const err = tried ? all : Object.fromEntries(Object.entries(all).filter(([f]) => [...ANGLES, 'reps', 'sets', 'restSec', 'side', ...Object.keys(RECOGNITION)].includes(f)))
           const bad = Object.keys(err).length > 0
           const isOpen = open === r.key
           const sets = toNumber(r.sets)
@@ -57,6 +60,14 @@ export default function ProgramFields({ rows, setRows, open, setOpen, catalog, l
               <input className="field-sm w-full" type="number" inputMode="numeric" min={min} max={max} {...props(f)} value={r[f]} onChange={(e) => update(r.key, { [f]: e.target.value })} />{problem(f)}
             </label>
           )
+          const own = r.recognition ?? {}, setOwn = (f, v) => update(r.key, { recognition: { ...own, [f]: v } })
+          const recognition = Object.keys(RECOGNITION).some((f) => err[f]) // something to correct there
+          const inUse = [r.instructions?.trim() && c.fields.instructions, r.allowSelfReport && c.ed.selfReport, Object.values(own).some((v) => v !== '' && v != null) && c.fields.recognition].filter(Boolean).join(' · ')
+          const pick = (f, label, options) => (
+            <label className="field-label text-ink">{label}
+              <select className="field-sm w-full" value={own[f] ?? ''} onChange={(e) => setOwn(f, e.target.value)}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>
+            </label>
+          )
           return (
             <li key={r.key} className={`card ${drag === i ? 'opacity-50' : ''} ${bad && tried ? 'ring-2 ring-danger' : ''}`}
               onDragOver={(e) => { if (drag !== null) e.preventDefault() }} onDrop={(e) => { e.preventDefault(); if (drag !== null) move(drag, i); setDrag(null) }}>
@@ -65,23 +76,30 @@ export default function ProgramFields({ rows, setRows, open, setOpen, catalog, l
                 <button type="button" className="flex min-h-[2.75rem] min-w-0 flex-1 items-center gap-2 rounded-xl px-2 text-start" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.key)}>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-ink"><bdi>{i + 1}. {name(r)}</bdi></span>
-                    <span className="block text-sm text-muted"><bdi>{t[r.side]} · {c.dose(sets || 1, toNumber(r.reps) || 0)} · {c.fromTo(r.startAngle || '–', r.targetAngle || '–')}</bdi></span>
+                    <span className="block text-sm text-muted"><bdi>{t[choiceOf(r)]} · {c.dose(sets || 1, toNumber(r.reps) || 0)} · {c.fromTo(r.startAngle || '–', r.targetAngle || '–')}</bdi></span>
                     {bad && <span className="flex items-center gap-1 text-sm font-medium text-danger"><CircleAlert aria-hidden className="h-4 w-4" /> {Object.values(err)[0]}</span>}
                   </span>
                   <ChevronDown aria-hidden className={`h-5 w-5 shrink-0 text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
-                <button type="button" className="btn-ghost px-2.5" disabled={i === 0} onClick={() => move(i, i - 1)} aria-label={`${c.ed.up}: ${name(r)}`}><ArrowUp aria-hidden /></button>
-                <button type="button" className="btn-ghost px-2.5" disabled={i === rows.length - 1} onClick={() => move(i, i + 1)} aria-label={`${c.ed.down}: ${name(r)}`}><ArrowDown aria-hidden /></button>
+                <Menu label={`${c.actions}: ${name(r)}`} items={[
+                  i > 0 && { label: c.ed.up, Icon: ArrowUp, onClick: () => move(i, i - 1) },
+                  i < rows.length - 1 && { label: c.ed.down, Icon: ArrowDown, onClick: () => move(i, i + 1) },
+                  { label: t.removeExercise, Icon: Trash2, danger: true, onClick: () => { setRows(rows.filter((x) => x.key !== r.key)); if (isOpen) setOpen(null) } },
+                ]} />
               </div>
               {isOpen && (
                 <div className="flex flex-col gap-5 border-t border-rule p-4 sm:p-5">
                   <div className="flex flex-wrap items-start gap-3">
-                    <ExercisePicker catalog={catalog} label={t.exercise} value={r.exerciseId} onChange={(id2) => update(r.key, defaultsFor(catalog, id2))} />
-                    <label className="field-label text-ink">{t.side}
-                      <select className="field-sm" {...props('side')} value={r.side} onChange={(e) => update(r.key, { side: e.target.value })}><option value="left">{t.left}</option><option value="right">{t.right}</option></select>{problem('side')}
-                    </label>
+                    <ExercisePicker catalog={catalog} label={t.exercise} value={r.exerciseId} onChange={(id2) => update(r.key, { ...defaultsFor(catalog, id2), ...(id2 === r.exerciseId ? {} : sidesFor(catalog, id2, r)) })} />
                   </div>
+                  {/* all sides in view: "both sides" is one click, not a search in a list */}
+                  <fieldset data-side><legend className="mb-2 font-semibold text-ink">{t.side}</legend>
+                    <div className="flex flex-wrap gap-2">{choicesFor(catalog, r).map((v, n) => (
+                      <label key={v} className={`choice ${choiceOf(r) === v ? 'choice-on' : ''}`}><input type="radio" className="sr-only" {...props('side')} id={n ? undefined : id('side')} name={id('side')} value={v} checked={choiceOf(r) === v} onChange={() => update(r.key, fromChoice(v))} /> {t[v]}</label>
+                    ))}</div>{problem('side')}
+                  </fieldset>
                   {rowNotes(r, catalog).map((n) => <p key={n} className="notice bg-amber-tint text-amber-ink"><CircleAlert aria-hidden /> {c.ed[n]}</p>)}
+                  <ExerciseDemo className="max-w-md" item={r} catalog={catalog} editing />
                   <fieldset><legend className="mb-2 font-semibold text-ink">{c.ed.movement}</legend>
                     <div className="grid max-w-md grid-cols-2 gap-3">{number('startAngle', t.startDeg, 180)}{number('targetAngle', t.targetDeg, 180)}</div>
                     {Number.isFinite(toNumber(r.targetAngle) - toNumber(r.startAngle)) && toNumber(r.targetAngle) !== toNumber(r.startAngle) && <p className="mt-1 text-sm text-muted">{toNumber(r.targetAngle) > toNumber(r.startAngle) ? c.ed.upwards : c.ed.downwards}</p>}
@@ -105,12 +123,26 @@ export default function ProgramFields({ rows, setRows, open, setOpen, catalog, l
                       </div>
                     )}
                   </fieldset>
+                  <More label={c.simple.options} hint={inUse} open={recognition}>
                   <label className="field-label text-ink">{c.ed.instructions}
                     <textarea className="field-sm min-h-[4rem]" maxLength={MAX_INSTRUCTIONS} dir="auto" value={r.instructions} onChange={(e) => update(r.key, { instructions: e.target.value })} />
                   </label>
                   <label className="flex cursor-pointer items-start gap-3 text-sm font-medium text-ink"><input type="checkbox" checked={r.allowSelfReport} onChange={(e) => update(r.key, { allowSelfReport: e.target.checked })} /> {c.ed.selfReport}</label>
+                  <details className="rounded-2xl bg-paper px-4 py-3 text-sm [&[open]>summary]:mb-2" open={recognition || undefined}>
+                    <summary>{c.ed.rec.title}</summary>
+                    <p className="mb-3 text-muted">{c.ed.rec.intro}</p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {pick('strictness', c.ed.rec.strictness, [['', c.ed.rec.standard], ...STRICTNESS.map((v) => [v, c.ed.rec[v]])])}
+                      {pick('compensation', c.ed.rec.compensation, [['', c.ed.rec.standard], ...COMPENSATION.map((v) => [v, c.ed.rec[v]])])}
+                      {Object.entries(RECOGNITION).map(([f, [lo, hi]]) => (
+                        <label key={f} className="field-label text-ink">{c.ed.rec[f]}
+                          <input className="field-sm w-full" type="number" inputMode="numeric" min={lo} max={hi} placeholder={c.ed.rec.standard} {...props(f)} value={own[f] ?? ''} onChange={(e) => setOwn(f, e.target.value)} />{problem(f)}
+                        </label>
+                      ))}
+                    </div>
+                  </details>
                   <ResourcePicker key={r.exerciseId} exerciseId={r.exerciseId} />
-                  <button type="button" className="btn-danger -ms-3 self-start" onClick={() => { setRows(rows.filter((x) => x.key !== r.key)); setOpen(null) }}><Trash2 aria-hidden /> {t.removeExercise}</button>
+                  </More>
                 </div>
               )}
             </li>
@@ -139,13 +171,16 @@ export function ScheduleFields({ schedule: s, setSchedule, from, setFrom, today,
         </fieldset>
       )}
       {s.type === 'weekly' && <label className="field-label max-w-[12rem] text-ink">{c.perWeek}<select className="field-sm" value={s.perWeek} onChange={(e) => set({ perWeek: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n}>{n}</option>)}</select></label>}
+      {/* the dates in use can be read without opening them */}
       {ending && (
+        <More label={c.from} hint={[from && mediumDay(from, locale), s.type !== 'none' && s.endDate && t.care.sched.until('', mediumDay(s.endDate, locale)).replace(/^[\s,،]+/, '')].filter(Boolean).join(' · ')} open={errors.from || errors.endDate}>
         <div className="flex flex-wrap gap-3">
           <label className="field-label text-ink">{c.from}<input type="date" className="field-sm" min={today} value={from} aria-invalid={Boolean(errors.from)} aria-describedby={errors.from ? 'sched-from' : undefined} onChange={(e) => setFrom(e.target.value)} />{problem('from')}</label>
           {s.type !== 'none' && <label className="field-label text-ink">{c.until}<input type="date" className="field-sm" min={from || today} value={s.endDate ?? ''} aria-invalid={Boolean(errors.endDate)} aria-describedby={errors.endDate ? 'sched-endDate' : undefined} onChange={(e) => set({ endDate: e.target.value })} />{problem('endDate')}</label>}
         </div>
+        {timeZone && <p className="text-sm text-muted">{c.zone(timeZone)}</p>}
+        </More>
       )}
-      {timeZone && <p className="text-sm text-muted">{c.zone(timeZone)}</p>}
     </section>
   )
 }

@@ -3,6 +3,7 @@
 // clinic pages. `ctx` = { t, lang, locale, catalog } (useLang() plus the exercise list).
 // =============================================================================
 
+import { choiceOf } from '../shared/motion.js'
 import { exerciseName } from './names.js'
 
 // Civil dates ("2026-03-09") have no time zone: format them as they are
@@ -29,14 +30,15 @@ export function scheduleText(s, { t, locale }) {
   return s.endDate ? c.until(base, mediumDay(s.endDate, locale)) : base
 }
 
-const LONG = ['howTo', 'stopCriteria', 'instructions']
+const LONG = ['howTo', 'stopCriteria', 'instructions', 'recognition']
 export function changeText(change, ctx) {
   const c = ctx.t.care
   if (change.type === 'order') return c.change.order
   if (change.type === 'schedule') return c.change.schedule(scheduleText(change.from, ctx), scheduleText(change.to, ctx))
-  const x = `${exerciseName(change, ctx)} (${ctx.t[change.side]})`
+  const x = `${exerciseName(change, ctx)} (${ctx.t[choiceOf(change)]})`
   if (change.type === 'added') return c.change.added(x)
   if (change.type === 'removed') return c.change.removed(x)
+  if (change.field === 'rhythm') return c.change.field(x, c.fields.rhythm, ctx.t[change.from], ctx.t[change.to])
   const unit = change.field.endsWith('Angle') || change.field.startsWith('permitted') ? '°' : ''
   return LONG.includes(change.field)
     ? c.change.text(x, c.fields[change.field])

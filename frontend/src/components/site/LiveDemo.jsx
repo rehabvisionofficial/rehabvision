@@ -11,10 +11,14 @@
 // =============================================================================
 
 import { useEffect, useRef, useState } from 'react'
-import { DrawingUtils, PoseLandmarker } from '@mediapipe/tasks-vision'
+import { PoseLandmarker } from '@mediapipe/tasks-vision'
 import { Check, LoaderCircle, Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { usePoseLandmarker } from '../../pose/usePoseLandmarker'
-import { landmarksFor, makeRepCounter, makeSmoother, measureAngle, visibleEnough } from '../../pose/angles'
+import { landmarksFor, makeSmoother, measureAngle, visibleEnough } from '../../pose/angles'
+import { makeTracker } from '../../pose/reps/tracker'
+import { activeChain, drawSkeleton, skeletonPlan } from '../../pose/skeleton'
+import { display } from '../../pose/smoothing'
+import { useLiveAngle } from '../../pose/useLiveAngle'
 import { makeSpeechGate } from '../../pose/speechGate'
 import { prepareVoice, speak, stopSpeaking } from '../../pose/speak'
 import { getStrings } from '../../i18n/messages'
@@ -108,7 +112,7 @@ function Tracker({ stream, onDone, onModelError }) {
   const [voiceOn, setVoiceOn] = useState(true)
   const [seen, setSeen] = useState([false, false, false])
   const [person, setPerson] = useState(false)
-  const [angle, setAngle] = useState(null)
+  const live = useRef(null) // the newest measured angle, for showing only
   const [reps, setReps] = useState(0)
 
   const log = useRef([])       // finished repetitions
@@ -149,10 +153,11 @@ function Tracker({ stream, onDone, onModelError }) {
     const video = videoRef.current
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
-    const draw = new DrawingUtils(ctx)
     const ids = landmarksFor(move.exerciseId, side)
+    const chain = activeChain(move.exerciseId, side)
     const smooth = makeSmoother()
-    const count = makeRepCounter({ start: move.startAngle, target: move.targetAngle })
+    let steady = display.steadier(), version = display.version // drawing only
+    const tracker = makeTracker({ ...move, side })
     const maySpeak = makeSpeechGate()
     const say = (key) => {
       const { voiceOn: on, speech } = now.current
@@ -178,21 +183,21 @@ function Tracker({ stream, onDone, onModelError }) {
       const points = result.landmarks?.[0]
       const world = result.worldLandmarks?.[0]
       setPerson(Boolean(points))
+      const { reps: total, completed } = tracker.frame({ t: time, image: points ?? null, world: world ?? null, width: canvas.width, height: canvas.height })
+      if (version !== display.version) { steady = display.steadier(); version = display.version }
+      const shown = steady(points ?? null, time)
       const visible = ids.map((i) => Boolean(points) && visibleEnough(points, [i]))
       setSeen((old) => (old.every((v, i) => v === visible[i]) ? old : visible))
-      if (!points || !world) { lastTracked = null; return }
+      if (!points || !world) { lastTracked = null; live.current = null; return }
 
-      draw.drawConnectors(points, PoseLandmarker.POSE_CONNECTIONS, { color: 'rgb(255 255 255 / .55)', lineWidth: 2 })
-      draw.drawConnectors(points, ids.slice(1).map((end, i) => ({ start: ids[i], end })), { color: '#F2B33D', lineWidth: 7 })
-      draw.drawLandmarks(ids.map((i) => points[i]), { color: '#fff', fillColor: '#F2B33D', lineWidth: 3, radius: 8 })
-      if (!visible.every(Boolean)) { lastTracked = null; say('notVisible'); return }
+      drawSkeleton(ctx, skeletonPlan(shown, chain, PoseLandmarker.POSE_CONNECTIONS, canvas))
+      if (!visible.every(Boolean)) { lastTracked = null; live.current = null; say('notVisible'); return }
 
       if (lastTracked) activeMs.current += time - lastTracked
       lastTracked = time
       const value = smooth(measureAngle(move.exerciseId, side, world, { points, width: canvas.width, height: canvas.height }))
       if (value == null) return
-      setAngle(Math.round(value))
-      const { reps: total, completed } = count(value)
+      live.current = value
       if (completed) {
         log.current.push({ peakAngle: completed.peakAngle, reachedTarget: completed.reachedTarget })
         setReps(total)
@@ -204,8 +209,14 @@ function Tracker({ stream, onDone, onModelError }) {
   }, [ready, move, side, landmarkerRef])
 
   const fit = ({ currentTarget: v }) => { if (v.videoHeight) setShape(v.videoWidth / v.videoHeight) }
-  const restart = (part) => { setReps(0); setAngle(null); part() } // a new movement starts a new count
+  const restart = (part) => { setReps(0); live.current = null; part() } // a new movement starts a new count
   const all = seen.every(Boolean)
+  const numberRef = useRef(null)
+  const barRef = useRef(null)
+  useLiveAngle(live, ready, (angle, number) => {
+    if (numberRef.current) numberRef.current.textContent = number == null ? '–' : `${number}°`
+    if (barRef.current) barRef.current.style.transform = `translateX(${barAt(move, angle ?? 0) - 100}%)`
+  })
   const status = paused ? s.paused : !ready ? (slow ? s.slow : s.loading) : !person ? s.find : !all ? s.partial : reps === 0 ? s.ready : s.tracking
 
   return (
@@ -226,11 +237,11 @@ function Tracker({ stream, onDone, onModelError }) {
 
       <div className="flex min-w-0 flex-col gap-5 p-4 sm:p-6">
         <dl className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col justify-between"><dt className="text-sm text-muted">{s.angle}</dt><dd dir="ltr" className="text-4xl font-semibold tabular-nums rtl:text-end sm:text-5xl">{angle == null ? '–' : `${angle}°`}</dd></div>
+          <div className="flex flex-col justify-between"><dt className="text-sm text-muted">{s.angle}</dt><dd dir="ltr" className="text-4xl font-semibold tabular-nums rtl:text-end sm:text-5xl"><span ref={numberRef}>–</span></dd></div>
           <div className="flex flex-col justify-between"><dt className="text-sm text-muted">{s.reps}</dt><dd className="text-4xl font-semibold tabular-nums text-accent sm:text-5xl">{reps}</dd></div>
         </dl>
         <p role="status" className="sr-only">{reps > 0 && s.counted(reps)}</p>
-        <MarkBar angle={angle} move={move} label={s.mark} />
+        <MarkBar barRef={barRef} move={move} label={s.mark} />
 
         <div>
           <p className="font-semibold">{names[move.exerciseId]} · {t[side]}</p>
@@ -278,13 +289,13 @@ function Tracker({ stream, onDone, onModelError }) {
 }
 
 // Where the angle is now, and the mark that makes a movement count
-function MarkBar({ angle, move, label }) {
-  const at = (deg) => `${Math.min(100, Math.max(0, (deg / (move.targetAngle + 30)) * 100))}%`
+const barAt = (move, deg) => Math.min(100, Math.max(0, (deg / (move.targetAngle + 30)) * 100))
+function MarkBar({ barRef, move, label }) {
   return (
     <div aria-hidden>
       <div dir="ltr" className="relative h-3 rounded-full bg-paper">
-        <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: at(angle ?? 0) }} />
-        <span className="absolute -inset-y-1.5 w-1 rounded-full bg-amber" style={{ left: at(move.targetAngle) }} />
+        <span className="absolute inset-0 overflow-hidden rounded-full"><span ref={barRef} className="block h-full rounded-full bg-accent" style={{ transform: 'translateX(-100%)' }} /></span>
+        <span className="absolute -inset-y-1.5 w-1 rounded-full bg-amber" style={{ left: `${barAt(move, move.targetAngle)}%` }} />
       </div>
       <p className="mt-2 flex items-center gap-2 text-sm text-muted"><span className="h-3.5 w-1 rounded-full bg-amber" />{label}</p>
     </div>

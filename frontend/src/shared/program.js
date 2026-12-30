@@ -6,21 +6,37 @@
 // refused with a message saying which exercise and why.
 // =============================================================================
 
+import { SIDES, choiceOf, sideChoices } from './motion.js'
 import { addDays, exerciseKey, isDate, isPausedOn, isPlannedOn, versionOn } from './schedule.js'
 
 export const MIN_RANGE_DEG = 10 // a rep needs some movement to be countable
 export const MAX_SETS = 10
 export const MAX_REST_SEC = 600
 export const MAX_INSTRUCTIONS = 500
-const SIDES = ['left', 'right']
+// How the camera recognises this patient's repetitions (optional; the app's own values are used for
+// what is left out). It decides what is counted, never the target or the safe range.
+export const RECOGNITION = { minRomPct: [20, 100], startTolerance: [2, 45], holdSec: [1, 60], maxSpeed: [30, 900], tremor: [2, 30], maxGapSec: [1, 3] }
+export const STRICTNESS = ['lenient', 'strict'] // left out = standard
+export const COMPENSATION = ['note', 'reject', 'ignore']
 const ANGLES = ['startAngle', 'targetAngle', 'permittedMin', 'permittedMax']
 
 const isAngle = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 180
 const intIn = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi
 const blank = (v) => v === undefined || v === null
 
+// Returns null for wrong settings, {} for none
+function cleanRecognition(r) {
+  if (blank(r)) return {}
+  if (typeof r !== 'object' || Array.isArray(r)) return null
+  const out = {}
+  for (const [k, allowed] of [['strictness', STRICTNESS], ['compensation', COMPENSATION]]) if (!blank(r[k])) { if (!allowed.includes(r[k])) return null; out[k] = r[k] }
+  for (const [k, [lo, hi]] of Object.entries(RECOGNITION)) if (!blank(r[k])) { if (!intIn(r[k], lo, hi)) return null; out[k] = r[k] }
+  return out
+}
+
 // clearance: a template or draft has none; a published program needs it for every exercise
-export function checkAssignments(input, { limit = 50, isKnown, clearance = true } = {}) {
+// movementOf: exercise id -> movement of a physio-made exercise (some cannot be done with both sides)
+export function checkAssignments(input, { limit = 50, isKnown, movementOf = () => undefined, clearance = true } = {}) {
   if (!Array.isArray(input)) return { error: 'exercises must be a list' }
   if (input.length > limit) return { error: `A patient can have at most ${limit} exercises` }
   const seen = new Set()
@@ -29,7 +45,8 @@ export function checkAssignments(input, { limit = 50, isKnown, clearance = true 
     const where = `Exercise ${i + 1}`
     if (!a || typeof a !== 'object') return { error: `${where}: invalid` }
     if (!isKnown(a.exerciseId)) return { error: `${where}: unknown exercise` }
-    if (!SIDES.includes(a.side)) return { error: `${where}: side must be left or right` }
+    if (!SIDES.includes(a.side)) return { error: `${where}: side must be left, right or both` }
+    if (!sideChoices(a.exerciseId, movementOf(a.exerciseId)).includes(choiceOf(a))) return { error: `${where}: this exercise cannot be done with both sides in this way` }
     const key = exerciseKey(a)
     if (seen.has(key)) return { error: `${where}: this exercise and side is already in the list` }
     seen.add(key)
@@ -49,15 +66,18 @@ export function checkAssignments(input, { limit = 50, isKnown, clearance = true 
     if (typeof a.stopCriteria !== 'string' || !a.stopCriteria.trim() || a.stopCriteria.length > 500) {
       return { error: `${where}: please write when the patient should stop (max 500 characters)` }
     }
+    const recognition = cleanRecognition(a.recognition)
+    if (!recognition) return { error: `${where}: movement recognition settings are not valid` }
     if (clearance && a.clinicalClearance !== true) return { error: `${where}: confirm clinical clearance before assigning` }
     exercises.push({
-      exerciseId: a.exerciseId, side: a.side,
+      exerciseId: a.exerciseId, side: a.side, ...(choiceOf(a) === 'alternating' ? { rhythm: 'alternating' } : {}),
       startAngle: a.startAngle, targetAngle: a.targetAngle, permittedMin: a.permittedMin, permittedMax: a.permittedMax,
       reps: a.reps,
       ...(blank(a.sets) || a.sets === 1 ? {} : { sets: a.sets }),
       ...(a.restSec ? { restSec: a.restSec } : {}),
       ...(a.instructions?.trim() ? { instructions: a.instructions.trim() } : {}),
       ...(a.allowSelfReport === true ? { allowSelfReport: true } : {}),
+      ...(Object.keys(recognition).length ? { recognition } : {}),
       stopCriteria: a.stopCriteria.trim(),
       ...(clearance ? { clinicalClearance: true } : {}),
     })
@@ -85,17 +105,19 @@ export function checkSchedule(input, effectiveFrom = null) {
 // exercises here (another side is a removal plus an addition), never a quiet edit.
 const FIELDS = ['startAngle', 'targetAngle', 'permittedMin', 'permittedMax', 'reps', 'sets', 'restSec', 'stopCriteria', 'instructions']
 const valueOf = (a, f) => a[f] ?? (f === 'sets' ? 1 : f === 'restSec' ? 0 : f === 'instructions' ? '' : null)
-const howTo = (a) => JSON.stringify([a.movement ?? null, a.setup ?? '', a.steps, a.camera ?? null, a.equipment ?? null, a.holdSeconds ?? 0])
+const howTo = (a) => JSON.stringify([a.movement ?? null, a.setup ?? '', a.steps, a.camera ?? null, a.equipment ?? null, a.holdSeconds ?? 0, a.motion ?? null])
 export function programChanges(before, after) {
   const out = []
   const old = new Map((before?.exercises ?? []).map((a) => [exerciseKey(a), a]))
   const now = new Map((after?.exercises ?? []).map((a) => [exerciseKey(a), a]))
-  const id = (a) => ({ exerciseId: a.exerciseId, side: a.side, ...(a.name ? { name: a.name } : {}) })
+  const id = (a) => ({ exerciseId: a.exerciseId, side: a.side, ...(choiceOf(a) === 'alternating' ? { rhythm: 'alternating' } : {}), ...(a.name ? { name: a.name } : {}) })
   for (const [k, a] of now) {
     const b = old.get(k)
     if (!b) out.push({ type: 'added', ...id(a) })
     else {
       for (const f of FIELDS) if (valueOf(a, f) !== valueOf(b, f)) out.push({ type: 'changed', ...id(a), field: f, from: valueOf(b, f), to: valueOf(a, f) })
+      if (choiceOf(a) !== choiceOf(b)) out.push({ type: 'changed', ...id(a), field: 'rhythm', from: choiceOf(b), to: choiceOf(a) })
+      if (JSON.stringify(cleanRecognition(a.recognition)) !== JSON.stringify(cleanRecognition(b.recognition))) out.push({ type: 'changed', ...id(a), field: 'recognition' })
       // The exercise itself was edited since (versions keep a copy of its text; the oldest have none)
       if (a.steps && b.steps && howTo(a) !== howTo(b)) out.push({ type: 'changed', ...id(a), field: 'howTo' })
     }

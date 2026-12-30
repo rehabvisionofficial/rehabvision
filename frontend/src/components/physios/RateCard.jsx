@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { LoaderCircle, Pencil, Sparkles, Trash2 } from 'lucide-react'
+import { More } from '../More'
 import { Avatar, Confetti, StarInput, StarsStatic, reducedMotion } from './parts'
 import useConfirm from '../useConfirm'
 import { api } from '../../api'
@@ -166,10 +167,10 @@ export default function RateCard({ refreshKey }) {
   const prompt = current && !current.rating && current.sessions >= data.promptAfter
 
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="section-title mb-0">{current?.rating ? t.rateEdit : t.rateTitle}</h2>
+    // open only when it is time to ask (after a few sessions)
+    <More className={`panel py-3 sm:py-4 ${prompt ? 'ring-2 ring-amber/70' : ''}`} label={current?.rating ? t.rateEdit : t.rateTitle} open={prompt}>
       {current && (
-        <div className={`panel flex flex-col gap-4 ${prompt ? 'ring-2 ring-amber/70' : ''}`}>
+        <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <Avatar name={current.physio.name} photoKey={current.physio.photoKey} size="h-11 w-11 text-sm" />
             <div>
@@ -184,7 +185,7 @@ export default function RateCard({ refreshKey }) {
         </div>
       )}
       {past.length > 0 && (
-        <details className="panel">
+        <details>
           <summary className="cursor-pointer font-semibold">{t.ratePastTitle} ({past.length})</summary>
           <ul className="mt-4 flex flex-col gap-6">
             {past.map((item) => (
@@ -198,6 +199,6 @@ export default function RateCard({ refreshKey }) {
           </ul>
         </details>
       )}
-    </section>
+    </More>
   )
 }

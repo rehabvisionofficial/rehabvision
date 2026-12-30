@@ -84,7 +84,7 @@ function RepTable({ session }) {
     <div className="max-h-80 overflow-auto rounded-2xl ring-1 ring-rule" tabIndex={0} role="region" aria-label={c.table}>
       <table className="data-table">
         <thead><tr><th scope="col">{c.rep}</th><th scope="col">{c.angle}</th><th scope="col">{c.reachedCol}</th></tr></thead>
-        <tbody>{session.reps.map((r, i) => <tr key={i}><td>{i + 1}</td><td>{Math.round(r.peakAngle)}°</td><td>{r.reachedTarget ? c.yes : c.no}</td></tr>)}</tbody>
+        <tbody>{session.reps.map((r, i) => <tr key={i}><td>{i + 1}</td><td>{r.sides ? <bdi>{t.left} {Math.round(r.sides.left)}° · {t.right} {Math.round(r.sides.right)}°</bdi> : `${Math.round(r.peakAngle)}°`}</td><td>{r.reachedTarget ? c.yes : c.no}</td></tr>)}</tbody>
       </table>
     </div>
   )

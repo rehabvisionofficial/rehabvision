@@ -7,7 +7,9 @@
 import { TriangleAlert } from 'lucide-react'
 import { useLang } from '../i18n/AppLanguage'
 import { ResourceList } from '../components/ExerciseResources'
+import ExerciseDemo from '../show/ExerciseDemo'
 import { exerciseName, howTo } from './names'
+import { choiceOf } from '../shared/motion.js'
 
 export function ExerciseTitle({ item, catalog, className = 'text-lg font-bold leading-snug text-ink' }) {
   const { t, lang } = useLang()
@@ -20,7 +22,7 @@ export function Dose({ item }) {
   const c = t.care
   return (
     <span className="flex flex-wrap gap-2">
-      <span className="chip bg-accent-tint text-accent-hover">{t[item.side]}</span>
+      <span className="chip bg-accent-tint text-accent-hover">{t[choiceOf(item)]}</span>
       <span className="chip">{c.dose(item.sets ?? 1, item.reps)}</span>
       <span className="chip"><bdi>{c.fromTo(item.startAngle, item.targetAngle)}</bdi></span>
       {item.sets > 1 && item.restSec > 0 && <span className="chip">{c.rest(item.restSec)}</span>}
@@ -57,11 +59,12 @@ export default function ExerciseInfo({ item, catalog, resources, open = false })
   const english = !item.exerciseId.startsWith('custom:') && lang !== 'en' && howTo(item, { lang, catalog })?.lang === 'en' // no translation yet: say so
   const entry = catalog?.exercises?.find((e) => e.id === item.exerciseId)
   const equipment = item.equipment ?? entry?.equipment
-  const hold = item.holdSeconds ?? entry?.hold_seconds
+  const hold = item.recognition?.holdSec ?? item.holdSeconds ?? entry?.hold_seconds
   const media = resources?.[item.exerciseId]
   return (
     <div className="flex flex-col gap-3">
-      <Dose item={item} />
+      <ExerciseDemo item={item} catalog={catalog} />
+      <Dose item={item} />
       {item.instructions && <p className="rounded-2xl bg-info-tint px-4 py-3 text-sm text-ink"><b className="block">{c.instructions}</b> <bdi className="whitespace-pre-line">{item.instructions}</bdi></p>}
       <StopWhen item={item} />
       {(equipment || hold > 0) && (

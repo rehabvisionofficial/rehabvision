@@ -18,8 +18,10 @@ import { Choices } from '../../care/FeelForm'
 import ExerciseInfo, { ExerciseTitle } from '../../care/ExerciseInfo'
 import WeekStrip from '../../care/WeekStrip'
 import RateCard from '../../components/physios/RateCard'
+import { More } from '../../components/More'
 import { BARRIERS } from '../../shared/review.js'
 import JoinPhysio from './JoinPhysio'
+import { choiceOf } from '../../shared/motion.js'
 import Waitlist from './Waitlist'
 
 const WELCOMED = 'welcomedBack' // this tab only
@@ -117,7 +119,7 @@ export default function Today({ onStart }) {
                   <State x={now.progress[i]} />
                 </div>
                 <details className="mt-3 [&[open]>summary]:mb-3">
-                  <summary className="text-sm">{t[item.side]} · {c.dose(item.sets ?? 1, item.reps)}</summary>
+                  <summary className="text-sm">{t[choiceOf(item)]} · {c.dose(item.sets ?? 1, item.reps)}</summary>
                   <ExerciseInfo item={item} catalog={catalog} resources={resources} />
                 </details>
                 {canStart && now.progress[i].state === 'stopped' && <p className="mt-3 text-sm text-amber-ink">{c.stoppedNote}</p>}
@@ -131,10 +133,7 @@ export default function Today({ onStart }) {
       )}
 
       {n > 0 && !plan.care.hideProgress && now.program.schedule?.type !== 'none' && (
-        <section aria-labelledby="week-title" className="panel">
-          <h2 id="week-title" className="mb-1 text-xl font-semibold">{c.week}</h2>
-          <WeekStrip week={now.week} today={now.today} />
-        </section>
+        <More className="panel py-3 sm:py-4" label={c.week}><WeekStrip week={now.week} today={now.today} /></More>
       )}
       {['complete', 'due'].includes(s) && now.program.schedule?.type === 'days' && plan.lastActivity && <RemindOffer onLook={() => go('reminders')} />}
       {user.physio && <Goal care={plan.care} saveCare={saveCare} />}

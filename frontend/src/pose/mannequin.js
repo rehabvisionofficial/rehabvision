@@ -246,7 +246,7 @@ export function along(frames, t) {
 }
 
 // What the camera measures for each movement, from one pose
-const MEASURES = {
+export const MEASURES = {
   shoulder_elevation: (p, s) => deg(Math.acos(cosd(p0(p, `${s}ShoulderAbd`)) * cosd(p0(p, `${s}Shoulder`)))),
   elbow_flexion: (p, s) => p0(p, `${s}Elbow`),
   hip_abduction: (p, s) => Math.max(0, p0(p, `${s}HipAbd`)),

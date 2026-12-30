@@ -14,7 +14,7 @@ import { useLang } from '../i18n/AppLanguage'
 
 export const KINDS = [['issue', Bug], ['feedback', MessageSquareHeart], ['idea', Lightbulb], ['help', HelpCircle]]
 
-export default function FeedbackPanel({ question }) {
+export default function FeedbackPanel({ question, onReplied }) { // onReplied(true) when the team has answered something
   const { t, tr, locale } = useLang()
   const [kind, setKind] = useState(question == null ? 'feedback' : 'help')
   const [message, setMessage] = useState(question?.slice(0, 2000) ?? '')
@@ -36,7 +36,7 @@ export default function FeedbackPanel({ question }) {
     el.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [question])
 
-  const load = () => api('/feedback/mine').then((d) => setSent(d.feedback)).catch(() => setSent([]))
+  const load = () => api('/feedback/mine').then((d) => { setSent(d.feedback); onReplied?.(d.feedback.some((f) => f.reply)) }).catch(() => setSent([]))
   useEffect(() => { load() }, [])
 
   const send = async (e) => {

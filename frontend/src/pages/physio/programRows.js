@@ -4,7 +4,8 @@
 // (shared/program.js), checked here so the exact field is marked before publishing.
 // =============================================================================
 
-import { MAX_REST_SEC, MAX_SETS, MIN_RANGE_DEG } from '../../shared/program.js'
+import { MAX_REST_SEC, MAX_SETS, MIN_RANGE_DEG, RECOGNITION } from '../../shared/program.js'
+import { choiceOf, sideChoices } from '../../shared/motion.js'
 import { exerciseKey } from '../../shared/schedule.js'
 
 export const ANGLES = ['startAngle', 'targetAngle', 'permittedMin', 'permittedMax']
@@ -22,32 +23,44 @@ export function defaultsFor(catalog, exerciseId) {
   return { exerciseId, ...Object.fromEntries(ANGLES.map((f, i) => [f, String(v[i])])) }
 }
 
+// Left, right, both together or in turns: what this exercise allows, and what it starts with
+export const choicesFor = (catalog, r) => { const all = sideChoices(r.exerciseId, catalog.exercises.find((e) => e.id === r.exerciseId)?.movement); return all.includes(choiceOf(r)) ? all : [...all, choiceOf(r)] }
+export function sidesFor(catalog, exerciseId, before = null) {
+  const ex = catalog.exercises.find((e) => e.id === exerciseId)
+  if (ex.side || !before) return { side: ex.side ?? 'right', rhythm: ex.side === 'both' ? ex.motion?.rhythm : undefined }
+  return sideChoices(exerciseId, ex.movement).includes(choiceOf(before)) ? {} : { side: 'right', rhythm: undefined }
+}
+
 export const newRow = (catalog, exerciseId) => ({
-  key: newKey(), ...defaultsFor(catalog, exerciseId), side: catalog.exercises.find((e) => e.id === exerciseId).side ?? 'right',
-  reps: '10', sets: '1', restSec: '', instructions: '', stopCriteria: '', allowSelfReport: false, clinicalClearance: false,
+  key: newKey(), ...defaultsFor(catalog, exerciseId), ...sidesFor(catalog, exerciseId),
+  reps: '10', sets: '1', restSec: '', instructions: '', stopCriteria: '', allowSelfReport: false, clinicalClearance: false, recognition: {},
 })
 
 // clearance: only an exercise already published for THIS patient keeps its confirmation
 export const toRow = (a, { clearance = false } = {}) => ({
-  key: newKey(), exerciseId: a.exerciseId, side: a.side, name: a.name, lang: a.lang,
+  key: newKey(), exerciseId: a.exerciseId, side: a.side, rhythm: a.rhythm, name: a.name, lang: a.lang,
   ...Object.fromEntries(ANGLES.map((f) => [f, String(a[f])])),
   reps: String(a.reps), sets: String(a.sets ?? 1), restSec: a.restSec ? String(a.restSec) : '',
   instructions: a.instructions ?? '', stopCriteria: a.stopCriteria ?? '', allowSelfReport: a.allowSelfReport === true,
   clinicalClearance: clearance && a.clinicalClearance === true,
+  recognition: Object.fromEntries(Object.entries(a.recognition ?? {}).map(([k, v]) => [k, String(v)])),
 })
+// Only what was filled in: an empty field means the standard value
+const recognitionOf = (r) => Object.fromEntries(Object.entries(r.recognition ?? {}).filter(([, v]) => String(v).trim()).map(([k, v]) => [k, k in RECOGNITION ? toNumber(v) : v]))
 
 export const fromRow = (r) => ({
-  exerciseId: r.exerciseId, side: r.side, ...(r.name ? { name: r.name, lang: r.lang } : {}),
+  exerciseId: r.exerciseId, side: r.side, ...(choiceOf(r) === 'alternating' ? { rhythm: 'alternating' } : {}), ...(r.name ? { name: r.name, lang: r.lang } : {}),
   ...Object.fromEntries(ANGLES.map((f) => [f, toNumber(r[f])])),
   reps: toNumber(r.reps), sets: toNumber(r.sets), ...(toNumber(r.restSec) > 0 ? { restSec: toNumber(r.restSec) } : {}),
   ...(r.instructions.trim() ? { instructions: r.instructions.trim() } : {}), ...(r.allowSelfReport ? { allowSelfReport: true } : {}),
+  ...(Object.keys(recognitionOf(r)).length ? { recognition: recognitionOf(r) } : {}),
   stopCriteria: r.stopCriteria.trim(), clinicalClearance: r.clinicalClearance,
 })
 
 // Another exercise or side is another decision: the confirmation starts again
 export function changeRow(row, change) {
-  const other = (change.exerciseId && change.exerciseId !== row.exerciseId) || (change.side && change.side !== row.side)
-  return { ...row, ...(change.exerciseId ? { name: undefined, lang: undefined } : {}), ...change, ...(other ? { clinicalClearance: false } : {}) }
+  const other = (change.exerciseId && change.exerciseId !== row.exerciseId) || (change.side && choiceOf(change) !== choiceOf(row))
+  return { ...row, ...(change.exerciseId ? { name: undefined, lang: undefined } : {}), ...change, ...(change.exerciseId && change.exerciseId !== row.exerciseId ? { recognition: {} } : {}), ...(other ? { clinicalClearance: false } : {}) }
 }
 
 const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi
@@ -64,6 +77,7 @@ export function rowErrors(r, rows, t, { clearance = true } = {}) {
   if (!whole(toNumber(r.reps), 1, 100)) err.reps = c.whole(1, 100)
   if (!whole(toNumber(r.sets), 1, MAX_SETS)) err.sets = c.whole(1, MAX_SETS)
   if (String(r.restSec).trim() && !whole(toNumber(r.restSec), 0, MAX_REST_SEC)) err.restSec = c.whole(0, MAX_REST_SEC)
+  for (const [f, [lo, hi]] of Object.entries(RECOGNITION)) if (String(r.recognition?.[f] ?? '').trim() && !whole(toNumber(r.recognition[f]), lo, hi)) err[f] = c.whole(lo, hi)
   if (!r.stopCriteria.trim()) err.stopCriteria = t.writeWhenStop
   if (clearance && !r.clinicalClearance) err.clinicalClearance = t.confirmClearance
   return err

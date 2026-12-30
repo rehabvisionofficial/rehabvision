@@ -173,6 +173,7 @@ export default {
     ],
     award: 'Առաջին մրցանակ',
     awardText: 'LAU AI for Impact Hackathon, 2026',
+    photos: { hackathon: 'Տասը հոգի քով քովի LAU-ի մէջ՝ AI for Impact-ի պաստառին առջեւ, անոնցմէ մէկը նուէրի տուփ մը կը բռնէ' },
   },
   faq: {
     title: 'Հարցումներ եւ պատասխաններ',

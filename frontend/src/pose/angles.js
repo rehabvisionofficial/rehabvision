@@ -306,8 +306,27 @@ export const MOVEMENTS = {
 export function registerCustomExercises(entries = []) {
   for (const e of entries) {
     const m = MOVEMENTS[e.movement];
-    if (m) EXERCISES[e.id] = { landmarks: m.ids, measure: MEASURES[m.measure], model: m.model, sideView: m.sideView };
+    // movement and recording: which other joints belong to it (reps/config.js). Its angle does not depend on them.
+    // A plan's own copy of an exercise has no recording: what is already known of it stays
+    const pose = e.pose === undefined && EXERCISES[e.id]?.movement === e.movement ? EXERCISES[e.id].recording : e.pose ?? null;
+    if (m) EXERCISES[e.id] = { landmarks: m.ids, measure: MEASURES[m.measure], model: m.model, sideView: m.sideView, movement: e.movement, recording: pose, side: e.side, motion: e.motion ?? null, tempo: tempoOf(pose, e.motion?.rhythm === "alternating") };
   }
+}
+
+// How quickly the recording was done, in ms, when it says so
+function tempoOf(pose, turns) {
+  const x = pose?.times; if (!x) return null;
+  if (turns) return { out: 1000 * x.move[1], back: 1000 * (x.move[2] ?? x.back) }; // start, right, start, left
+  return { out: 1000 * x.move.reduce((a, b) => a + b, 0), back: 1000 * x.back };
+}
+
+// The angle of any movement, also of joints that are not an exercise's own (reps/group.js)
+export function measureMovement(movement, side, world, picture) {
+  const m = MOVEMENTS[movement], ids = m?.ids[side];
+  if (!ids) return null;
+  const points = ids.map((i) => world[i]);
+  if (points.some((p) => !p)) return null;
+  return m.sideView ? sideViewFlexion(ids, world, picture) : MEASURES[m.measure](points);
 }
 
 // Which model the coach runs for this exercise: "pose" (body) or "hand"
@@ -320,7 +339,8 @@ export function landmarksFor(exerciseId, side) {
 // Version of the way an exercise is measured and its repetitions counted. Saved with
 // each result, so results measured differently are never compared as if equal.
 // "mediapipe-2": elbow exercises, read from the picture in a side view.
-export const methodFor = (exerciseId) => (EXERCISES[exerciseId]?.sideView ? "mediapipe-2" : "mediapipe-1");
+// "+reps-2": repetitions counted by reps/engine.js; without it, by makeRepCounter below.
+export const methodFor = (exerciseId) => (EXERCISES[exerciseId]?.sideView ? "mediapipe-2+reps-2" : "mediapipe-1+reps-2");
 
 // Measures the clinical angle for an exercise from MediaPipe world landmarks.
 // `picture` (see sideViewFlexion) makes the elbow exercises more accurate;

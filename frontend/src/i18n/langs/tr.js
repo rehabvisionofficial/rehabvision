@@ -135,6 +135,7 @@ export const ui = {
   thTarget: 'Hedef',
   left: 'Sol',
   right: 'Sağ',
+  both: 'İki taraf birlikte', alternating: 'İki taraf sırayla',
   exercise: 'Egzersiz',
   side: 'Taraf',
   startDeg: 'Başlangıç °',

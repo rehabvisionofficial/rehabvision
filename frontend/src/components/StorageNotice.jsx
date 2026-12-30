@@ -29,7 +29,7 @@ const StorageNotice = () => {
       <p>
         {t.storageNotice} <Link className="link" to="/cookies">{t.details}</Link>
       </p>
-      <button className="btn min-h-[2.5rem] bg-white/15 px-4 text-white hover:bg-white/25" onClick={dismiss}>{t.okGotIt}</button>
+      <button className="btn min-h-[2.5rem] shrink-0 whitespace-nowrap bg-white/15 px-4 text-white hover:bg-white/25" onClick={dismiss}>{t.okGotIt}</button>
     </section>
   )
 }

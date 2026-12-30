@@ -136,6 +136,7 @@ export const ui = {
   thTarget: 'Նպատակ',
   left: 'Ձախ',
   right: 'Աջ',
+  both: 'Երկու կողմերը միասին', alternating: 'Երկու կողմերը փոխն ի փոխ',
   exercise: 'Վարժութիւն',
   side: 'Կողմ',
   startDeg: 'Սկիզբ °',

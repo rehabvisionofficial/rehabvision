@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'react-hot-toast'
-import { ArrowLeft, CalendarOff, LoaderCircle, Lock, MessageSquareText, Pencil, Printer, Save, Scale, Trash2 } from 'lucide-react'
+import { ArrowLeft, CalendarOff, History, LoaderCircle, Lock, MessageSquareText, Pencil, Printer, Save, Scale, Trash2 } from 'lucide-react'
 import { api } from '../../api'
 import { useAuth } from '../../auth/authContext'
 import { useLang } from '../../i18n/AppLanguage'
@@ -22,11 +22,14 @@ import WeekStrip from '../../care/WeekStrip'
 import { StopWhen } from '../../care/ExerciseInfo'
 import { exerciseKey, isPausedOn, versionOn, weekView } from '../../shared/schedule.js'
 import useConfirm from '../../components/useConfirm'
+import { Menu, More } from '../../components/More'
 import ProgramEditor from './ProgramEditor'
-import { ReviewItem, useReviewAct } from './ReviewInbox'
+import { ReviewList, useReviewAct } from './ReviewInbox'
 import { PrintProgram, PrintReport } from './PrintViews'
+import { choiceOf } from '../../shared/motion.js'
 
-const TABS = ['overview', 'program', 'timeline', 'results', 'messages', 'notes']
+const TABS = ['overview', 'program', 'results', 'messages']
+const REST = ['timeline', 'notes'] // under "More"
 
 export default function PatientWorkspace({ id, section, go }) {
   const { logout } = useAuth()
@@ -59,7 +62,7 @@ export default function PatientWorkspace({ id, section, go }) {
   if (section === 'print-program') return <PrintProgram workspace={w} catalog={catalog} onClose={() => to('program')} />
   if (section === 'print-report') return <PrintReport workspace={w} catalog={catalog} onClose={() => to('results')} />
 
-  const tab = TABS.includes(section) ? section : 'overview'
+  const tab = [...TABS, ...REST].includes(section) ? section : 'overview'
   const unread = w.messages.filter((m) => m.from === 'patient' && !m.seenAt).length
   const shared = { w, setW, catalog, load, to, act }
   const Section = { overview: Overview, program: Program, timeline: Timeline, results: Results, messages: Messages, notes: Notes }[tab]
@@ -71,8 +74,8 @@ export default function PatientWorkspace({ id, section, go }) {
         <p className="text-sm text-muted"><bdi dir="ltr">{w.patient.email}</bdi></p>
       </div>
       <nav aria-label={w.patient.name} className="sub-nav"><ul>{TABS.map((k) => (
-        <li key={k}><button aria-current={tab === k ? 'page' : undefined} onClick={() => to(k)}>{k === 'notes' && <Lock aria-hidden className="h-3.5 w-3.5" />}{c.tabs[k]}{k === 'messages' && unread > 0 && <span className="nav-badge">{unread}</span>}</button></li>
-      ))}</ul></nav>
+        <li key={k}><button aria-current={tab === k ? 'page' : undefined} onClick={() => to(k)}>{c.tabs[k]}{k === 'messages' && unread > 0 && <span className="nav-badge">{unread}</span>}</button></li>
+      ))}</ul><Menu text={REST.includes(tab) ? c.tabs[tab] : c.navMore} label={REST.includes(tab) ? c.tabs[tab] : c.navMore} current={REST.includes(tab)} items={REST.map((k) => ({ label: c.tabs[k], Icon: k === 'notes' ? Lock : History, onClick: () => to(k) }))} /></nav>
       <Section key={tab} {...shared} focus={params.get('session')} />
     </div>
   )
@@ -81,6 +84,7 @@ export default function PatientWorkspace({ id, section, go }) {
 function Overview({ w, catalog, to, act, setW, load }) {
   const { t, lang, locale } = useLang()
   const c = t.care
+  const [pausing, setPausing] = useState(false)
   const now = Date.now()
   const week = w.sessions.filter((s) => now - new Date(s.performedAt) <= 7 * 864e5)
   // The highest report of the last 7 days stays visible next to a calmer, later one
@@ -98,26 +102,29 @@ function Overview({ w, catalog, to, act, setW, load }) {
       </dl>
       <div className="flex flex-wrap gap-2">
         <button className="btn-primary" onClick={() => to('edit')} data-tour="edit-exercises"><Pencil aria-hidden /> {latest?.exercises.length ? c.editProgram : c.createProgram}</button>
-        <button className="btn-secondary" onClick={() => to('messages')}><MessageSquareText aria-hidden /> {c.writeTo(w.patient.name)}</button>
-        <PauseControl w={w} setW={setW} load={load} />
+        <Menu text={c.navMore} label={c.actions} items={[{ label: c.writeTo(w.patient.name), Icon: MessageSquareText, onClick: () => to('messages') }, (canPause(w) && { label: c.pauseGo, Icon: CalendarOff, onClick: () => setPausing(true) })]} />
+        <PauseControl w={w} setW={setW} load={load} open={pausing} setOpen={setPausing} />
       </div>
-      {latest?.exercises.length > 0 && <section className="card p-5"><h2 className="mb-1 text-xl font-semibold">{c.week}</h2><WeekStrip week={weekView({ ...w, tz: w.timeZone })} today={w.today} explain={false} /></section>}
       <section><h2 className="section-title">{c.reviewTitle}</h2>
         {open.length === 0 ? <p className="text-sm text-muted">{c.reviewEmpty}</p>
-          : <ul className="flex flex-col gap-3">{open.map((i) => <ReviewItem key={i._id} item={i} catalog={catalog} onAct={act} onReply={(x) => to('messages', x.session ? { session: x.session._id } : {})} onOpen={(x) => to('results', x.session ? { session: x.session._id } : {})} onAmend={() => to('edit')} />)}</ul>}
+          : <ReviewList items={open} catalog={catalog} onAct={act} onReply={(x) => to('messages', x.session ? { session: x.session._id } : {})} onOpen={(x) => to('results', x.session ? { session: x.session._id } : {})} onAmend={() => to('edit')} />}
       </section>
+      {latest?.exercises.length > 0 && <section className="card p-5"><h2 className="mb-1 text-xl font-semibold">{c.week}</h2><WeekStrip week={weekView({ ...w, tz: w.timeZone })} today={w.today} explain={false} /></section>}
     </div>
   )
 }
 
-function PauseControl({ w, setW, load }) {
+const pausedOn = (w) => isPausedOn(w.pauses, w.today) && w.pauses.find((p) => p.from <= w.today && (!p.until || w.today <= p.until))
+const canPause = (w) => Boolean(w.programs.at(-1)?.exercises.length) && !pausedOn(w)
+
+// A running break always shows; the form for a new one opens from "More"
+function PauseControl({ w, setW, load, open, setOpen }) {
   const { t, tr, locale } = useLang()
   const c = t.care
-  const [open, setOpen] = useState(false)
   const [from, setFrom] = useState(w.today)
   const [until, setUntil] = useState('')
   const [busy, setBusy] = useState(false)
-  const now = isPausedOn(w.pauses, w.today) && w.pauses.find((p) => p.from <= w.today && (!p.until || w.today <= p.until))
+  const now = pausedOn(w)
   const send = async (method, body) => {
     setBusy(true)
     try {
@@ -131,13 +138,12 @@ function PauseControl({ w, setW, load }) {
   if (now) return <span className="notice flex-wrap items-center"><CalendarOff aria-hidden /> {c.pausedNow(now.until && mediumDay(now.until, locale))}<button className="btn-secondary" disabled={busy} onClick={() => send('DELETE')}>{c.resumeGo}</button></span>
   return (
     <>
-      <button className="btn-ghost" aria-expanded={open} onClick={() => setOpen(!open)}><CalendarOff aria-hidden /> {c.pauseGo}</button>
       {open && (
         <form className="card flex basis-full flex-wrap items-end gap-3 p-4" onSubmit={(e) => { e.preventDefault(); send('POST', { from, until: until || null }) }}>
           <p className="basis-full font-semibold text-ink">{c.pauseTitle} <span className="block text-sm font-normal text-muted">{c.pauseText}</span></p>
-          <label className="field-label text-ink">{c.pauseFrom}<input type="date" className="field-sm" required min={w.today} value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+          <label className="field-label text-ink">{c.pauseFrom}<input type="date" className="field-sm" required autoFocus min={w.today} value={from} onChange={(e) => setFrom(e.target.value)} /></label>
           <label className="field-label text-ink">{c.pauseUntil}<input type="date" className="field-sm" min={from} value={until} onChange={(e) => setUntil(e.target.value)} /></label>
-          <button className="btn-primary" disabled={busy}>{c.pauseGo}</button>
+          <button className="btn-primary" disabled={busy}>{c.pauseGo}</button><button type="button" className="btn-ghost" onClick={() => setOpen(false)}>{t.cancel}</button>
         </form>
       )}
     </>
@@ -149,12 +155,13 @@ function Program({ w, catalog, to, setW, load }) {
   const c = t.care
   const ctx = { t, lang, locale, catalog }
   const [name, setName] = useState(null) // saving as a template
+  const [pausing, setPausing] = useState(false)
   const now = versionOn(w.programs, w.today)
   const latest = w.programs.at(-1)
   const saveTemplate = async (e) => {
     e.preventDefault()
     try {
-      const plain = ({ exerciseId, side, startAngle, targetAngle, permittedMin, permittedMax, reps, sets, restSec, instructions, stopCriteria, allowSelfReport }) => ({ exerciseId, side, startAngle, targetAngle, permittedMin, permittedMax, reps, sets, restSec, instructions, stopCriteria, allowSelfReport })
+      const plain = ({ exerciseId, side, startAngle, targetAngle, permittedMin, permittedMax, reps, sets, restSec, instructions, stopCriteria, allowSelfReport, recognition }) => ({ exerciseId, side, startAngle, targetAngle, permittedMin, permittedMax, reps, sets, restSec, instructions, stopCriteria, allowSelfReport, recognition })
       await api('/physio/templates', { method: 'POST', body: { name, exercises: latest.exercises.map(plain), schedule: { ...latest.schedule, endDate: undefined } } })
       toast.success(c.ed.templateSaved)
       setName(null)
@@ -164,7 +171,7 @@ function Program({ w, catalog, to, setW, load }) {
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">{p.version ? c.versionN(p.version) : c.legacy}{p.effectiveFrom && ` · ${c.print.valid} ${longDay(p.effectiveFrom, locale)}`} · {scheduleText(p.schedule, ctx)}{p.version > 0 && ` · ${w.planSeen >= p.version ? c.seenByPatient : c.notSeenYet}`}</p>
       <ol className="flex flex-col gap-3">{p.exercises.map((a, i) => (
-        <li key={exerciseKey(a)} className="card flex flex-col gap-2 p-4"><p className="font-bold text-ink"><bdi>{i + 1}. {exerciseName(a, ctx)} · {t[a.side]}</bdi></p>
+        <li key={exerciseKey(a)} className="card flex flex-col gap-2 p-4"><p className="font-bold text-ink"><bdi>{i + 1}. {exerciseName(a, ctx)} · {t[choiceOf(a)]}</bdi></p>
           <p className="text-sm">{c.dose(a.sets ?? 1, a.reps)}{a.restSec > 0 && ` · ${c.rest(a.restSec)}`} · <bdi>{c.fromTo(a.startAngle, a.targetAngle)}</bdi> · {c.ed.safe} <bdi dir="ltr">{a.permittedMin}°–{a.permittedMax}°</bdi>{a.allowSelfReport && ` · ${c.ed.selfReport}`}</p>
           {a.instructions && <p className="text-sm"><b>{c.instructions}:</b> <bdi>{a.instructions}</bdi></p>}<StopWhen item={a} /></li>
       ))}</ol>
@@ -174,10 +181,14 @@ function Program({ w, catalog, to, setW, load }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap gap-2">
         <button className="btn-primary" onClick={() => to('edit')} data-tour="edit-exercises"><Pencil aria-hidden /> {latest?.exercises.length ? c.editProgram : c.createProgram}</button>
-        {latest?.exercises.length > 0 && <><button className="btn-secondary" onClick={() => to('print-program')}><Printer aria-hidden /> {c.print.program}</button><button className="btn-ghost" onClick={() => setName(name === null ? '' : null)} aria-expanded={name !== null}><Save aria-hidden /> {c.ed.saveTemplate}</button></>}
-        <PauseControl w={w} setW={setW} load={load} />
+        {latest?.exercises.length > 0 && <Menu text={c.navMore} label={c.actions} items={[
+          { label: c.print.program, Icon: Printer, onClick: () => to('print-program') },
+          { label: c.ed.saveTemplate, Icon: Save, onClick: () => setName('') },
+          (canPause(w) && { label: c.pauseGo, Icon: CalendarOff, onClick: () => setPausing(true) }),
+        ]} />}
+        <PauseControl w={w} setW={setW} load={load} open={pausing} setOpen={setPausing} />
       </div>
-      {name !== null && <form onSubmit={saveTemplate} className="card flex flex-wrap items-end gap-3 p-4"><label className="field-label min-w-0 flex-1 text-ink">{c.ed.templateName}<input className="field-sm" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} dir="auto" autoFocus /></label><button className="btn-primary">{c.save}</button></form>}
+      {name !== null && <form onSubmit={saveTemplate} className="card flex flex-wrap items-end gap-3 p-4"><label className="field-label min-w-0 flex-1 text-ink">{c.ed.templateName}<input className="field-sm" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} dir="auto" autoFocus /></label><button className="btn-primary">{c.save}</button><button type="button" className="btn-ghost" onClick={() => setName(null)}>{t.cancel}</button></form>}
       {!latest?.exercises.length ? <p className="card border-dashed px-5 py-8 text-center text-muted">{c.noneYet}</p> : (
         <>
           {now && <section><h2 className="section-title mb-1">{c.currentProgram}</h2>{card(now)}</section>}
@@ -185,13 +196,13 @@ function Program({ w, catalog, to, setW, load }) {
         </>
       )}
       {w.programs.some((p) => p.version) && (
-        <section><h2 className="section-title">{c.versions}</h2>
+        <More label={c.versions} hint={w.programs.length}>
           <ul className="flex flex-col gap-2">{[...w.programs].reverse().map((p) => (
             <li key={p.version} className="card p-4"><details><summary>{p.version ? c.versionN(p.version) : c.legacy}{p.publishedAt && ` · ${when(p.publishedAt, locale)}`}{p.publishedByName && <> · <bdi>{p.publishedByName}</bdi></>}</summary>
               {p.changes?.length > 0 && <ul className="mt-2 list-disc ps-5 text-sm">{p.changes.map((x, i) => <li key={i}>{changeText(x, ctx)}</li>)}</ul>}
               <div className="mt-3">{card(p)}</div></details></li>
           ))}</ul>
-        </section>
+        </More>
       )}
     </div>
   )
@@ -203,7 +214,7 @@ function Timeline({ w, catalog, to }) {
   const [count, setCount] = useState(30)
   const events = useMemo(() => [
     ...w.programs.filter((p) => p.version).map((p) => ({ at: p.publishedAt, title: c.tl.program(p.version), go: () => to('program') })),
-    ...w.sessions.map((s) => ({ at: s.performedAt, title: `${c.tl.session}: ${exerciseName(s, { t, lang, catalog })} (${t[s.side]})`, s, go: () => to('results', { session: s._id }) })),
+    ...w.sessions.map((s) => ({ at: s.performedAt, title: `${c.tl.session}: ${exerciseName(s, { t, lang, catalog })} (${t[choiceOf(s)]})`, s, go: () => to('results', { session: s._id }) })),
     ...w.skips.map((x) => ({ at: x.at, title: c.tl.skip, text: x.barrier && c.barriers[x.barrier] })),
     ...w.messages.map((m) => ({ at: m.sentAt, title: m.from === 'patient' ? c.tl.messageIn : c.tl.messageOut, text: m.text, go: () => to('messages') })),
     ...w.review.flatMap((r) => (r.history ?? []).map((h) => ({ at: h.at, title: `${c.tl.review}: ${h.byName ? `${h.byName} ` : ''}${c.did[h.action] ?? h.action}`, text: r.reasons.map((x) => c.reasonShort[x]).join(', ') }))),
@@ -245,7 +256,7 @@ function Results({ w, setW, catalog, to, focus }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <label className="field-label min-w-0 max-w-md flex-1 text-ink">{c.filterExercise}<select className="field-sm" value={key} onChange={(e) => setKey(e.target.value)}><option value="">{c.all}</option>{pairs.map(([k, s]) => <option key={k} value={k}>{nameOf(s)} · {t[s.side]}</option>)}</select></label>
+        <label className="field-label min-w-0 max-w-md flex-1 text-ink">{c.filterExercise}<select className="field-sm" value={key} onChange={(e) => setKey(e.target.value)}><option value="">{c.all}</option>{pairs.map(([k, s]) => <option key={k} value={k}>{nameOf(s)} · {t[choiceOf(s)]}</option>)}</select></label>
         <button className="btn-secondary" onClick={() => to('print-report')}><Printer aria-hidden /> {c.print.report}</button>
       </div>
       {key && <TrendChart sessions={list} name={nameOf(list[0])} />}
@@ -253,7 +264,7 @@ function Results({ w, setW, catalog, to, focus }) {
         <li key={s._id} ref={s._id === focus ? target : undefined} className="scroll-mt-24 px-4 py-3 sm:px-5">
           <details open={s._id === focus}>
             <summary className="!flex items-start gap-2 text-ink"><span className="min-w-0 flex-1">
-              <span className="flex flex-wrap items-baseline justify-between gap-x-3"><bdi className="font-semibold">{nameOf(s)} · {t[s.side]}</bdi><time dateTime={s.performedAt} className="text-sm font-normal text-muted">{when(s.performedAt, locale)}</time></span>
+              <span className="flex flex-wrap items-baseline justify-between gap-x-3"><bdi className="font-semibold">{nameOf(s)} · {t[choiceOf(s)]}</bdi><time dateTime={s.performedAt} className="text-sm font-normal text-muted">{when(s.performedAt, locale)}</time></span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-normal text-body"><RecordedLine session={s} /> <EndedChip session={s} />{s.painScore != null && <span className={s.painScore >= 7 ? 'font-semibold text-danger' : ''}>{c.painReported(s.painScore)}</span>}{s.incident && <span className="font-semibold text-danger">{c.reasonShort.incident}</span>}</span>
             </span></summary>
             <div className="flex flex-col gap-4 pb-2 pt-4"><SessionReport session={s} /><SessionResult session={s} /><Compare session={s} all={w.sessions} />

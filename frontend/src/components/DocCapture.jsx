@@ -51,7 +51,7 @@ export function DocThumb({ doc, onOpen }) {
   )
 }
 
-export default function DocCapture({ kind, docs = [], required, multi, selfie, locked, onChanged }) {
+export default function DocCapture({ kind, docs = [], required, multi, selfie, locked, onChanged, heading: Heading = 'h4' }) {
   const { t, tr } = useLang()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -103,7 +103,7 @@ export default function DocCapture({ kind, docs = [], required, multi, selfie, l
     <li className="doc-tile" data-state={done ? 'done' : 'empty'}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h4 className="font-semibold leading-snug">{label}</h4>
+          <Heading className="font-semibold leading-snug">{label}</Heading>
           {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
         </div>
         {done
@@ -134,8 +134,8 @@ export default function DocCapture({ kind, docs = [], required, multi, selfie, l
       {canAdd && !webcam && (
         <div className="mt-auto flex flex-wrap gap-2">
           {/* capture opens the camera directly on phones; desktops show a file picker */}
-          <input ref={cameraRef} type="file" accept="image/*" capture={selfie ? 'user' : 'environment'} className="sr-only" tabIndex={-1} onChange={upload} />
-          <input ref={fileRef} type="file" accept="image/*,application/pdf" className="sr-only" tabIndex={-1} onChange={upload} />
+          <input ref={cameraRef} type="file" accept="image/*" capture={selfie ? 'user' : 'environment'} className="sr-only" tabIndex={-1} aria-hidden onChange={upload} />
+          <input ref={fileRef} type="file" accept="image/*,application/pdf" className="sr-only" tabIndex={-1} aria-hidden onChange={upload} />
           {/* on a computer the camera input is only a file picker: offer the webcam instead */}
           <button type="button" className="btn-primary" disabled={busy} onClick={() => (desktop ? setWebcam(true) : cameraRef.current.click())} aria-label={`${desktop ? t.webcamPhoto : selfie ? t.takeSelfie : t.takePhoto}: ${label}`}>
             {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : done && multi ? <Plus aria-hidden /> : desktop ? <Video aria-hidden /> : <Camera aria-hidden />}

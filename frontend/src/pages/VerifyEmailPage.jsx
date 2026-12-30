@@ -33,7 +33,7 @@ const VerifyEmailPage = () => {
       <main className="auth-card flex flex-col items-center gap-4 text-center" aria-live="polite">
         {state === 'busy' && <><LoaderCircle aria-hidden className="h-10 w-10 animate-spin text-accent" /><h1 className="text-2xl font-semibold">{t.verifyingEmail}</h1></>}
         {state === 'done' && <><CircleCheck aria-hidden className="h-12 w-12 text-accent" /><h1 className="text-2xl font-semibold">{t.emailConfirmed}</h1></>}
-        {state === 'error' && <><MailX aria-hidden className="h-12 w-12 text-danger" /><h1 className="text-2xl font-semibold" role="alert">{tr(error)}</h1></>}
+        {state === 'error' && <><MailX aria-hidden className="h-12 w-12 text-danger" /><div role="alert"><h1 className="text-2xl font-semibold">{tr(error)}</h1></div></>}
         {state !== 'busy' && <Link className="btn-primary btn-lg mt-2" to={user ? '/' : '/login'}>{t.continueToApp}</Link>}
       </main>
     </AuthLayout>

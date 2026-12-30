@@ -8,7 +8,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { Menu, X } from 'lucide-react'
+import { House, Menu, X } from 'lucide-react'
 import { useAuth } from '../../auth/authContext'
 import { LanguagePicker, useLang } from '../../i18n/AppLanguage'
 import { langOfPath } from '../../seo/paths'
@@ -94,7 +94,7 @@ export default function SiteHeader() {
           <div data-actions className="flex shrink-0 items-center gap-2">
             <LanguagePicker />
             {user
-              ? <Link to="/" className="btn-secondary">{t.backToApp}</Link>
+              ? <Link to="/" className="btn-secondary max-[479px]:px-3"><House aria-hidden className="min-[480px]:hidden" /><span className="max-[479px]:sr-only">{t.backToApp}</span></Link>
               : <Link to="/try" className="btn-primary max-[479px]:hidden">{t.pub.tryDemo}</Link>}
           </div>
           {showMenu && (

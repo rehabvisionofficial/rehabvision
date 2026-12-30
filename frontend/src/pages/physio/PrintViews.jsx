@@ -14,6 +14,7 @@ import { exerciseName } from '../../care/names'
 import { longDay, mediumDay, scheduleText, when } from '../../care/text'
 import { Dose, HowTo, StopWhen } from '../../care/ExerciseInfo'
 import { addDays, sessionDay, versionOn } from '../../shared/schedule.js'
+import { choiceOf } from '../../shared/motion.js'
 
 function Sheet({ title, w, onClose, options, children }) {
   const { user } = useAuth()
@@ -93,7 +94,7 @@ export function PrintReport({ workspace: w, catalog, onClose }) {
             const x = sessionStats(s)
             const hand = s.source === 'self_report'
             return [
-              <tr key={s._id}><td>{when(s.performedAt, locale)}</td><td><bdi>{exerciseName(s, { t, lang, catalog })} · {t[s.side]}</bdi>{s.endReason && s.endReason !== 'finished' && ` · ${c.ended[s.endReason]}`}{hand && ` · ${c.byHand}`}</td>
+              <tr key={s._id}><td>{when(s.performedAt, locale)}</td><td><bdi>{exerciseName(s, { t, lang, catalog })} · {t[choiceOf(s)]}</bdi>{s.endReason && s.endReason !== 'finished' && ` · ${c.ended[s.endReason]}`}{hand && ` · ${c.byHand}`}</td>
                 <td>{hand ? '–' : <bdi dir="ltr">{x.total} / {x.planned ?? '–'}</bdi>}</td><td>{hand || !x.total ? '–' : x.good}</td><td>{x.bestAngle == null ? '–' : `${x.bestAngle}°`}</td><td>{s.plan?.targetAngle}°</td>
                 {show.pain && <><td>{s.painScore == null ? c.noAnswer : `${s.painScore}/10`}</td><td>{s.difficulty ? c.difficulty[s.difficulty] : c.noAnswer}</td></>}</tr>,
               show.notes && (s.incident || s.note) && <tr key={`${s._id}n`}><td /><td colSpan={7}>{s.incident && <p><b>{c.problem}:</b> <bdi>{s.incident}</bdi></p>}{s.note && <p><b>{c.note}:</b> <bdi>{s.note}</bdi></p>}</td></tr>,

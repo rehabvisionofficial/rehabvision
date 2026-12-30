@@ -10,12 +10,14 @@ import { Choices } from '../../care/FeelForm'
 import { Switch } from '../../care/Reminders'
 import FeedbackPanel from '../../components/FeedbackPanel'
 import HelpPanel from '../../components/HelpPanel'
+import { More } from '../../components/More'
 
 export default function Settings() {
   const { t, tr, lang } = useLang()
   const c = t.care
   const { plan, saveCare } = usePlan()
   const [coachLang, setCoachLang] = useState(() => loadLang() ?? lang)
+  const [replied, setReplied] = useState(false) // the team answered: Feedback opens by itself
   const [asked, setAsked] = useState({ n: 0 }) // question passed on from the assistant; n: a new form each time
   const save = (change) => saveCare(change).catch((e) => toast.error(tr(e.message)))
   const care = plan?.care
@@ -38,8 +40,8 @@ export default function Settings() {
           </>
         )}
       </section>
-      <HelpPanel onTeam={(question) => setAsked(({ n }) => ({ n: n + 1, question }))} />
-      <FeedbackPanel key={asked.n} question={asked.question} />
+      <More className="panel py-3 sm:py-4" label={t.helpTitle}><HelpPanel onTeam={(question) => setAsked(({ n }) => ({ n: n + 1, question }))} /></More>
+      <More className="panel py-3 sm:py-4" label={t.fbTitle} open={replied || asked.n > 0}><FeedbackPanel key={asked.n} question={asked.question} onReplied={setReplied} /></More>
     </div>
   )
 }

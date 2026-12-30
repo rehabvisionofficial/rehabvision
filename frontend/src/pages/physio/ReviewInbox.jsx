@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import { CheckCheck, Eye, FileSearch, MessageSquareText, Pencil, RotateCcw } from 'lucide-react'
 import { api } from '../../api'
+import { Menu, More } from '../../components/More'
 import { useAuth } from '../../auth/authContext'
 import { useLang } from '../../i18n/AppLanguage'
 import { loadCatalog } from '../../pose/catalog'
@@ -15,8 +16,25 @@ import { exerciseName } from '../../care/names'
 import { reasonText, when } from '../../care/text'
 import { RecordedLine } from '../../care/SessionResult'
 import { urgency } from '../../shared/review.js'
+import { choiceOf } from '../../shared/motion.js'
 
-export function ReviewItem({ item, onAct, onReply, onOpen, onAmend, showPatient, catalog }) {
+const silent = (i) => i.reasons.every((r) => ['missed', 'quiet'].includes(r)) // only missing records, nothing reported
+
+// The list: what patients reported or asked first; "nothing recorded" together in one line below
+export function ReviewList({ items, ...rest }) {
+  const { t } = useLang()
+  const c = t.care
+  const rows = (list, extra) => <ul className="flex flex-col gap-3">{list.map((i) => <ReviewItem key={i._id} item={i} {...rest} {...extra} />)}</ul>
+  const missing = items.filter((i) => silent(i) && i.status !== 'handled'), told = items.filter((i) => !missing.includes(i))
+  return (
+    <>
+      {told.length > 0 && rows(told)}
+      {missing.length > 0 && <More label={`${c.reasonShort.missed} (${missing.length})`} open={!told.length}><p className="text-sm text-muted">{c.noProof}</p>{rows(missing, { explained: true })}</More>}
+    </>
+  )
+}
+
+export function ReviewItem({ item, onAct, onReply, onOpen, onAmend, showPatient, catalog, explained }) {
   const { t, lang, locale } = useLang()
   const c = t.care
   const [busy, setBusy] = useState(false)
@@ -30,18 +48,20 @@ export function ReviewItem({ item, onAct, onReply, onOpen, onAmend, showPatient,
         <span className={`${item.status === 'handled' ? 'pill-ok' : item.status === 'new' ? 'pill-wait' : 'pill-quiet'} text-xs`}>{c.status[item.status]}</span>
       </div>
       <ul className="flex flex-col gap-1">{item.reasons.map((r) => <li key={r} className={`font-semibold ${['incident', 'pain'].includes(r) ? 'text-danger' : 'text-ink'}`}>{reasonText(r, item, { t, locale })}</li>)}</ul>
-      {s && <p className="text-sm"><bdi>{exerciseName(s, { t, lang, catalog })} · {t[s.side]}</bdi> · <RecordedLine session={s} /></p>}
+      {s && <p className="text-sm"><button className="link text-start" onClick={() => onOpen(item)}><bdi>{exerciseName(s, { t, lang, catalog })} · {t[choiceOf(s)]}</bdi></button> · <RecordedLine session={s} /></p>}
       {s?.incident && <p className="rounded-xl bg-danger-tint px-3 py-2 text-sm text-danger"><bdi>{s.incident}</bdi></p>}
       {(s?.note || item.data?.text) && <p className="rounded-xl bg-info-tint px-3 py-2 text-sm"><bdi className="whitespace-pre-line">{s?.note || item.data.text}</bdi></p>}
-      {(item.reasons.includes('missed') || item.reasons.includes('quiet')) && <p className="text-sm text-muted">{c.noProof}</p>}
+      {!explained && (item.reasons.includes('missed') || item.reasons.includes('quiet')) && <p className="text-sm text-muted">{c.noProof}</p>}
       <div className="flex flex-wrap gap-2">
         {item.status === 'handled'
           ? <button className="btn-secondary" disabled={busy} onClick={() => act('reopen')}><RotateCcw aria-hidden /> {c.act.reopen}</button>
           : <button className="btn-primary" disabled={busy} onClick={() => act('handle')}><CheckCheck aria-hidden /> {c.act.handle}</button>}
-        {item.status === 'new' && <button className="btn-secondary" disabled={busy} onClick={() => act('acknowledge')}><Eye aria-hidden /> {c.act.acknowledge}</button>}
         <button className="btn-secondary" onClick={() => onReply(item)}><MessageSquareText aria-hidden /> {c.reply}</button>
-        <button className="btn-ghost" onClick={() => onOpen(item)}><FileSearch aria-hidden /> {s ? c.openSession : c.openPatient}</button>
-        <button className="btn-ghost" onClick={() => onAmend(item)}><Pencil aria-hidden /> {c.amend}</button>
+        <Menu text={c.navMore} label={`${c.actions}${item.patient?.name ? `: ${item.patient.name}` : ''}`} items={[
+          { label: s ? c.openSession : c.openPatient, Icon: FileSearch, onClick: () => onOpen(item) },
+          { label: c.amend, Icon: Pencil, onClick: () => onAmend(item) },
+          item.status === 'new' && { label: c.act.acknowledge, Icon: Eye, disabled: busy, onClick: () => act('acknowledge') },
+        ]} />
       </div>
       {item.history?.length > 0 && (
         <details className="text-sm text-muted"><summary>{c.trail}</summary><ul className="mt-1 ps-5">{item.history.map((h, i) => <li key={i}>{when(h.at, locale)}: {h.byName && <bdi>{h.byName} </bdi>}{c.did[h.action] ?? h.action}</li>)}</ul></details>
@@ -93,11 +113,12 @@ export default function ReviewInbox({ go, onCount }) {
   return (
     <div className="flex flex-col gap-5">
       <h2 className="text-2xl font-semibold sm:text-3xl">{c.reviewTitle}</h2>
-      <p className="max-w-prose text-sm text-muted">{c.reviewIntro} {c.emergencyNote}</p>
+      <div className="-mt-3"><p className="max-w-prose text-sm text-muted">{c.emergencyNote}</p>
+        <More label={c.simple.about}><p className="max-w-prose text-sm text-muted">{c.reviewIntro}</p></More></div>
       <div className="flex gap-2" role="group" aria-label={c.show}>{[['open', c.reviewOpen], ['handled', c.reviewHandled]].map(([k, label]) => <button key={k} className={`choice ${tab === k ? 'choice-on' : ''}`} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}</button>)}</div>
       {error && <div role="alert" className="alert-error flex-wrap items-center"><span className="me-auto">{c.loadFailed} {tr(error)}</span><button className="btn-secondary" onClick={load}>{c.retry}</button></div>}
       {items === null ? !error && <div className="skeleton h-40" aria-label={t.loading} /> : items.length === 0 ? <p className="card border-dashed px-5 py-8 text-center text-muted">{c.reviewEmpty}</p>
-        : <ul className="flex flex-col gap-3">{items.map((i) => <ReviewItem key={i._id} item={i} showPatient catalog={catalog} onAct={act} onReply={to('messages')} onOpen={to(i.session ? 'results' : 'overview')} onAmend={to('edit')} />)}</ul>}
+        : <ReviewList items={items} showPatient catalog={catalog} onAct={act} onReply={to('messages')} onOpen={(i) => to(i.session ? 'results' : 'overview')(i)} onAmend={to('edit')} />}
     </div>
   )
 }

@@ -52,7 +52,7 @@ export function syncDemoReviews(state, newId, now = new Date()) {
 
 function draft(state, ctx, p, body, clearance) {
   const known = new Set([...ctx.catalogIds, ...state.custom.map((c) => c.id)])
-  const a = checkAssignments(body?.exercises, { limit: MAX_EXERCISES, isKnown: (id) => known.has(id), clearance })
+  const a = checkAssignments(body?.exercises, { limit: MAX_EXERCISES, isKnown: (id) => known.has(id), movementOf: (id) => state.custom.find((c) => c.id === id)?.movement, clearance })
   if (a.error) return a
   const timeZone = isTimeZone(body.timeZone) ? body.timeZone : zoneOf(p)
   const today = localDate(new Date(), timeZone)
@@ -63,7 +63,7 @@ function draft(state, ctx, p, body, clearance) {
   const entries = [...(ctx.catalog?.exercises ?? []), ...state.custom]
   const exercises = a.exercises.map((x) => {
     const e = entries.find((y) => y.id === x.exerciseId)
-    return { ...x, name: e?.name, lang: e?.lang ?? 'en', movement: e?.movement, setup: e?.setup, steps: e?.ideal_form, camera: e?.measurement?.preferred_camera_view ?? null, equipment: e?.custom ? e.equipment : null, holdSeconds: e?.custom ? e.hold_seconds : 0, media: [] }
+    return { ...x, name: e?.name, lang: e?.lang ?? 'en', movement: e?.movement, setup: e?.setup, steps: e?.ideal_form, camera: e?.measurement?.preferred_camera_view ?? null, equipment: e?.custom ? e.equipment : null, holdSeconds: e?.custom ? e.hold_seconds : 0, media: [], ...(e?.motion ? { motion: e.motion, madeSide: e.side } : {}) }
   })
   const next = { effectiveFrom, timeZone, schedule: s.schedule, exercises }
   return { next, changes: programChanges(versionOn(p.programs, effectiveFrom) ?? p.programs.at(-1), next) }

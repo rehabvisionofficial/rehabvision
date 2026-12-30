@@ -135,6 +135,7 @@ export const ui = {
   thTarget: 'Objetivo',
   left: 'Izquierdo',
   right: 'Derecho',
+  both: 'Ambos lados a la vez', alternating: 'Ambos lados por turnos',
   exercise: 'Ejercicio',
   side: 'Lado',
   startDeg: 'Inicio °',

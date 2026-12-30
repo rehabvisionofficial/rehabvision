@@ -172,6 +172,7 @@ export default {
     ],
     award: 'Premier prix',
     awardText: 'Hackathon « AI for Impact » de la LAU, 2026',
+    photos: { hackathon: 'Dix personnes côte à côte devant la bannière « AI for Impact » à la LAU, l’une d’elles tenant une boîte cadeau' },
   },
   faq: {
     title: 'Vos questions, nos réponses',

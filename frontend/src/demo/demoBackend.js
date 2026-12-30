@@ -12,6 +12,7 @@
 // =============================================================================
 
 import { MOVEMENTS } from '../pose/angles.js'
+import { SIDES, checkMotion } from '../shared/motion.js'
 import { handleCare } from './demoCare.js'
 import { sampleState } from './sampleData.js'
 
@@ -72,7 +73,7 @@ export function validateCustom(b) {
   if (!b || typeof b !== 'object') return { error: 'Invalid exercise details' }
   if (!text(b.name, 80)) return { error: 'Exercise name is required (max 80 characters)' }
   if (!Object.hasOwn(MOVEMENTS, b.movement)) return { error: 'Unknown movement' }
-  if (!['template', 'mannequin', 'ai'].includes(b.source) || !POSITIONS.includes(b.position) || !['left', 'right'].includes(b.side)) {
+  if (!['template', 'mannequin', 'ai'].includes(b.source) || !POSITIONS.includes(b.position) || !SIDES.includes(b.side)) {
     return { error: 'Invalid exercise details' }
   }
   if (!isAngle(b.startAngle) || !isAngle(b.endAngle) || Math.abs(b.endAngle - b.startAngle) < MIN_RANGE_DEG) {
@@ -84,6 +85,8 @@ export function validateCustom(b) {
   }
   if (!text(b.camera ?? '', 200, false) || !text(b.equipment ?? '', 100, false)) return { error: 'Invalid exercise details' }
   if (!int(b.holdSeconds ?? 0, 0, 60) || !int(b.defaultReps ?? 10, 1, 100) || !APP_LANGS.includes(b.lang)) return { error: 'Invalid exercise details' }
+  const motion = checkMotion(b.motion, { movement: b.movement, side: b.side, isMovement: (m) => Object.hasOwn(MOVEMENTS, m) })
+  if (motion === undefined || (b.side === 'both' && b.movement === 'finger_flexion')) return { error: 'Invalid exercise details' }
   return { value: b }
 }
 
@@ -94,7 +97,7 @@ function toCatalogEntry(id, b, catalogRequest = 'none') {
     hold_seconds: b.holdSeconds ?? 0, default_reps: b.defaultReps ?? 10,
     illustrative_motion_deg: { start: b.startAngle, end: b.endAngle, label: 'set by the physiotherapist who created this exercise' },
     measurement: { joint: MOVEMENTS[b.movement].joint, mediapipe_ids: MOVEMENTS[b.movement].ids, preferred_camera_view: (b.camera ?? '').trim() || null },
-    pose: b.pose ?? null,
+    pose: b.pose ?? null, motion: b.motion ?? null,
     catalogRequest,
   }
 }

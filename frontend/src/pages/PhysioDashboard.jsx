@@ -3,13 +3,13 @@
 // and ?patient=… for one patient), so links and Back work.
 //   daily work: patients, review, custom (My exercises), templates
 //   account:    profile, verification, billing, aid, reminders, help, feedback
-// Large screens: a side bar with everything. Phones: a bar at the bottom with the
-// daily work, and "More" for the rest. (The review team has its own page: /admin.)
+// Large screens: a side bar with the daily work, and "Account" that opens the rest.
+// Phones: a bar at the bottom with the daily work, and "More" for the rest. (The review team has its own page: /admin.)
 // =============================================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { BadgeCheck, BellRing, CircleHelp, CreditCard, Dumbbell, Ellipsis, FlaskConical, HandHeart, IdCard, Inbox, LayoutList, MessagesSquare, ShieldAlert, UsersRound } from 'lucide-react'
+import { BadgeCheck, BellRing, ChevronDown, CircleHelp, CreditCard, Dumbbell, Ellipsis, FlaskConical, HandHeart, IdCard, Inbox, LayoutList, MessagesSquare, ShieldAlert, UserCog, UsersRound } from 'lucide-react'
 import FeedbackPanel from '../components/FeedbackPanel'
 import HelpPanel from '../components/HelpPanel'
 import Reminders from '../care/Reminders'
@@ -39,6 +39,7 @@ export default function PhysioDashboard() {
   const [reviews, setReviews] = useState(0) // open items, for the badge
   const [question, setQuestion] = useState(null) // from the assistant (Help), for the Feedback form
   const more = useRef(null)
+  const [accountOpen, setAccountOpen] = useState(null) // null: open on an account page, closed elsewhere
 
   const reload = useCallback(async () => {
     try {
@@ -76,6 +77,7 @@ export default function PhysioDashboard() {
   const patient = tab === 'patients' ? params.get('patient') : null
   const go = (key, extra = {}) => {
     more.current?.removeAttribute('open')
+    setAccountOpen(null)
     setQuestion(null)
     setParams({ ...(key === (allowed?.[0] ?? 'patients') ? {} : { tab: key }), ...extra })
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -94,6 +96,7 @@ export default function PhysioDashboard() {
   // Phones: the first ones at the bottom, the rest under "More"
   const front = allowed ? all.slice(0, 3) : work.slice(0, 3)
   const rest = all.filter((x) => !front.includes(x))
+  const showOwn = accountOpen ?? (Boolean(allowed) || own.some(([k]) => k === tab))
   const until = account && fmtDate(account.access.coveredUntil)
   const notice = account && {
     demo: [account.verification.status === 'pending' ? t.stPending : t.stDemo(until), 'verification', t.goVerify],
@@ -111,7 +114,8 @@ export default function PhysioDashboard() {
     <div className="lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:items-start lg:gap-8">
       <nav aria-label={t.dashboardNav} className="side-nav" data-tour="tabs">
         {work.length > 0 && <><p>{c.navWork}</p><ul>{work.map((x) => link(x, 'side-link'))}</ul></>}
-        <p>{c.navAccount}</p><ul>{own.map((x) => link(x, 'side-link'))}</ul>
+        <button type="button" className="side-link mt-3" aria-expanded={showOwn} onClick={() => setAccountOpen(!showOwn)} data-tour="account"><UserCog aria-hidden /> <span>{c.navAccount}</span>{badge(!showOwn && notVerified ? '!' : 0)}<ChevronDown aria-hidden className={`ms-auto transition-transform ${showOwn ? 'rotate-180' : ''}`} /></button>
+        {showOwn && <ul>{own.map((x) => link(x, 'side-link'))}</ul>}
       </nav>
       <nav aria-label={t.dashboardNav} className="app-nav no-print lg:hidden" data-tour="tabs-phone">
         <ul>

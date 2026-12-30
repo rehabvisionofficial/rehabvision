@@ -785,7 +785,7 @@
 
   /* ---------- Document capture tiles ---------- */
   .doc-tile {
-    @apply relative flex flex-col gap-3 rounded-3xl bg-white p-4 ring-1 ring-ink/10 transition duration-300;
+    @apply relative flex min-w-0 flex-col break-words gap-3 rounded-3xl bg-white p-4 ring-1 ring-ink/10 transition duration-300;
   }
   .doc-tile[data-state="done"] {
     @apply bg-accent-tint/40 ring-accent/30;
@@ -820,6 +820,7 @@
   .coach-frame .hud-pill { @apply m-3 self-start justify-self-start; position: static; z-index: 2; }
   .coach-frame .hud-pill svg { @apply h-4 w-4 shrink-0; }
   .coach-frame .hud-alert { @apply mb-20 self-end; position: static; z-index: 2; margin-inline: 0.75rem; }
+  .coach-frame .hud-tip { @apply z-[2] mb-20 self-end rounded-2xl bg-ink/90 px-4 py-3 text-center text-lg font-semibold text-white sm:text-xl; margin-inline: 0.75rem; }
   .coach-bar { @apply z-[2] flex flex-wrap items-center gap-3 self-end bg-ink/85 p-3 sm:p-4; }
   .coach-bar > p { @apply min-w-[12rem] flex-1; }
   .coach-cover { @apply z-[3] flex flex-col items-start justify-center gap-2 bg-ink/95 p-5 sm:p-8; }
@@ -837,7 +838,7 @@
     @apply text-xs font-semibold text-muted;
   }
   .readout dd {
-    @apply text-3xl font-semibold leading-none tabular-nums text-ink sm:text-5xl;
+    @apply text-3xl font-semibold leading-none tabular-nums text-ink sm:text-5xl lg:text-4xl; /* lg: beside the picture, three digits must fit */
   }
 
   /* status pill in the top corner of the camera ("Tracking", "Step into view") */
@@ -867,8 +868,21 @@
   .range-mark {
     @apply absolute -inset-y-1.5 w-1 -translate-x-1/2 rounded-full;
   }
+  .range-goal {
+    @apply transition-transform duration-200 ease-out;
+  }
+  .range-track[data-reached] .range-goal {
+    @apply scale-x-150 scale-y-125;
+  }
+  /* as wide as the bar, so moving it by 40% of itself puts the thumb at 40% (pose/useLiveAngle.js) */
+  .range-carrier {
+    @apply pointer-events-none absolute inset-0 will-change-transform;
+  }
+  .range-carrier[hidden] {
+    display: none;
+  }
   .range-thumb {
-    @apply absolute top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-accent shadow-lift transition-[left] duration-150 ease-out;
+    @apply absolute left-0 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-accent shadow-lift;
   }
 
   /* thin progress bar (reps done) */
@@ -1250,13 +1264,31 @@
   .more-menu > ul { @apply absolute bottom-full end-2 mb-2 block w-64 max-w-[calc(100vw-1rem)] rounded-2xl bg-white p-2 shadow-lift ring-1 ring-rule; }
   .patient-row { @apply grid min-w-0 flex-1 gap-x-4 gap-y-1 rounded-2xl px-4 py-3 text-start transition-colors hover:bg-paper; }
   @media (min-width: 768px) { .patient-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+  .patient-row > * { @apply min-w-0 [overflow-wrap:anywhere]; } .patient-row .pill-wait, .patient-row .chip { @apply max-w-full whitespace-normal; }
   .row-menu { @apply relative; }
   .row-menu > summary { @apply grid h-11 w-11 cursor-pointer list-none place-items-center rounded-xl text-muted hover:bg-paper hover:text-ink; }
   .row-menu > summary::before { content: none; }
+  .row-menu > .row-menu-text { @apply flex w-auto items-center gap-2 whitespace-nowrap px-4 text-sm font-semibold text-ink aria-[current=page]:text-accent-hover; }
   .row-menu > ul { @apply absolute end-0 top-full z-20 w-56 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-rule; }
-  .sub-nav ul { @apply flex gap-1 overflow-x-auto border-b border-rule; }
-  .sub-nav button { @apply relative flex min-h-[2.75rem] items-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold text-muted hover:text-ink aria-[current=page]:text-accent-hover; }
-  .sub-nav button[aria-current="page"]::after { content: ""; @apply absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-accent; }
+  /* Extra options: closed until someone asks for them (components/More.jsx) */
+  .more > summary { @apply text-sm; }
+  .more-hint { @apply ms-2 font-normal text-muted; }
+  .more-body { @apply flex flex-col gap-4 pb-1 pt-3; }
+  .more-body > .panel { @apply bg-transparent p-0 shadow-none ring-0; } /* a card in a card needs one frame */
+  .more::details-content { overflow: clip; overflow-clip-margin: .5rem; } /* room for the focus ring */
+  .patient-row-short { @apply items-center; }
+  @media (min-width: 768px) { .patient-row-short { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.6fr); } }
+  .sub-nav { @apply flex; }
+  .sub-nav > .row-menu { @apply shrink-0 border-b border-rule; }
+  @media (max-width: 639px) { /* phones: room for the page names (they scroll sideways); "More" is only dots until one of its pages is open */
+    .sub-nav > ul { @apply gap-0; }
+    .sub-nav > ul button { @apply px-2; }
+    .sub-nav > .row-menu > .row-menu-text { @apply px-2; }
+    .sub-nav > .row-menu > .row-menu-text:not([aria-current]) > span { @apply sr-only; }
+  }
+  .sub-nav > ul { @apply flex min-w-0 flex-1 gap-1 overflow-x-auto border-b border-rule; }
+  .sub-nav > ul button { @apply relative flex min-h-[2.75rem] items-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold text-muted hover:text-ink aria-[current=page]:text-accent-hover; }
+  .sub-nav > ul button[aria-current="page"]::after, .sub-nav > .row-menu > summary[aria-current="page"]::after { content: ""; @apply absolute inset-x-2 bottom-0 h-[3px] rounded-t bg-accent; }
   .print-sheet { @apply rounded-2xl bg-white p-5 ring-1 ring-rule sm:p-10; }
 }
 

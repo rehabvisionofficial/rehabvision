@@ -378,7 +378,7 @@ test("a full bicep curl reaches the recommended target without a too-far warning
 });
 
 test("elbow results carry a new method, so they are not compared with older ones", () => {
-  assert.equal(methodFor("standing_bicep_curl"), "mediapipe-2");
-  assert.equal(methodFor("seated_elbow_flexion"), "mediapipe-2");
-  assert.equal(methodFor("mini_squat"), "mediapipe-1");
+  assert.equal(methodFor("standing_bicep_curl"), "mediapipe-2+reps-2");
+  assert.equal(methodFor("seated_elbow_flexion"), "mediapipe-2+reps-2");
+  assert.equal(methodFor("mini_squat"), "mediapipe-1+reps-2");
 });

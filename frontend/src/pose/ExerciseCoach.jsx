@@ -5,7 +5,7 @@
 //   2. Setup: shows whether the needed body parts are in view. The patient starts.
 //   3. While active, many times per second: finds the body points (MediaPipe, on
 //      this device), measures the clinical angle (angles.js), warns outside the
-//      physio's permitted range, counts repetitions against the plan
+//      physio's permitted range, counts complete repetitions (reps/engine.js)
 //   4. Between sets it rests until the patient starts the next one. After the last
 //      planned repetition it ends by itself; it never counts past the plan
 //   5. Pause, stop, lost picture and camera problems are handled inside the picture
@@ -14,30 +14,42 @@
 // onFinish — never the video. The parent page saves them.
 // =============================================================================
 
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { DrawingUtils, HandLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { HandLandmarker, PoseLandmarker } from "@mediapipe/tasks-vision";
 import { ArrowLeft, Camera, Check, CircleHelp, Eye, EyeOff, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
 import { usePoseLandmarker } from "./usePoseLandmarker";
-import { landmarksFor, measureAngle, methodFor, modelFor, visibleEnough, makeSmoother, makeRepCounter, outsideSafeRange } from "./angles";
+import { methodFor, modelFor, visibleEnough, makeSmoother, outsideSafeRange } from "./angles";
 import { cameraProblem, coachFlow, doneTotal, partsOf, plannedTotal, restLeft, startFlow } from "./coachFlow";
+import { chainFor, drawSkeleton, skeletonPlan } from "./skeleton";
+import { display } from "./smoothing";
+import { useLiveAngle } from "./useLiveAngle";
+import { makeTracker } from "./reps/tracker";
+import { groupsOf, jointPoints, leadAngles, pointsFor, shownAngle } from "./reps/group";
+import { choiceOf } from "../shared/motion";
+import { probe } from "./reps/probe";
 import { makeSpeechGate } from "./speechGate";
 import { prepareVoice, speak, stopSpeaking } from "./speak";
 import { getStrings, DEFAULT_LANG } from "../i18n/messages";
 import { CARE } from "../i18n/care";
 import { newId } from "../sessionQueue";
 
+// Only in a developer preview, and only with ?diagnostics in the address
+const Diagnostics = (import.meta.env.DEV || import.meta.env.VITE_DIAGNOSTICS) && new URLSearchParams(window.location.search).has("diagnostics")
+  ? lazy(() => import("./reps/Diagnostics")) : null;
+
 /**
  * assignment = one exercise the physio prescribed, e.g.
- *   { exerciseId, side, startAngle, targetAngle, permittedMin, permittedMax, reps, sets?, restSec?, stopCriteria }
+ *   { exerciseId, side ('left', 'right' or 'both'), rhythm? ('alternating'), startAngle, targetAngle, permittedMin, permittedMax, reps, sets?, restSec?, stopCriteria }
  *   (angles in degrees, 0° = neutral, e.g. a straight knee)
  * name    = the exercise's name to show
  * lang    = language code from i18n/messages.js ("ar", "en", "fr", ...)
  * already = repetitions of it done earlier today
+ * demo    = the moving figure (show/ExerciseDemo.jsx), shown only while getting into position
  * help    = { setup, camera, lang } shown under "Setup help"
  * onFinish(summary) = the results; onProgress(summary) = the same, after every repetition
  * onCancel() = go back; only when there is nothing to save
  */
-export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_LANG, already = 0, help, onFinish, onProgress, onCancel }) {
+export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_LANG, already = 0, help, demo, onFinish, onProgress, onCancel }) {
   const [assignment] = useState(given); // the plan never changes in the middle of an exercise
   const videoRef = useRef(null);
   const canvasRef = useRef(null); // on top of the video: the skeleton
@@ -57,8 +69,9 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
   flowRef.current = flow;
   const send = useCallback((type, extra) => dispatch({ type, now: performance.now(), ...extra }), []);
 
-  const [angle, setAngle] = useState(null);
+  const live = useRef(null); // the newest measured angle, for showing only; null = can't be measured now
   const [warning, setWarning] = useState("");
+  const [tip, setTip] = useState(null); // one hint about the movement, a key of coach.tips
   const [missing, setMissing] = useState([]); // body parts the camera can't see
   const [camera, setCamera] = useState("off"); // off | starting | on
   const [problem, setProblem] = useState(null); // see cameraProblem()
@@ -66,7 +79,10 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
   const voiceOnRef = useRef(voiceOn);
   voiceOnRef.current = voiceOn;
 
-  const points = useMemo(() => landmarksFor(assignment.exerciseId, assignment.side), [assignment]); // null = unknown exercise
+  // Every joint of the movement, on every side that works: all in the picture to begin. While it runs only the
+  // main joint has to stay visible; the tracker judges the others from what it saw. null = unknown exercise
+  const points = useMemo(() => pointsFor(assignment), [assignment]);
+  const mainPoints = useMemo(() => pointsFor(assignment, { lead: true }), [assignment]);
   const parts = points ? partsOf(points, model) : [];
   const repLog = useRef([]);
   const record = useRef(null); // { clientId, startedAt }
@@ -126,15 +142,26 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
-    const draw = new DrawingUtils(ctx);
-    const smooth = makeSmoother(0.3);
-    // Reps are measured from the physio's start angle towards their target
-    const counter = makeRepCounter({ start: assignment.startAngle, target: assignment.targetAngle });
+    const chain = chainFor(jointPoints(assignment)), groups = groupsOf(assignment), turns = groups.length > 1;
+    const lines = model === "hand" ? HandLandmarker.HAND_CONNECTIONS : PoseLandmarker.POSE_CONNECTIONS;
+    const smooth = { left: makeSmoother(0.3), right: makeSmoother(0.3) };
+    let steady = display.steadier(), version = display.version; // drawing only
+    // Reps are measured from the physio's start angle towards their target. The tracker gets every
+    // picture while the exercise runs, also those without the patient: a gap in sight matters
+    const tracker = makeTracker(assignment);
     const maySpeak = makeSpeechGate();
     const say = (key, force = false) => {
       if (voiceOnRef.current && maySpeak(key, performance.now(), force)) speak(key, tRef.current);
     };
     const active = () => flowRef.current.phase === "active";
+    const count = (completed) => {
+      repLog.current.push({ peakAngle: completed.peakAngle, reachedTarget: completed.reachedTarget, t: Date.now(), ...(completed.sides ? { sides: completed.sides } : {}) });
+      const last = doneTotal(flowRef.current) + 1 >= plannedTotal(flowRef.current);
+      if (last) say("done", true);
+      else say(completed.reachedTarget ? "good" : "notEnough");
+      flowRef.current = coachFlow(flowRef.current, { type: "rep", now: performance.now() }); // before the next frame
+      send("rep");
+    };
     let rafId;
     let lastTime = -1;
 
@@ -145,52 +172,53 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
 
-      const result = landmarkerRef.current.detectForVideo(video, performance.now());
+      const time = performance.now();
+      const result = landmarkerRef.current.detectForVideo(video, time);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const lms = result.landmarks?.[0];        // for drawing + visibility
       const world = result.worldLandmarks?.[0]; // meters, for angles
-      if (lms) {
-        const lines = model === "hand" ? HandLandmarker.HAND_CONNECTIONS : PoseLandmarker.POSE_CONNECTIONS;
-        draw.drawConnectors(lms, lines, { color: "#4ade80", lineWidth: 3 });
-        draw.drawLandmarks(lms, { color: "#f97316", radius: 3 });
-      }
+      if (version !== display.version) { steady = display.steadier(); version = display.version; }
+      const shown = steady(lms ?? null, time);
+      if (lms) drawSkeleton(ctx, skeletonPlan(shown, chain, lines, { width: canvas.width, height: canvas.height, scored: model !== "hand" }));
       // If part of the limb is off-camera, the angle can't be trusted.
       // (The hand model has no per-point visibility: a found hand is a whole hand.)
-      const seen = Boolean(lms && world && (model === "hand" || visibleEnough(lms, points)));
+      const needed = active() ? mainPoints : points;
+      const seen = Boolean(lms && world && (model === "hand" || visibleEnough(lms, needed)));
       if (flowRef.current.seen !== seen) send("seen", { seen });
+      const picture = { points: lms, width: canvas.width, height: canvas.height };
+      const found = performance.now();
+      const step = active() ? tracker.frame({ t: time, image: lms ?? null, world: world ?? null, width: canvas.width, height: canvas.height }) : null;
+      setTip(step?.tip ?? null);
+      if (step) probe.current?.({ step, plan: assignment, config: tracker.config, modelMs: found - time, countMs: performance.now() - found });
       if (!seen) {
-        const hidden = lms ? partsOf(points.filter((p) => !visibleEnough(lms, [p])), model) : [];
+        live.current = null;
+        const hidden = lms ? partsOf(needed.filter((p) => !visibleEnough(lms, [p])), model) : [];
         setMissing((old) => (old.join() === hidden.join() ? old : hidden));
         setWarning("");
-        if (active()) say("notVisible");
+        if (step?.completed) count(step.completed); // in turns: one side can finish while the other is hidden
+        else if (active()) say("notVisible");
         return;
       }
-      const ang = smooth(measureAngle(assignment.exerciseId, assignment.side, world, { points: lms, width: canvas.width, height: canvas.height }));
+      const angles = leadAngles(assignment, groups, lms, world, picture); // one for each working side
+      for (const side of Object.keys(angles)) angles[side] = smooth[side](angles[side]);
+      const ang = shownAngle(assignment, angles, turns);
       if (ang == null) return;
-      setAngle(Math.round(ang));
+      live.current = ang;
       if (!active()) return;
 
       // Safety check against the physio's permitted range
-      if (outsideSafeRange(ang, assignment)) { setWarning("pastSafe"); say("tooFar"); }
+      if (Object.values(angles).some((a) => a != null && outsideSafeRange(a, assignment))) { setWarning("pastSafe"); say("tooFar"); }
       else setWarning("");
 
-      const { completed } = counter(ang);
-      if (completed) {
-        repLog.current.push({ peakAngle: completed.peakAngle, reachedTarget: completed.reachedTarget, t: Date.now() });
-        const last = doneTotal(flowRef.current) + 1 >= plannedTotal(flowRef.current);
-        if (last) say("done", true);
-        else say(completed.reachedTarget ? "good" : "notEnough");
-        flowRef.current = coachFlow(flowRef.current, { type: "rep", now: performance.now() }); // before the next frame
-        send("rep");
-      }
+      if (step?.completed) count(step.completed);
     };
     loop();
-    return () => { cancelAnimationFrame(rafId); ctx.clearRect(0, 0, canvas.width, canvas.height); };
-  }, [watching, points, assignment, landmarkerRef, model, send]);
+    return () => { cancelAnimationFrame(rafId); setTip(null); ctx.clearRect(0, 0, canvas.width, canvas.height); };
+  }, [watching, points, mainPoints, assignment, landmarkerRef, model, send]);
 
   // Only numbers leave this screen, never video
   const summary = (endReason) => ({
-    clientId: record.current?.clientId ?? newId(), exerciseId: assignment.exerciseId, side: assignment.side,
+    clientId: record.current?.clientId ?? newId(), exerciseId: assignment.exerciseId, side: assignment.side, ...(choiceOf(assignment) === "alternating" ? { rhythm: "alternating" } : {}),
     plan: {
       startAngle: assignment.startAngle, targetAngle: assignment.targetAngle,
       permittedMin: assignment.permittedMin, permittedMax: assignment.permittedMax,
@@ -263,7 +291,13 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
   }
 
   const list = (keys) => keys.map((k) => c.joints[k]).join(", ");
-  const shownAngle = flow.seen ? angle : null; // never an old number as if it were live
+  // Never an old number as if it were live: a dash as soon as the limb is out of sight
+  const numberRef = useRef(null);
+  const barRef = useRef(null);
+  useLiveAngle(live, watching, (angle, number) => {
+    if (numberRef.current) numberRef.current.textContent = number ?? "–";
+    barRef.current?.(angle);
+  });
 
   return (
     // dir="rtl" makes Arabic text read right-to-left
@@ -271,7 +305,7 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
       <div className="flex items-center gap-2">
         <button className="btn-ghost -ms-2 px-2.5" onClick={leave} aria-label={t.ui.back}><ArrowLeft aria-hidden className="rtl:-scale-x-100" /></button>
         <h2 className="me-auto min-w-0 text-lg font-bold leading-snug sm:text-2xl">
-          <bdi>{title}</bdi> <span className="chip ms-1 bg-accent-tint align-middle text-accent-hover">{t.ui[assignment.side]}</span>
+          <bdi>{title}</bdi> <span className="chip ms-1 bg-accent-tint align-middle text-accent-hover">{t.ui[choiceOf(assignment)]}</span>
         </h2>
         <button className="btn-secondary px-3" onClick={() => { if (voiceOn) stopSpeaking(); setVoiceOn(!voiceOn); }} aria-pressed={voiceOn} aria-label={voiceOn ? t.ui.voiceOn : t.ui.voiceOff}>
           {voiceOn ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />} <span className="hidden sm:inline">{voiceOn ? t.ui.voiceOn : t.ui.voiceOff}</span>
@@ -293,6 +327,8 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
                 {!ready ? c.loading : flow.seen ? <><Eye aria-hidden /> {c.seen}</> : <><EyeOff aria-hidden /> {missing.length ? c.keepSeen(list(missing)) : model === "hand" ? t.ui.findingHand : c.notSeen}</>}
               </p>
               {flow.phase === "active" && (warning || !flow.seen) && <p role="alert" className="hud-alert">{warning ? t.ui[warning] : c.lost}</p>}
+              {/* One hint at a time; safety and "I can't see you" come first */}
+              {flow.phase === "active" && !warning && flow.seen && tip && <p role="status" className="hud-tip">{c.tips[tip]}</p>}
               {flow.phase === "setup" && (
                 <div className="coach-bar">
                   <p className="text-sm font-medium text-white sm:text-base">{flow.seen ? c.seenHelp : `${c.notSeenHelp} ${c.keepSeen(list(parts))}`}</p>
@@ -311,9 +347,10 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
+          {["explain", "setup"].includes(flow.phase) && demo}
           <dl className="readout">
             <div><dt>{t.ui.reps}</dt><dd><bdi dir="ltr">{flow.phase === "rest" ? 0 : flow.inSet}<span className="text-2xl text-muted">/{flow.perSet}</span></bdi></dd></div>
-            <div><dt>{t.ui.angle}</dt><dd className="text-accent"><bdi dir="ltr">{shownAngle ?? "–"}°</bdi></dd></div>
+            <div><dt>{t.ui.angle}</dt><dd className="text-accent"><bdi dir="ltr"><span ref={numberRef}>–</span>°</bdi></dd></div>
             <div><dt>{t.ui.target}</dt><dd><bdi dir="ltr">{assignment.targetAngle}°</bdi></dd></div>
           </dl>
           <div className="progress" role="progressbar" aria-label={t.ui.reps} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
@@ -322,7 +359,7 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
           <p className="flex flex-wrap justify-between gap-x-4 text-sm font-semibold text-muted">
             {flow.sets > 1 && <span>{c.set(flow.set, flow.sets)}</span>}<span>{c.left(total - done)}</span>
           </p>
-          <RangeBar angle={shownAngle} plan={assignment} t={t} />
+          <RangeBar barRef={barRef} plan={assignment} t={t} />
           {(running || flow.phase === "setup") && flow.phase !== "active" && (
             <button className="btn-secondary" onClick={() => send("stop")}><Square aria-hidden /> {c.stop}</button>
           )}
@@ -338,6 +375,7 @@ export default function ExerciseCoach({ assignment: given, name, lang = DEFAULT_
           </details>
         </div>
       </div>
+      {Diagnostics && <Suspense fallback={null}><Diagnostics /></Suspense>}
     </div>
   );
 }
@@ -372,17 +410,31 @@ function Rest({ flow, restSec, c, onNext }) {
 // A horizontal bar showing the live angle against the physio's plan:
 // green = permitted (safe) range, a line at the target, a faint line at the start,
 // and a round thumb at the patient's angle. Always small angle -> large angle, even in Arabic.
-function RangeBar({ angle, plan, t }) {
+// barRef: gets a function that moves the thumb to an angle (null hides it), without redrawing
+function RangeBar({ barRef, plan, t }) {
   const lo = Math.max(0, Math.min(plan.permittedMin, plan.startAngle, plan.targetAngle) - 20);
   const hi = Math.min(180, Math.max(plan.permittedMax, plan.startAngle, plan.targetAngle) + 20);
   const pos = (v) => `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo || 1)) * 100))}%`;
+  const thumb = useRef(null);
+  useEffect(() => {
+    barRef.current = (angle) => {
+      const el = thumb.current;
+      if (!el) return;
+      el.hidden = angle == null;
+      // the target line stands out a little while it is reached; it says nothing about how well it is done
+      const up = plan.targetAngle >= plan.startAngle;
+      el.parentElement.toggleAttribute("data-reached", angle != null && (up ? angle >= plan.targetAngle : angle <= plan.targetAngle));
+      if (angle != null) el.style.transform = `translateX(${pos(angle)})`;
+    };
+    return () => { barRef.current = null; };
+  });
   return (
     <div className="card px-4 pb-3 pt-4 sm:px-5">
       <div dir="ltr" className="range-track" aria-hidden>
         <span className="range-safe" style={{ left: pos(plan.permittedMin), right: `calc(100% - ${pos(plan.permittedMax)})` }} />
         <span className="range-mark bg-muted/40" style={{ left: pos(plan.startAngle) }} />
-        <span className="range-mark bg-accent" style={{ left: pos(plan.targetAngle) }} />
-        {angle != null && <span className="range-thumb" style={{ left: pos(angle) }} />}
+        <span className="range-mark range-goal bg-accent" style={{ left: pos(plan.targetAngle) }} />
+        <span ref={thumb} className="range-carrier" hidden><span className="range-thumb" /></span>
       </div>
       <div className="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs font-semibold text-muted sm:text-sm">
         <span className="flex items-center gap-1.5"><i aria-hidden className="h-2.5 w-2.5 rounded-full bg-success-tint ring-1 ring-success/40" />{t.ui.safeRange} <bdi dir="ltr">{plan.permittedMin}°–{plan.permittedMax}°</bdi></span>

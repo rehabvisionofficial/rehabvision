@@ -172,6 +172,7 @@ export default {
     ],
     award: 'Birincilik',
     awardText: 'LAU AI for Impact Hackathon, 2026',
+    photos: { hackathon: 'LAU’da AI for Impact afişinin önünde yan yana duran on kişi; biri hediye kutusu tutuyor' },
   },
   faq: {
     title: 'Sorular ve yanıtlar',

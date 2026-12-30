@@ -30,6 +30,7 @@ import VerifyEmailPage from './pages/VerifyEmailPage'
 import CheckEmailScreen from './components/CheckEmailScreen'
 import LegalPage from './legal/LegalPage'
 import StorageNotice from './components/StorageNotice'
+import LoadProblem from './components/LoadProblem'
 import { useLang } from './i18n/AppLanguage'
 import { loadSite } from './i18n/site'
 import { HOME_LANGS, homePath, langOfPath, SITE_PAGES } from './seo/paths'
@@ -93,6 +94,7 @@ const App = () => {
 
   return (
     <>
+      <LoadProblem>
       <Suspense fallback={spinner}>
       <Routes>
         <Route path="/" element={user ? <HomePage /> : <LandingPage />} />
@@ -122,6 +124,7 @@ const App = () => {
       </Routes>
       <ScrollToHash />
       </Suspense>
+      </LoadProblem>
       {/* not over the camera demo's controls: it shows on the next page instead */}
       {pathname !== '/try' && <StorageNotice />}
     </>

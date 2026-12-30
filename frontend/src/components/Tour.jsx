@@ -43,7 +43,7 @@ const positions = () => document.querySelectorAll('[data-tour="mq-frames"] li').
 const PHYSIO = [
   { t: ['[data-tour="guide"]'], tab: 'patients', section: 'overview' },
   { t: ['[data-tour="tabs"]', '[data-tour="tabs-phone"]'], tab: 'patients', section: 'overview' },
-  { t: ['[data-tour="public-id"]'], tab: 'patients' },
+  { t: ['#tab-billing', '[data-tour="account"]', '[data-tour="more"]'], tab: 'patients' }, // the payment ID is on the Billing page
   { t: ['[data-tour="invite"]', ...tabOf('patients')], tab: 'patients' }, // the invite panel appears once verified
   { t: ['[data-tour="flags"]'], tab: 'patients' },
   { t: ['[data-tour="patients"]'], tab: 'patients' },

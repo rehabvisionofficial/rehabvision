@@ -172,6 +172,7 @@ export default {
     ],
     award: 'المركز الأول',
     awardText: 'هاكاثون LAU AI for Impact، 2026',
+    photos: { hackathon: 'عشرة أشخاص يقفون جنباً إلى جنب أمام لافتة AI for Impact في LAU، وأحدهم يحمل علبة هدية' },
   },
   faq: {
     title: 'أسئلة وأجوبة',

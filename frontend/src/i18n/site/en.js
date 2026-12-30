@@ -174,6 +174,7 @@ export default {
     ],
     award: 'First place',
     awardText: 'LAU AI for Impact Hackathon, 2026',
+    photos: { hackathon: 'Ten people side by side in front of the AI for Impact banner at LAU, one of them holding a gift box' },
   },
   faq: {
     title: 'Questions, answered',

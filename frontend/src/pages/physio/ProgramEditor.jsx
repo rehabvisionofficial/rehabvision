@@ -18,8 +18,10 @@ import ExerciseInfo, { ExerciseTitle } from '../../care/ExerciseInfo'
 import { programChanges } from '../../shared/program.js'
 import { localDate } from '../../shared/schedule.js'
 import useConfirm from '../../components/useConfirm'
+import { More } from '../../components/More'
 import ProgramFields, { ScheduleFields } from './ProgramFields'
 import { cleanSchedule, fromRow, rowErrors, scheduleErrors, toRow } from './programRows'
+import { choiceOf } from '../../shared/motion.js'
 
 const read = (k) => { try { return JSON.parse(sessionStorage.getItem(k)) } catch { return null } }
 const write = (k, v) => { try { if (v) sessionStorage.setItem(k, JSON.stringify(v)); else sessionStorage.removeItem(k) } catch { /* ignore */ } }
@@ -72,7 +74,7 @@ export default function ProgramEditor({ workspace: w, catalog, reload, onClose, 
   const errors = draft.rows.map((r) => rowErrors(r, draft.rows, t))
   const schedErrors = scheduleErrors(draft.schedule, { from: draft.from, today })
   const count = errors.reduce((n, e) => n + Object.keys(e).length, 0) + Object.keys(schedErrors).length
-  const nameOf = (r) => `${exerciseName(r, ctx)} (${t[r.side]})`
+  const nameOf = (r) => `${exerciseName(r, ctx)} (${t[choiceOf(r)]})`
 
   const startFrom = async (value) => {
     if (!value) return
@@ -134,15 +136,16 @@ export default function ProgramEditor({ workspace: w, catalog, reload, onClose, 
       {restored?.rows && changed && <p role="status" className="notice flex-wrap"><span className="me-auto">{c.ed.draftBack}</span><button className="btn-ghost" onClick={() => { setDraft(fresh()); setChanged(false); write(storeKey, null) }}>{c.ed.discard}</button></p>}
       {stale && <div role="alert" className="notice flex-wrap items-center bg-amber-tint text-amber-ink"><TriangleAlert aria-hidden /><span className="flex-1">{c.ed.stale}</span><button className="btn-secondary" onClick={() => edit({ base: latest.version })}>{c.ed.useNewest}</button></div>}
 
-      <label className="field-label max-w-sm text-ink">{c.ed.startFrom}
-        <select className="field" value="" onChange={(e) => startFrom(e.target.value)}>
+      {/* an empty program needs a starting point; one with exercises is usually only changed */}
+      <More label={c.ed.startFrom} hint={!changed && latest && c.ed.current} open={draft.rows.length === 0}>
+        <select className="field max-w-sm" aria-label={c.ed.startFrom} value="" onChange={(e) => startFrom(e.target.value)}>
           <option value="">{changed ? '…' : latest ? c.ed.current : c.ed.blank}</option>
           {latest && <option value="current">{c.ed.current}</option>}
           <option value="blank">{c.ed.blank}</option>
           {w.programs.length > 1 && w.programs.slice(0, -1).reverse().map((p) => <option key={p.version} value={`version:${p.version}`}>{c.ed.earlier(p.version)}</option>)}
           {templates.map((x) => <option key={x._id} value={`template:${x._id}`}>{c.ed.template}: {x.name}</option>)}
         </select>
-      </label>
+      </More>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-5">

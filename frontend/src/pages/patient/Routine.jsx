@@ -21,9 +21,11 @@ import ExerciseCoach from '../../pose/ExerciseCoach'
 import { registerCustomExercises } from '../../pose/angles'
 import { programChanges } from '../../shared/program.js'
 import ExerciseInfo, { ExerciseTitle } from '../../care/ExerciseInfo'
+import ExerciseDemo from '../../show/ExerciseDemo'
 import SessionResult, { EndedChip, RecordedLine } from '../../care/SessionResult'
 import FeelForm from '../../care/FeelForm'
 import { newId } from '../../sessionQueue'
+import { choiceOf } from '../../shared/motion.js'
 
 export default function Routine({ start, onClose }) {
   const { user, logout } = useAuth()
@@ -144,11 +146,12 @@ export default function Routine({ start, onClose }) {
 
   if (phase === 'coach' && run) {
     // Measured as this version of the plan says, even if the exercise was edited since
-    if (run.item.movement) registerCustomExercises([{ id: run.item.exerciseId, movement: run.item.movement }].filter((e) => e.id.startsWith('custom:')))
+    if (run.item.movement) registerCustomExercises([{ id: run.item.exerciseId, movement: run.item.movement, side: run.item.madeSide ?? run.item.side, motion: run.item.motion }].filter((e) => e.id.startsWith('custom:')))
     const how = howTo(run.item, { lang, catalog })
     return (
       <ExerciseCoach key={key} assignment={run.item} name={exerciseName(run.item, { t, lang, catalog })} lang={loadLang() ?? lang} already={run.already}
         help={how && { setup: how.setup, camera: how.camera, lang: how.lang }}
+        demo={<ExerciseDemo item={run.item} catalog={catalog} />}
         onProgress={(s) => keepDraft(user._id, withPlan(s))} onFinish={finish} onCancel={() => setPhase('preview')} />
     )
   }
@@ -171,7 +174,7 @@ export default function Routine({ start, onClose }) {
         <ul className="flex flex-col gap-3">
           {done.map((x) => (
             <li key={x.summary.clientId} className="card p-4">
-              <p className="flex flex-wrap items-center gap-2 font-bold text-ink"><bdi>{x.name}</bdi> <span className="chip">{t[x.summary.side]}</span> <EndedChip session={x.summary} /></p>
+              <p className="flex flex-wrap items-center gap-2 font-bold text-ink"><bdi>{x.name}</bdi> <span className="chip">{t[choiceOf(x.summary)]}</span> <EndedChip session={x.summary} /></p>
               <p className="text-sm"><RecordedLine session={x.summary} /></p>
               <SaveState x={x} onRetry={null} />
             </li>
@@ -189,7 +192,7 @@ export default function Routine({ start, onClose }) {
       <div className="mx-auto flex max-w-2xl flex-col gap-5">
         {head(last.name, () => setPhase('summary'))}
         <section className="panel flex flex-col gap-4" aria-label={c.summary}>
-          <p className="flex flex-wrap items-center gap-2"><span className="chip bg-accent-tint text-accent-hover">{t[s.side]}</span> <EndedChip session={s} /></p>
+          <p className="flex flex-wrap items-center gap-2"><span className="chip bg-accent-tint text-accent-hover">{t[choiceOf(s)]}</span> <EndedChip session={s} /></p>
           <SaveState x={last} onRetry={() => { patchLast({ save: 'saving' }); save(s) }} />
           {early && <p className="well text-sm">{c.encourage.stopped}</p>}
           <SessionResult session={s} />

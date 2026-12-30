@@ -20,6 +20,8 @@ import NoteItem from '../../components/physios/NoteItem'
 import useReport from '../../components/physios/ReportDialog'
 import { Avatar } from '../../components/physios/parts'
 import { api } from '../../api'
+import { More } from '../../components/More'
+import { reveal } from '../../components/reveal'
 import { useAuth } from '../../auth/authContext'
 import { useLang } from '../../i18n/AppLanguage'
 
@@ -83,8 +85,7 @@ function Featuring({ data, base, reload }) {
   const pill = { active: 'pill-ok', scheduled: 'pill-ok', pending: 'pill-wait', rejected: 'pill-bad', cancelled: 'pill-quiet', ended: 'pill-quiet' }
 
   return (
-    <section className="panel flex flex-col gap-4">
-      <h2 className="section-title mb-0"><Megaphone aria-hidden className="h-6 w-6 text-amber-ink rtl:-scale-x-100" /> {t.ftTitle}</h2>
+    <section className="panel py-3 sm:py-4"><More label={<><Megaphone aria-hidden className="me-1.5 inline h-5 w-5 text-amber-ink rtl:-scale-x-100" /> {t.ftTitle}</>} hint={pending ? t.ftState.pending : f.list.some((x) => x.state === 'active') && t.ftState.active}>
       {!data.isPublic ? <p className="text-sm text-muted">{t.ftNeedProfile}</p> : (
         <>
           <p className="text-muted">{t.ftIntro(regionName, f.settings.slotsPerRegion)}</p>
@@ -149,7 +150,7 @@ function Featuring({ data, base, reload }) {
           </ul>
         </div>
       )}
-    </section>
+    </More></section>
   )
 }
 
@@ -288,7 +289,7 @@ export default function PublicProfilePanel({ reload: reloadAccount }) {
       {error && <p role="alert" className="alert-error">{tr(error)}</p>}
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <form onSubmit={save} onInvalidCapture={(e) => { e.preventDefault(); e.currentTarget.querySelector(':invalid')?.focus() }} className="panel flex flex-col gap-5">
+        <form onSubmit={save} onInvalidCapture={(e) => { e.preventDefault(); reveal(e.currentTarget.querySelector(':invalid:not(fieldset)')) }} className="panel flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-4">
             <Avatar name={user.name} photoKey={data.profile.photoKey} size="h-20 w-20 text-2xl" />
             <div className="flex flex-col gap-2">
@@ -326,16 +327,6 @@ export default function PublicProfilePanel({ reload: reloadAccount }) {
                 onChange={(e) => set('years', e.target.value)} />
               <span className="label-hint">{t.err.dirYears}</span>
             </label>
-            <label className="field-label">
-              {t.ppClinicAddress}
-              <input className="field" maxLength={120} value={form.clinicAddress} onChange={(e) => set('clinicAddress', e.target.value)} dir="auto" />
-            </label>
-            <label className="field-label">
-              {t.ppMapUrl}
-              <input className="field" type="url" dir="ltr" maxLength={300} pattern="https://.+" placeholder="https://" value={form.mapUrl} onChange={(e) => set('mapUrl', e.target.value)} />
-              <span className="label-hint">{t.err.dirMapHttps}</span>
-              <span className="text-xs font-normal">{t.ppMapHelp}</span>
-            </label>
           </div>
 
           <p className="well text-sm">
@@ -362,6 +353,19 @@ export default function PublicProfilePanel({ reload: reloadAccount }) {
             <span className="text-xs font-normal">{t.ppBioHelp(BIO_MAX - form.bio.length)}</span>
           </label>
 
+          <More label={t.care.simple.options} hint={[form.clinicAddress.trim() && t.ppClinicAddress, form.mapUrl.trim() && t.ppMapUrl, form.homeVisits && t.ppHomeVisits, form.online && t.ppOnline, form.whatsapp && 'WhatsApp'].filter(Boolean).join(' · ')}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="field-label">
+              {t.ppClinicAddress}
+              <input className="field" maxLength={120} value={form.clinicAddress} onChange={(e) => set('clinicAddress', e.target.value)} dir="auto" />
+            </label>
+            <label className="field-label">
+              {t.ppMapUrl}
+              <input className="field" type="url" dir="ltr" maxLength={300} pattern="https://.+" placeholder="https://" value={form.mapUrl} onChange={(e) => set('mapUrl', e.target.value)} />
+              <span className="label-hint">{t.err.dirMapHttps}</span>
+              <span className="text-xs font-normal">{t.ppMapHelp}</span>
+            </label>
+          </div>
           <div className="flex flex-col gap-2">
             <label className="consent"><input type="checkbox" checked={form.homeVisits} onChange={(e) => set('homeVisits', e.target.checked)} /><span>{t.ppHomeVisits}</span></label>
             <label className="consent"><input type="checkbox" checked={form.online} onChange={(e) => set('online', e.target.checked)} /><span>{t.ppOnline}</span></label>
@@ -370,6 +374,7 @@ export default function PublicProfilePanel({ reload: reloadAccount }) {
               <span>{t.ppWhatsapp}{!data.base.phone && <span className="block text-xs text-muted">{t.ppWhatsappNoPhone}</span>}</span>
             </label>
           </div>
+          </More>
 
           <label className="consent rounded-2xl bg-paper p-4">
             <input type="checkbox" checked={listed} onChange={(e) => setListed(e.target.checked)} />
@@ -388,8 +393,7 @@ export default function PublicProfilePanel({ reload: reloadAccount }) {
         </aside>
       </div>
 
-      <section className="panel flex flex-col gap-4">
-        <h2 className="section-title mb-0">{t.ppNotesTitle}</h2>
+      <section className="panel py-3 sm:py-4"><More label={t.ppNotesTitle} hint={data.notes.length}>
         <p className="text-sm text-muted">{t.ppNotesHelp}</p>
         {data.notes.length === 0 ? <p className="well text-sm text-muted">{t.ppNoNotes}</p> : (
           <ul className="grid gap-3 md:grid-cols-2">
@@ -416,7 +420,7 @@ export default function PublicProfilePanel({ reload: reloadAccount }) {
             })}
           </ul>
         )}
-      </section>
+      </More></section>
 
       <Featuring data={data} base={data.base} reload={load} />
 

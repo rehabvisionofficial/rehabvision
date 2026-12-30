@@ -133,7 +133,7 @@ export default function AidPanel({ account, reload }) {
             <h2 className="section-title mb-0">{t.docsForTracks}</h2>
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {neededDocs.map((kind) => (
-                <DocCapture key={kind} kind={kind} docs={docsOf(kind)} required multi={MULTI.has(kind)} locked={locked || (kind === 'workplace' && account.verification.status === 'pending')} onChanged={reload} />
+                <DocCapture key={kind} heading="h3" kind={kind} docs={docsOf(kind)} required multi={MULTI.has(kind)} locked={locked || (kind === 'workplace' && account.verification.status === 'pending')} onChanged={reload} />
               ))}
             </ul>
           </section>

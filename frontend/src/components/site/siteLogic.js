@@ -6,7 +6,7 @@
 // =============================================================================
 
 import { PLANS } from '../../billing/pricing.js'
-import { makeRepCounter } from '../../pose/angles.js'
+import { makeRecognizer } from '../../pose/reps/engine.js'
 
 export const SITE_URL = 'https://www.rehabvision.org'
 export const SHARE_URL = `${SITE_URL}/for-physiotherapists`
@@ -83,11 +83,11 @@ const TOUR_PEAKS = [90, 91, 70, 90, 92]
 const TOUR_REST = 10
 
 export function sampleTrace() {
-  const count = makeRepCounter({ start: TOUR_PLAN.startAngle, target: TOUR_PLAN.targetAngle })
+  const count = makeRecognizer(TOUR_PLAN)
   const frames = []
   const reps = []
   const push = (angle) => {
-    const { reps: total, completed } = count(angle)
+    const { reps: total, completed } = count.step({ t: (frames.length * 1000) / TOUR_FPS, angle })
     if (completed) reps.push({ peakAngle: completed.peakAngle, reachedTarget: completed.reachedTarget, t: (frames.length * 1000) / TOUR_FPS })
     frames.push({ angle: Math.round(angle), reps: total })
   }

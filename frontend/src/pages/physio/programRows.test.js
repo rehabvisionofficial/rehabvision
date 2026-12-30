@@ -18,6 +18,14 @@ test('clearance is never confirmed for the physio, except for what is already pu
   assert.equal(changeRow(kept, { reps: '9' }).clinicalClearance, true)
 })
 
+test('recognition settings: empty stays empty, limits are shown at the field, another exercise starts without them', () => {
+  assert.equal('recognition' in fromRow(toRow(saved)), false)
+  const row = toRow({ ...saved, recognition: { holdSec: 3, strictness: 'lenient' } }, { clearance: true })
+  assert.deepEqual(fromRow(row).recognition, { holdSec: 3, strictness: 'lenient' }); assert.deepEqual(rowErrors(row, [row], t), {})
+  assert.deepEqual(Object.keys(rowErrors({ ...row, recognition: { holdSec: '900' } }, [row], t)), ['holdSec'])
+  assert.deepEqual(changeRow(row, { exerciseId: 'custom:1' }).recognition, {}); assert.deepEqual(changeRow(row, { reps: '9' }).recognition, row.recognition)
+})
+
 test('opening and publishing without edits changes nothing, and passes the server rules', () => {
   const out = fromRow(toRow(saved, { clearance: true }))
   assert.deepEqual(programChanges({ exercises: [saved] }, { exercises: [out] }), [])
